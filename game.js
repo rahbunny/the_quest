@@ -487,7 +487,8 @@ function showHubPanel(panel){
   const heading={reward:uiCopy('hub','result_heading','QUEST COMPLETE'),share:uiCopy('sharing','share_heading','SHARE YOUR STORY'),inventory:uiCopy('inventory','heading','YOUR INVENTORY'),guild:uiCopy('guild','heading','THE GUILD HALL'),map:uiCopy('map','heading','WORLD MAP')};
   $('hub-modal-heading').textContent=heading[panel]||'QUEST COMPLETE';
   if(panel==='reward'){
-    body.innerHTML=`<div class="hub-reward-display"><img src="${escapeHtml(rewardArt(state.outcome))}" alt="${escapeHtml(out.item)}"><p class="result-tier">${escapeHtml(out.tier)}</p><h3>${escapeHtml(out.title)}</h3><p>${escapeHtml(out.description)}</p><p class="mini-meta">${state.restoredCompletion?`${escapeHtml(EDITION.title)} completed · Your reward is saved.`:`${state.decisions} decisions · ${formatDuration(state.completedAt-state.startedAt)}`}</p></div>`;
+    body.innerHTML=`<div class="hub-reward-display"><img src="${escapeHtml(rewardArt(state.outcome))}" alt="${escapeHtml(out.item)}"><p class="result-tier">${escapeHtml(out.tier)}</p><h3>${escapeHtml(out.title)}</h3><p>${escapeHtml(out.description)}</p><p class="mini-meta">${state.restoredCompletion?`${escapeHtml(EDITION.title)} completed · Your reward is saved.`:`${state.decisions} decisions · ${formatDuration(state.completedAt-state.startedAt)}`}</p>${window.adventureQuest?.currentReplayEdition() && state.outcome!=='perished'?'<p class="mini-meta">Replay reward saved to inventory if new. Your original Guild rank stays the same.</p>':''}<button class="secondary-button" id="replay-current-edition" type="button">REPLAY THIS EDITION</button><p id="replay-start-error" class="mini-meta" aria-live="polite"></p></div>`;
+    $('replay-current-edition').addEventListener('click',()=>beginEditionReplay(ACTIVE_EDITION_ID));
   } else if(panel==='share'){
     const failed=state.outcome==='perished';
     body.innerHTML=`
@@ -542,22 +543,42 @@ function showHubPanel(panel){
     body.innerHTML=`<p class="mini-meta">Loading live Guild members…</p>`;
     loadPublicGuild(body);
   } else if(panel==='map'){
-    body.innerHTML=`<p>${escapeHtml(uiCopy('map','intro','More lands wait beyond the mist…'))}</p><p class="mini-meta">Loading world map…</p>`;
+    body.innerHTML=`<p>${escapeHtml(uiCopy('map','intro','More lands wait beyond the mist…'))}</p><p class="mini-meta">Loading replayable worlds…</p>`;
     const client=window.getAdventureClient?.();
     if(!client)return;
-    client.from('editions').select('id,title,season,status').order('published_at',{ascending:true}).then(({data,error})=>{
+    Promise.all([
+      client.from('editions').select('id,title,season,status').order('published_at',{ascending:true}),
+      window.adventureQuest.listReplayEditions()
+    ]).then(([result,replayList])=>{
       if($('hub-modal')?.dataset.panel!=='map')return;
-      if(error){body.innerHTML=`<p>World map unavailable: ${escapeHtml(error.message)}</p>`;return;}
-      const available=data||[];
-      const regions=available.map(e=>{
+      if(result.error)throw result.error;
+      const unlocked=new Set(replayList.map(x=>x.edition_id));
+      const regions=(result.data||[]).map(e=>{
         const discovered=e.status==='active'||e.status==='archived';
-        const icon=discovered?'🗺️':'🔒';
-        return `<div class="map-region ${discovered?e.season+' discovered':'locked'}"><span>${icon}</span><strong>${escapeHtml(e.title)}</strong><small>${discovered?'DISCOVERED':'COMING SOON'}</small></div>`;
+        const canReplay=discovered&&unlocked.has(e.id);
+        const label=canReplay?'COMPLETED · REPLAY AVAILABLE':discovered?'DISCOVERED':'COMING SOON';
+        return `<div class="map-region ${discovered?escapeHtml(e.season)+' discovered':'locked'}"><span>${discovered?'🗺️':'🔒'}</span><strong>${escapeHtml(e.title)}</strong><small>${label}</small>${canReplay?`<button type="button" class="secondary-button replay-region" data-replay-id="${escapeHtml(e.id)}">REPLAY</button>`:''}</div>`;
       }).join('');
-      body.innerHTML=`<p>${escapeHtml(uiCopy('map','intro','More lands wait beyond the mist…'))}</p><div class="world-map">${regions}</div>`;
-    });
+      body.innerHTML=`<p>${escapeHtml(uiCopy('map','intro','More lands wait beyond the mist…'))}</p><div class="world-map">${regions}</div><p id="replay-map-error" class="mini-meta" aria-live="polite"></p>`;
+      body.querySelectorAll('.replay-region').forEach(btn=>btn.addEventListener('click',()=>beginEditionReplay(btn.dataset.replayId)));
+    }).catch(err=>{if($('hub-modal')?.dataset.panel==='map')body.innerHTML=`<p>World map unavailable: ${escapeHtml(err.message)}</p>`;});
   }
 }
+async function beginEditionReplay(editionId){
+  const btns=document.querySelectorAll('#hub-modal-body button');
+  btns.forEach(btn=>btn.disabled=true);
+  try{
+    if(!editionId)throw Error('Choose an edition to replay');
+    window.adventureQuest.selectReplayEdition(editionId);
+    $('hub-modal').classList.add('hidden');
+    showScreen('home');
+    transition(startGame);
+  }catch(err){
+    const spot=document.getElementById('replay-start-error')||document.getElementById('replay-map-error');
+    if(spot)spot.textContent=err.message;else alert(err.message);
+  }finally{btns.forEach(btn=>btn.disabled=false);}
+}
+
 // Guild data comes from an authenticated, read-only, moderated Supabase function.
 // Fetch the top five first; each Load More action requests five additional records.
 // The player rank is the rank for THEIR saved guild, regardless of the selected tab.
@@ -657,6 +678,7 @@ $('start-btn').addEventListener('click', async () => {
   button.disabled=true;
   try {
     await window.adventureAuth.ensureAdventurer();
+    window.adventureQuest.clearReplayEdition();
     const status=await window.adventureQuest.loadStatus();
     if(status?.completed){window.adventureQuest.restoreCompletedRun(status);return;}
     if(status?.blocked){window.adventureQuest.restoreFailedRun(status);return;}

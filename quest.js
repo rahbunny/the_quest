@@ -4,10 +4,12 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const pendingKey = 'thequest_pending_run_v14';
-  let client, run, retryDeadline = 0, copied = false, failedRun = null, live = null;
+  let client, run, retryDeadline = 0, copied = false, failedRun = null, live = null, replayEditionId = null;
   const api = {
     shadowEnabled:false, previewMode:false, begin, finish, claimPending, renderInventory, loadActiveEdition,
     copyFailedLink, retryRemaining, refreshRetryUI, loadStatus, restoreFailedRun, restoreCompletedRun,
+    selectReplayEdition: id => { replayEditionId=id; }, clearReplayEdition: () => { replayEditionId=null; },
+    currentReplayEdition: () => replayEditionId, listReplayEditions,
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
     hasCopied: () => copied
   };
@@ -92,11 +94,27 @@
     }
     return false;
   }
+  async function listReplayEditions(){
+    const {data,error}=await getClient().rpc('quest_player_replay_editions');
+    if(error)throw error;
+    return Array.isArray(data)?data:[];
+  }
   async function begin(){
     await window.questMaintenanceReady;
     if(window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
     const {data:{user}}=await getClient().auth.getUser();
     if(!user)throw new Error('Choose your adventurer name first.');
+    if(replayEditionId){
+      // Replay uses an explicit server-authorized published snapshot of the chosen edition.
+      const {data,error}=await getClient().rpc('quest_begin_replay',{p_edition_id:replayEditionId});
+      if(error)throw error;
+      if(!data?.config?.nodes)throw new Error('Replay edition has no published story');
+      live={edition_id:data.edition_id,release_version:data.release_version,config:data.config};
+      window.applyLiveEdition?.(live);
+      run={id:data.run_id,secret:data.run_secret,shadowEnabled:!!data.shadow_enabled,live:true};
+      api.shadowEnabled=run.shadowEnabled;
+      return run;
+    }
     await loadActiveEdition();
     if(api.previewMode){run={id:'preview',secret:'preview',shadowEnabled:true,live:true};api.shadowEnabled=true;return run;}
     const status=await loadStatus();
