@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Quest Studio — The Quest</title><link rel="stylesheet" href="studio.css?v=guild-coins-20261205"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Quest Studio — The Quest</title><link rel="stylesheet" href="studio.css?v=coin-rework-20261205"></head>
 <body>
 <header class="mast"><div><span class="eyebrow">THE QUEST · CREATOR TOOLS</span><h1>✦ Quest Studio</h1></div><div class="head-actions"><span id="identity">Not signed in</span><a href="../index.html" target="_blank" rel="noopener">↗ View game</a><button id="logout" class="quiet hidden">Sign out</button></div></header>
 <main>
@@ -27,7 +27,7 @@
     <div id="copy-editor" class="copy-groups"></div>
   </section>
   <section id="panel-story" class="panel card hidden"><div class="row"><h2>Branching adventure</h2><div class="push"></div><button id="add-node" class="secondary">+ Add scene</button><button id="remove-node" class="danger">Delete selected scene</button></div><div class="two cols-story"><div><label>Scene to edit<select id="node-picker"></select></label><label>Location label<input id="node-location" placeholder="THE FROZEN BRIDGE"></label><label>Scene title<input id="node-title"></label><label>Story text<textarea id="node-description" rows="6"></textarea></label><label>Immediate ending (optional)<select id="node-ending"><option value="">None — player chooses</option><option value="perished">BAD / Perished</option><option value="basic">Basic</option><option value="medium">Medium</option><option value="good">Good</option><option value="rare">Rare</option><option value="legendary">Legendary</option></select></label>
-  <label class="scene-check"><input type="checkbox" id="node-guild-merchant"> Guild merchant encounter (can buy next-tier hint here)</label>
+  <label class="scene-check"><input type="checkbox" id="node-guild-merchant"> Guild scene (this entire story scene offers a next-tier hint)</label>
   <h3>Scene appearance</h3>
   <label>Background image URL<input id="node-background" placeholder="assets/scene-forest-fork.png"></label>
   <label>Traveler motion<select id="node-motion"><option value="pacing">Pacing</option><option value="thinking">Thinking / idle</option></select></label>
@@ -42,12 +42,12 @@
   <section id="panel-map" class="panel card hidden"><h2>World map / future hint</h2><div class="two"><label>Region name<input id="map-label"></label><label>Visibility<select id="map-locked"><option value="true">Locked — show silhouette</option><option value="false">Discovered — show region</option></select></label></div><label>Teaser text<textarea id="map-description" rows="3" placeholder="The cold winds beyond the mountains whisper..."></textarea></label><p class="hint">These details will power your expanding world map after the public map component is connected.</p></section>
   <section id="panel-coins" class="panel card hidden">
     <h2>Guild coins & merchant</h2>
-    <p>Set the cost and customize hints for each tier. A player can earn one path coin per edition after completing a verified run through a marked choice, even if the run ends BAD. Coin balances are stored in Supabase and cannot be edited here.</p>
-    <label class="scene-check"><input type="checkbox" id="coins-enabled"> Enable coin encounters in this edition</label>
+    <p>Coins are awarded automatically once per published edition to players with a verified email and a saved completed run. No coins are earned from story choices. Set the hint cost and text below; balances are stored in Supabase.</p>
+    <label class="scene-check"><input type="checkbox" id="coins-enabled"> Enable Guild hint purchases in this edition</label>
     <div class="two"><label>Price per hint (coins)<input id="coins-price" type="number" min="1" max="25" step="1"></label><label>Merchant invitation<input id="coins-intro" maxlength="240"></label></div>
     <p class="hint">The player's official tier from their most recent previously completed edition determines the next hint: BASIC → MEDIUM → GOOD → RARE → LEGENDARY. New players start at BASIC. LEGENDARY has no higher hint.</p>
     <div id="coin-hints-editor" class="copy-field-grid"></div>
-    <p class="hint">To place the merchant: Story paths → choose a scene → check “Guild merchant encounter.” To grant one coin: tick “Coin discovery” on the choice leading down that path. Coin awards are verified once the run finishes; replaying the same edition does not grant more coins.</p>
+    <p class="hint">To create a real Guild page: Story Paths → Add scene → name it guild (or any unique ID). Give it a title, question, and background. Mark that scene “Guild scene” and add ordinary choices that lead to your next story scenes. In an edition with Guild hints enabled, a buy-hint choice appears on that page only if the player has enough coins. Otherwise, they see “Visit the Guild later when you have coins for a hint.”</p>
   </section>
   <section id="panel-guild" class="panel card hidden">
     <div class="row"><h2>Guild leaderboard moderation</h2><div class="push"></div><button id="reload-guild">Refresh rankings & runs</button></div>
@@ -88,5 +88,5 @@
 </main><footer>QUEST STUDIO · Editor v0.4.1 · Restricted access · Drafts saved in Supabase</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../supabase-config.js"></script>
-<script src="studio.js?v=guild-coins-20261205"></script>
+<script src="studio.js?v=coin-rework-20261205"></script>
 </body></html>
