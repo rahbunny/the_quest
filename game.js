@@ -145,7 +145,7 @@ function applyLiveEdition(payload){
   EDITION.nodes[key]={location:node.location||key,title:node.title,description:node.description,
    answers,...(node.ending?{ending:node.ending,deathScene:node.deathScene||null}:{}),
    shadowAnswers:shadows.map(choice=>({label:choice.label,deathScene:choice.deathScene||null,...(choice.target.startsWith('!')?{ending:choice.target.slice(1)}:{next:choice.target})})),
-   presentation:node.presentation||{}};
+   guild_encounter:!!node.guild_encounter,presentation:node.presentation||{}};
  }
  EDITION.outcomes={};
  for(const tier of ['perished','basic','medium','good','rare','legendary']){
@@ -362,6 +362,7 @@ function showNode(){
   showScreen('question');
   choiceInProgress=false; // Only the next visible scene can accept a decision.
   spawnRouteAmbience();
+  renderGuildMerchant(node);
 }
 function spawnRouteAmbience(){
   const layer=$('ambient-layer');
@@ -388,6 +389,41 @@ function spawnRouteAmbience(){
       setTimeout(()=>squirrel.remove(),4700);
     },1800+Math.random()*2400);
   }
+}
+// Guild hints are a separate server-verified purchase; they do NOT change the story route.
+async function renderGuildMerchant(node){
+  const host=document.querySelector('.question-panel');
+  document.getElementById('guild-merchant-card')?.remove();
+  const cfg=ACTIVE_STUDIO_CONFIG?.guild_coins;
+  if(!host||!node.guild_encounter||!cfg?.enabled)return;
+  const price=Math.max(1,Math.min(25,Number(cfg.price)||1));
+  const card=document.createElement('section');card.id='guild-merchant-card';card.className='guild-merchant-card';
+  const intro=document.createElement('p');intro.textContent=cfg.intro||'A Guild merchant offers a hint for your next rank.';
+  const balance=document.createElement('p');balance.className='mini-meta';balance.textContent='Checking your coins…';
+  const buy=document.createElement('button');buy.type='button';buy.className='secondary-button';buy.textContent=`BUY NEXT-TIER HINT · ${price} ${price===1?'COIN':'COINS'}`;
+  const result=document.createElement('p');result.className='guild-merchant-result';result.setAttribute('aria-live','polite');
+  card.append(intro,balance,buy,result);host.append(card);
+  const sceneId=state.nodeId;
+  const refresh=async()=>{
+    try{
+      const data=await window.adventureQuest.coinBalance();
+      if(state.nodeId!==sceneId||!card.isConnected)return;
+      balance.textContent=`🪙 ${data.balance} ${data.balance===1?'coin':'coins'} in your pouch`;
+      buy.disabled=!window.adventureQuest.previewMode && data.balance<price;
+    }catch(e){balance.textContent='Coin balance unavailable: '+e.message;buy.disabled=true;}
+  };
+  buy.addEventListener('click',async()=>{
+    if(state.nodeId!==sceneId||choiceInProgress)return;
+    buy.disabled=true;result.textContent='Asking the Guild merchant…';
+    try{
+      const data=await window.adventureQuest.buyGuildHint(state.history);
+      if(state.nodeId!==sceneId||!card.isConnected)return;
+      result.textContent=data.hint||'There is no hint available.';
+      if(data.target_tier)result.textContent=`${data.target_tier} hint: ${result.textContent}`;
+      balance.textContent=`🪙 ${data.balance} coins in your pouch`;
+    }catch(err){result.textContent=err.message;await refresh();}
+  });
+  await refresh();
 }
 function chooseAnswer(answer){
   if(choiceInProgress || finishInProgress) return;
@@ -507,6 +543,7 @@ function showHubPanel(panel){
   $('hub-modal-heading').textContent=heading[panel]||'QUEST COMPLETE';
   if(panel==='reward'){
     body.innerHTML=`<div class="hub-reward-display"><img src="${escapeHtml(rewardArt(state.outcome))}" alt="${escapeHtml(out.item)}"><p class="result-tier">${escapeHtml(out.tier)}</p><h3>${escapeHtml(out.title)}</h3><p>${escapeHtml(out.description)}</p><p class="mini-meta">${state.restoredCompletion?`${escapeHtml(EDITION.title)} completed · Your reward is saved.`:`${state.decisions} decisions · ${formatDuration(state.completedAt-state.startedAt)}`}</p>${window.adventureQuest?.currentReplayEdition() && state.outcome!=='perished'?'<p class="mini-meta">Replay reward saved to inventory if new. Your original Guild rank stays the same.</p>':''}<button class="secondary-button" id="replay-current-edition" type="button">REPLAY THIS EDITION</button><p id="replay-start-error" class="mini-meta" aria-live="polite"></p></div>`;
+    if(window.adventureQuest?.lastCoinEarned?.awarded){const msg=document.createElement('p');msg.className='guild-coin-earned';msg.textContent='🪙 You discovered 1 Guild coin!';body.querySelector('.hub-reward-display')?.append(msg);window.adventureQuest.lastCoinEarned=null;}
     $('replay-current-edition').addEventListener('click',()=>beginEditionReplay(ACTIVE_EDITION_ID));
   } else if(panel==='share'){
     const failed=state.outcome==='perished';

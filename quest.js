@@ -12,6 +12,7 @@
     selectReplayEdition: id => { replayEditionId=id; }, clearReplayEdition: () => { replayEditionId=null; },
     currentReplayEdition: () => replayEditionId, listReplayEditions,
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
+    coinBalance, buyGuildHint, currentRun: () => run,
     isReplayAttempt: () => !!(run?.isReplay || (api.previewMode && replayEditionId)),
     hasReturnedToNewsletter: () => copied
   };
@@ -49,6 +50,30 @@
     if(data?.config?.nodes){live=data;window.applyLiveEdition?.(data);}
     return live;
   }
+  async function coinBalance(){
+    if(api.previewMode)return {balance:0,preview:true};
+    const {data,error}=await getClient().rpc('quest_coin_balance');
+    if(error)throw error;
+    return data;
+  }
+  async function buyGuildHint(choices){
+    if(!run?.live)throw new Error('A published adventure is required.');
+    if(api.previewMode){
+      const conf=live?.config?.guild_coins||{};
+      return {preview:true, hint:conf.hints?.MEDIUM||'Preview: Add a hint in Quest Studio.',balance:0};
+    }
+    const {data,error}=await getClient().rpc('quest_buy_guild_hint',{
+      p_run:run.id,p_secret:run.secret,p_choices:choices
+    });
+    if(error)throw error;
+    return data;
+  }
+  async function collectPathCoin(p){
+    if(!p.live)return null;
+    const {data,error}=await getClient().rpc('quest_collect_path_coin',{p_run:p.run_id,p_secret:p.secret});
+    if(error){console.warn('Coin pickup pending; will retry on next inventory visit:',error.message);return null;}
+    return data;
+  }
   function retryRemaining(){return Math.max(0,retryDeadline-Date.now());}
   function syncFailed(data){
     if(data?.last_outcome==='perished' && data.run_id){
@@ -67,6 +92,9 @@
     if(error)throw error;
     if(api.previewMode)return {has_identity:true,completed:false,blocked:false};
     syncFailed(data);
+    // When signed in, silently credit a verified previous-edition player once.
+    // Failure to fetch coins must never block logging in or replay.
+    coinBalance().catch(err=>console.warn('[The Quest] Returning-player coin check:',err.message));
     return data;
   }
   function restoreCompletedRun(data){
@@ -207,6 +235,9 @@
       p_run:p.run_id,p_secret:p.secret
     });
     if(error){console.error('Claim pending:',error);return null;}
+    const coin=await collectPathCoin(p);
+    if(!coin)return data; // Keep saved pending claim so the verified coin lookup can retry later.
+    if(coin?.awarded){api.lastCoinEarned=coin;console.info('[The Quest] Guild coin earned.');}
     forget();
     return data;
   }
@@ -262,7 +293,8 @@
       const item=active.find(x=>x.tier===tier);
       return item?itemCard(item):`<div class="inventory-tile locked"><span class="inventory-tier">${tier}</span><span class="inventory-lock">?</span><span class="inventory-label">Not collected</span></div>`;
     }).join('');
-    body.innerHTML=`<p>${esc(uiCopy('inventory','heading','YOUR INVENTORY'))}</p><p class="mini-meta">Current edition: ${esc(activeId)}</p><div class="inventory-grid">${tiles}</div>${other.length?'<h3>Previous adventures</h3><div class="inventory-grid">'+other.map(itemCard).join('')+'</div>':''}<p class="mini-meta">${esc(notice)}</p>`;
+    body.innerHTML=`<p>${esc(uiCopy('inventory','heading','YOUR INVENTORY'))}</p><p class="mini-meta" id="inventory-coin-balance">🪙 Loading coin balance…</p><p class="mini-meta">Current edition: ${esc(activeId)}</p><div class="inventory-grid">${tiles}</div>${other.length?'<h3>Previous adventures</h3><div class="inventory-grid">'+other.map(itemCard).join('')+'</div>':''}<p class="mini-meta">${esc(notice)}</p>`;
+    try{const wallet=await coinBalance();const label=$('inventory-coin-balance');if(label&&label.isConnected)label.textContent=`🪙 Guild coins: ${wallet.balance}`;}catch(e){const label=$('inventory-coin-balance');if(label&&label.isConnected)label.textContent='Coin balance unavailable.';}
   }
   setInterval(refreshRetryUI,1000);
 })();

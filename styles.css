@@ -733,3 +733,7 @@ body.tutorial-open {
 /* Phase 1B - replay navigation */
 .replay-region { display:block; width:100%; margin-top:10px; padding:9px 10px; font-size:10px; }
 #replay-current-edition { margin-top:15px; padding:12px 15px; width:100%; }
+
+/* Phase 2B — Guild merchant */
+.guild-merchant-card{position:relative;z-index:3;background:#1f2731;border:2px solid #bf995c;border-radius:10px;padding:14px;margin:18px 0;color:#f1dfbb;box-shadow:0 6px 20px #0005}
+.guild-merchant-card p{line-height:1.6;margin:0 0 10px}.guild-merchant-card .secondary-button{max-width:100%;white-space:normal;margin:6px 0}.guild-merchant-result{color:#eed08c;font-size:12px}.guild-coin-earned{color:#ecc87f;font-weight:bold;margin-top:12px}
