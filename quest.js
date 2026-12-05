@@ -12,6 +12,7 @@
     selectReplayEdition: id => { replayEditionId=id; }, clearReplayEdition: () => { replayEditionId=null; },
     currentReplayEdition: () => replayEditionId, listReplayEditions,
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
+    isReplayAttempt: () => !!(run?.isReplay || (api.previewMode && replayEditionId)),
     hasReturnedToNewsletter: () => copied
   };
   window.adventureQuest=api;
@@ -112,12 +113,12 @@
       if(!data?.config?.nodes)throw new Error('Replay edition has no published story');
       live={edition_id:data.edition_id,release_version:data.release_version,config:data.config};
       window.applyLiveEdition?.(live);
-      run={id:data.run_id,secret:data.run_secret,shadowEnabled:!!data.shadow_enabled,live:true};
+      run={id:data.run_id,secret:data.run_secret,shadowEnabled:!!data.shadow_enabled,live:true,isReplay:true};
       api.shadowEnabled=run.shadowEnabled;
       return run;
     }
     await loadActiveEdition();
-    if(api.previewMode){run={id:'preview',secret:'preview',shadowEnabled:true,live:true};api.shadowEnabled=true;return run;}
+    if(api.previewMode){run={id:'preview',secret:'preview',shadowEnabled:true,live:true,isReplay:false};api.shadowEnabled=true;return run;}
     const status=await loadStatus();
     if(status?.completed){
       restoreCompletedRun(status);
@@ -130,7 +131,7 @@
     const {data,error}=await getClient().rpc(live?'quest_begin_live':'start_guest_quest');
     if(error)throw error;
     if(live && data.config){live={...live,config:data.config,release_version:data.release_version};window.applyLiveEdition?.(live);}
-    run={id:data.run_id,secret:data.run_secret,shadowEnabled:!!data.shadow_enabled,live:!!live};
+    run={id:data.run_id,secret:data.run_secret,shadowEnabled:!!data.shadow_enabled,live:!!live,isReplay:false};
     api.shadowEnabled=run.shadowEnabled;
     return run;
   }
@@ -181,7 +182,7 @@
         if(ending && i!==choices.length-1)throw new Error('Preview continued after ending');
       }
       if(!ending)throw new Error('Preview run has no ending');
-      if(ending==='perished'){failedRun={id:'preview',secret:'preview',legacy:false};copied=false;retryDeadline=0;}
+      if(ending==='perished' && !run?.isReplay){failedRun={id:'preview',secret:'preview',legacy:false};copied=false;retryDeadline=0;}
       return ending;
     }
     if(run.live){validateLivePath(choices);}
@@ -192,7 +193,7 @@
     save({run_id:run.id,secret:run.secret,outcome:data.outcome,live:run.live});
     const claimed=await claimPending();
     if(!claimed)console.warn('Run completed; claim pending; it can be retried on next visit.');
-    if(data.outcome==='perished'){
+    if(data.outcome==='perished' && !run?.isReplay){
       failedRun={id:run.id,secret:run.secret,legacy:!run.live};copied=false;retryDeadline=0;
     }else syncFailed(null);
     return data.outcome;

@@ -484,7 +484,7 @@ function openHub(){
   if (shareButton) {
     shareButton.classList.toggle(
       'show-retry-hint',
-      state.outcome === 'perished'
+      state.outcome === 'perished' && !window.adventureQuest?.isReplayAttempt()
     );
   }
 
@@ -510,38 +510,21 @@ function showHubPanel(panel){
     $('replay-current-edition').addEventListener('click',()=>beginEditionReplay(ACTIVE_EDITION_ID));
   } else if(panel==='share'){
     const failed=state.outcome==='perished';
+    const replayLoss=failed && !!window.adventureQuest?.isReplayAttempt();
+    const firstLoss=failed && !replayLoss;
     body.innerHTML=`
-      <p>${escapeHtml(uiCopy('sharing','share_description','Share your adventure and invite a friend to explore the forest.'))}</p>
-
+      <p>${firstLoss?'Visit the newsletter and come back after 2 minutes to try again.':replayLoss?'You already earned your first collectible! You can replay this edition now without a cooldown.':escapeHtml(uiCopy('sharing','share_description','Share your adventure and invite a friend to explore the forest.'))}</p>
       <div class="share-button-row">
-        <button class="pixel-button" id="copy-share-link">
-          ${escapeHtml(uiCopy('sharing','copy_button','COPY ADVENTURE LINK'))}
-        </button>
-
         <a class="secondary-button newsletter-return-button" id="newsletter-return-link"
            href="https://gtmsa.substack.com/?utm_campaign=pub&utm_medium=web">
           TAKE ME BACK TO NEWSLETTER
         </a>
       </div>
-
       <p id="copy-share-status" class="mini-meta" aria-live="polite"></p>
-
-      ${failed?'<div id="retry-panel" class="retry-panel" aria-live="polite"><p>Visit the newsletter using the button to begin your two-minute retry cooldown.</p><strong id="retry-clock">02:00</strong><button id="retry-button" class="secondary-button" disabled>TRY AGAIN</button></div>':''}
+      ${firstLoss?'<div id="retry-panel" class="retry-panel" aria-live="polite"><p>Visit the newsletter and come back after 2 minutes to try again.</p><strong id="retry-clock">02:00</strong><button id="retry-button" class="secondary-button" disabled>TRY AGAIN</button></div>':''}
+      ${replayLoss?'<button type="button" class="secondary-button" id="replay-after-loss">REPLAY THIS EDITION</button><p class="mini-meta" id="replay-start-error" aria-live="polite"></p>':''}
     `;
-    $('copy-share-link').addEventListener('click',async()=>{
-      const url=location.origin+location.pathname;
-      let copied=false;
-      try{
-        await navigator.clipboard.writeText(`I explored ${EDITION.title}!Think you can survive the forest and find a legendary treasure? Try your luck! ${url}. Also check out this month's newsletter @https://gtmsa.substack.com/`);
-        copied=true;
-      }catch(err){
-        // Do not mark the link as copied when the clipboard write failed.
-        $('copy-share-status').textContent=`Copy this link manually: ${url}. Use the button again after granting clipboard access.`;
-      }
-      if(!copied)return;
-      $('copy-share-status').textContent=uiCopy('sharing','copy_success','Adventure link copied!');
-    });
-    if(failed){
+    if(firstLoss){
       $('newsletter-return-link').addEventListener('click',async(event)=>{
         event.preventDefault();
         const link=event.currentTarget;
@@ -549,7 +532,6 @@ function showHubPanel(panel){
         const status=$('copy-share-status');
         try{
           await window.adventureQuest.newsletterReturn();
-          // External navigation happens only after the server records the action.
           window.location.assign(link.href);
         }catch(err){
           status.textContent='Could not unlock retry yet: '+err.message;
@@ -560,10 +542,12 @@ function showHubPanel(panel){
         if(window.adventureQuest.retryRemaining()>0 || !window.adventureQuest.hasReturnedToNewsletter())return;
         $('hub-modal').classList.add('hidden');
         showScreen('home');
-        // The Supabase RPC authorizes a new attempt; the countdown display is not the authority.
         transition(startGame);
       });
       window.adventureQuest.refreshRetryUI();
+    }
+    if(replayLoss){
+      $('replay-after-loss').addEventListener('click',()=>beginEditionReplay(ACTIVE_EDITION_ID));
     }
   } else if(panel==='inventory'){
     body.innerHTML='<p>Loading your saved collectibles…</p>';
