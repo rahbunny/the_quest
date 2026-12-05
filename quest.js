@@ -26,6 +26,8 @@
   const save=(data)=>localStorage.setItem(pendingKey,JSON.stringify(data));
   const forget=()=>localStorage.removeItem(pendingKey);
   async function loadActiveEdition(){
+    await window.questMaintenanceReady;
+    if(window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
     if(live)return live;
     const draftId=new URLSearchParams(location.search).get('preview_edition');
     if(draftId){
@@ -91,6 +93,8 @@
     return false;
   }
   async function begin(){
+    await window.questMaintenanceReady;
+    if(window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
     const {data:{user}}=await getClient().auth.getUser();
     if(!user)throw new Error('Choose your adventurer name first.');
     await loadActiveEdition();
@@ -112,6 +116,8 @@
     return run;
   }
   async function finish(choices){
+    await window.questMaintenanceReady;
+    if(window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
     if(!run)throw new Error('No active run');
     if(api.previewMode){
       const nodes=live.config.nodes;
