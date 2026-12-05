@@ -6,6 +6,13 @@
   const $ = id => document.getElementById(id);
   const pendingKey = 'thequest_pending_run_v14';
   let client, run, retryDeadline = 0, copied = false, failedRun = null, live = null, replayEditionId = null;
+  // Studio-only test wallet: never persisted, never sent to Supabase.
+  const previewParams=new URLSearchParams(location.search);
+  const previewStartingCoins=Math.max(0,Math.min(99,parseInt(previewParams.get('preview_coins')||'2',10)||0));
+  const previewGuildTier=['NONE','BASIC','MEDIUM','GOOD','RARE','LEGENDARY'].includes((previewParams.get('preview_tier')||'RARE').toUpperCase())?(previewParams.get('preview_tier')||'RARE').toUpperCase():'RARE';
+  let previewCoins=previewStartingCoins;
+  let previewPurchased=false;
+  const previewNextTier={NONE:'BASIC',BASIC:'MEDIUM',MEDIUM:'GOOD',GOOD:'RARE',RARE:'LEGENDARY'};
   const api = {
     shadowEnabled:false, previewMode:false, begin, finish, claimPending, renderInventory, loadActiveEdition,
     newsletterReturn, retryRemaining, refreshRetryUI, loadStatus, restoreFailedRun, restoreCompletedRun,
@@ -14,7 +21,7 @@
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
     coinBalance, buyGuildHint, currentRun: () => run,
     isReplayAttempt: () => !!(run?.isReplay || (api.previewMode && replayEditionId)),
-    hasReturnedToNewsletter: () => copied
+    hasReturnedToNewsletter: () => copied, resetPreviewWallet:()=>{previewCoins=previewStartingCoins;previewPurchased=false;window.refreshQuestCoinCounter?.({balance:previewCoins});}
   };
   window.adventureQuest=api;
   function getClient(){
@@ -32,16 +39,17 @@
   const forget=()=>localStorage.removeItem(pendingKey);
   async function loadActiveEdition(){
     await window.questMaintenanceReady;
-    if(window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
-    if(live)return live;
     const draftId=new URLSearchParams(location.search).get('preview_edition');
+    if(!draftId && window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
+    if(live)return live;
     if(draftId){
       const {data,error}=await getClient().rpc('quest_preview_edition',{p_edition_id:draftId});
       if(error)throw new Error('Private preview unavailable: '+error.message);
       if(!data?.config?.nodes)throw new Error('No saved Studio draft to preview');
       live=data;api.previewMode=true;window.applyLiveEdition?.(data);
       const banner=document.createElement('div');banner.className='studio-preview-banner';
-      banner.textContent='PRIVATE STUDIO PREVIEW · No real prizes, attempts or Guild scores will be saved';
+      banner.textContent=`PRIVATE STUDIO PREVIEW · Test wallet: ${previewStartingCoins} coin(s) · Test Guild: ${previewGuildTier} · Nothing is saved`;
+      window.refreshQuestCoinCounter?.({balance:previewCoins});
       document.body.prepend(banner);
       return live;
     }
@@ -51,7 +59,7 @@
     return live;
   }
   async function coinBalance(){
-    if(api.previewMode)return {balance:0,preview:true};
+    if(api.previewMode)return {balance:previewCoins,preview:true};
     const {data,error}=await getClient().rpc('quest_coin_balance');
     if(error)throw error;
     window.refreshQuestCoinCounter?.(data);
@@ -61,7 +69,15 @@
     if(!run?.live)throw new Error('A published adventure is required.');
     if(api.previewMode){
       const conf=live?.config?.guild_coins||{};
-      return {preview:true, hint:conf.hints?.MEDIUM||'Preview: Add a hint in Quest Studio.',balance:0};
+      const price=Math.max(1,Math.min(25,Number(conf.price)||1));
+      const target=previewNextTier[previewGuildTier];
+      if(!target)throw new Error('LEGENDARY is the highest Guild tier; there is no higher hint.');
+      if(previewPurchased)throw new Error('You already bought this hint in this test run.');
+      if(previewCoins<price)throw new Error('Visit the Guild later when you have coins for a hint.');
+      previewCoins-=price;
+      previewPurchased=true;
+      window.refreshQuestCoinCounter?.({balance:previewCoins});
+      return {preview:true,target_tier:target,hint:conf.hints?.[target]||`Add the ${target} hint in Quest Studio.`,balance:previewCoins};
     }
     const {data,error}=await getClient().rpc('quest_buy_guild_hint',{
       p_run:run.id,p_secret:run.secret,p_choices:choices
@@ -132,6 +148,16 @@
   }
   async function begin(){
     await window.questMaintenanceReady;
+    // Preview is deliberately account-free on the player side.
+    // The draft is retrieved through the existing private Studio authorization.
+    if(new URLSearchParams(location.search).has('preview_edition')){
+      await loadActiveEdition();
+      if(!api.previewMode)throw new Error('Could not load private preview');
+      previewCoins=previewStartingCoins;previewPurchased=false;
+      window.refreshQuestCoinCounter?.({balance:previewCoins});
+      run={id:'preview',secret:'preview',shadowEnabled:true,live:true,isReplay:false};
+      api.shadowEnabled=true;return run;
+    }
     if(window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
     const {data:{user}}=await getClient().auth.getUser();
     if(!user)throw new Error('Choose your adventurer name first.');

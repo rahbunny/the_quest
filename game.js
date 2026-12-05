@@ -409,11 +409,11 @@ async function renderGuildSceneChoices(node){
     if(state.nodeId!==sceneId || !note.isConnected)return;
     window.refreshQuestCoinCounter?.(wallet);
     const balance=Number(wallet.balance)||0;
-    if(balance<price && !window.adventureQuest.previewMode){
+    if(balance<price){
       note.textContent=`${intro} Visit the Guild later when you have coins for a hint. (${balance}/${price} coins)`;
       return;
     }
-    note.textContent=window.adventureQuest.previewMode?`${intro} Preview: a sample hint choice is available; no coins will be spent.`:`${intro} You have ${balance} coin(s).`;
+    note.textContent=window.adventureQuest.previewMode?`${intro} Sandbox: ${balance} test coin(s). Buying spends only test coins.`:`${intro} You have ${balance} coin(s).`;
     const buy=document.createElement('button');buy.type='button';
     buy.className='answer-button answer-enter guild-buy-choice';
     buy.textContent=`${String.fromCharCode(65+host.querySelectorAll('.answer-button').length)}. Buy a hint for ${price} coin${price===1?'':'s'}`;
@@ -737,6 +737,11 @@ $('start-btn').addEventListener('click', async () => {
   if(button.disabled)return;
   button.disabled=true;
   try {
+    if(new URLSearchParams(location.search).has('preview_edition')){
+      window.adventureQuest.clearReplayEdition();
+      transition(startGame);
+      return;
+    }
     await window.adventureAuth.ensureAdventurer();
     window.adventureQuest.clearReplayEdition();
     const status=await window.adventureQuest.loadStatus();
