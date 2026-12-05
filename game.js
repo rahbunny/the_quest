@@ -603,7 +603,7 @@ function questDrawShareCard(item,tier,tries,imageUrl){
   });
 }
 async function questShareNative(text,item,tier,tries,art){
-  if(!navigator.share)throw Error('Native sharing is not available in this browser. Use Messages or Copy text instead.');
+  if(!navigator.share)throw Error('Sharing to apps is not available in this browser. You can save the reward image instead.');
   const payload={title:`${EDITION.title} — The Quest`,text,url:QUEST_SHARE_URL};
   try{
     const blob=await questDrawShareCard(item,tier,tries,art);
@@ -625,7 +625,7 @@ function showHubPanel(panel){
   const out=EDITION.outcomes[state.outcome];
   $('hub-modal').classList.remove('hidden');
   $('hub-modal').dataset.panel=panel;
-  const heading={reward:uiCopy('hub','result_heading','QUEST COMPLETE'),share:uiCopy('sharing','share_heading','SHARE YOUR STORY'),inventory:uiCopy('inventory','heading','YOUR INVENTORY'),guild:uiCopy('guild','heading','THE GUILD HALL'),map:uiCopy('map','heading','WORLD MAP')};
+  const heading={reward:uiCopy('hub','result_heading','QUEST COMPLETE'),share:'SHARE',inventory:uiCopy('inventory','heading','YOUR INVENTORY'),guild:uiCopy('guild','heading','THE GUILD HALL'),map:uiCopy('map','heading','WORLD MAP')};
   $('hub-modal-heading').textContent=heading[panel]||'QUEST COMPLETE';
   if(panel==='reward'){
     body.innerHTML=`<div class="hub-reward-display"><img src="${escapeHtml(rewardArt(state.outcome))}" alt="${escapeHtml(out.item)}"><p class="result-tier">${escapeHtml(out.tier)}</p><h3>${escapeHtml(out.title)}</h3><p>${escapeHtml(out.description)}</p><p class="mini-meta">${state.restoredCompletion?`${escapeHtml(EDITION.title)} completed · Your reward is saved.`:`${state.decisions} decisions · ${formatDuration(state.completedAt-state.startedAt)}`}</p>${window.adventureQuest?.currentReplayEdition() && state.outcome!=='perished'?'<p class="mini-meta">Replay reward saved to inventory if new. Your original Guild rank stays the same.</p>':''}<button class="secondary-button" id="replay-current-edition" type="button">REPLAY THIS EDITION</button><p id="replay-start-error" class="mini-meta" aria-live="polite"></p></div>`;
@@ -649,9 +649,7 @@ function showHubPanel(panel){
       </div>
       <p id="quest-share-copy" class="quest-share-copy"></p>
       <div class="quest-share-options">
-        <button type="button" class="pixel-button" id="quest-native-share">SHARE TO APPS</button>
-        <button type="button" class="secondary-button" id="quest-message-share">MESSAGES</button>
-        <button type="button" class="secondary-button" id="quest-copy-share">COPY TEXT</button>
+        <button type="button" class="pixel-button" id="quest-native-share">SHARE</button>
         <button type="button" class="secondary-button" id="quest-save-card">SAVE REWARD IMAGE</button>
       </div>
       <p id="quest-share-feedback" class="mini-meta" role="status" aria-live="polite"></p>
@@ -680,18 +678,6 @@ function showHubPanel(panel){
     body.querySelector('#quest-native-share').addEventListener('click',async()=>{
       try{await questShareNative(update(),item,out.tier,officialTries,art);feedback.textContent='Share menu opened.';}
       catch(err){feedback.textContent=err.name==='AbortError'?'Sharing canceled.':err.message;}
-    });
-    body.querySelector('#quest-message-share').addEventListener('click',()=>{
-      const message=update();
-      // SMS URI schemes open the user's available messaging app on supported devices;
-      // image attachment is handled through the native Share option above.
-      const url=/iPad|iPhone|iPod/i.test(navigator.userAgent)?`sms:&body=${encodeURIComponent(message)}`:`sms:?body=${encodeURIComponent(message)}`;
-      window.location.href=url;
-      feedback.textContent='If Messages did not open, use SHARE TO APPS or COPY TEXT.';
-    });
-    body.querySelector('#quest-copy-share').addEventListener('click',async()=>{
-      try{await navigator.clipboard.writeText(update());feedback.textContent='Message copied — share with a friend!';}
-      catch(err){feedback.textContent='Clipboard unavailable. Select and copy the message above.';}
     });
     body.querySelector('#quest-save-card').addEventListener('click',async()=>{
       try{
