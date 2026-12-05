@@ -57,12 +57,4 @@
 .death-editor input[type=file]{font-size:12px}
 .preview-death-art{display:block;max-height:160px;max-width:100%;object-fit:contain;margin:12px auto;image-rendering:pixelated}
 
-/* Phase 1 operations and private opt-in list */
-.quest-operations{margin-bottom:16px}
-.quest-operations h2{margin:0;font-size:1.05rem}
-.quest-operations .row{flex-wrap:wrap;gap:10px}
-#maintenance-status{font-size:.86rem}
-#subscribers-emails{width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:.9rem;line-height:1.6;margin:10px 0}
-
-/* Phase 2B coins & merchant editor */
-#panel-coins .copy-field-grid{max-width:760px}#panel-coins textarea{min-height:68px}.choice-coin{color:#efcf7c}.choice-coin input{accent-color:#c99a44}
+#rotunda-background-editor label{display:grid;gap:8px;margin:10px 0}#rotunda-background-editor input{width:100%;min-width:0}

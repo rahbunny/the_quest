@@ -81,7 +81,7 @@ say(filled?'● Missing Autumn defaults loaded — click Save Draft to keep them
   say(`Draft loaded. Live publication check failed: ${e.message}`,true);
  }
 }
-function render(){if(!config)return;const t=config.theme||={};$('edition-title').value=config.title||'';$('edition-season').value=config.season||'other';$('accent-color').value=/^#[0-9a-fA-F]{6}$/.test(t.accent)?t.accent:'#c46b3c';$('background-color').value=/^#[0-9a-fA-F]{6}$/.test(t.background)?t.background:'#171b22';$('edition-description').value=t.description||'';renderNodePickers();renderNode();renderCopy();renderCoins();renderRewards();renderArt();renderMap();renderPalette();renderAppearance();renderCast();if(tab==='guild'){loadGuild();loadRunHistory();}if(tab==='preview')renderPreviewOpening();}
+function render(){if(!config)return;const t=config.theme||={};$('edition-title').value=config.title||'';$('edition-season').value=config.season||'other';$('accent-color').value=/^#[0-9a-fA-F]{6}$/.test(t.accent)?t.accent:'#c46b3c';$('background-color').value=/^#[0-9a-fA-F]{6}$/.test(t.background)?t.background:'#171b22';$('edition-description').value=t.description||'';renderNodePickers();renderNode();renderCopy();renderCoins();renderRewards();renderArt();renderMap();renderRotundaBackgrounds();renderPalette();renderAppearance();renderCast();if(tab==='guild'){loadGuild();loadRunHistory();}if(tab==='preview')renderPreviewOpening();}
 function renderNodePickers(){for(const id of ['node-picker','start-node','art-scene']){const select=$(id),previous=id==='node-picker'?nodeKey:id==='start-node'?config.start_node:select.value;select.innerHTML='';for(const [key,node] of Object.entries(config.nodes)){const o=document.createElement('option');o.value=key;o.textContent=`${node.title||key} (${key})`;select.append(o);}select.value=previous;if(!select.value&&select.options.length)select.selectedIndex=0;}nodeKey=$('node-picker').value;}
 const DEATH_ANIMATIONS=[['fade','Fade to black'],['walk-away','Walk away'],['shake','Shake'],['fall','Fall / collapse'],['spin','Dizzy spin'],['flash','Flash'],['float','Float away']];
 function deathSceneFields(entry){
@@ -231,6 +231,18 @@ function renderPalette(){const container=$('palette-editor');container.innerHTML
 for(const [key,label] of Object.entries(PALETTE_LABELS)){const field=document.createElement('label');field.textContent=label;const input=document.createElement('input');input.type='color';input.value=/^#[0-9a-fA-F]{6}$/.test(config.theme.palette[key])?config.theme.palette[key]:AUTUMN_PALETTE[key];input.addEventListener('input',()=>{config.theme.palette[key]=input.value;mark();});field.append(input);container.append(field);}}
 function renderAppearance(){config.appearance ||= clone(DEFAULT_APPEARANCE);$('squirrel-chance').value=Math.round((config.appearance.squirrel_chance??0.55)*100);$('shadow-chance').value=Math.round((config.appearance.shadow_fight_chance??0.1)*100);}
 
+function renderRotundaBackgrounds(){
+ const host=$('rotunda-background-editor');if(!host)return;
+ config.theme ||= {}; config.theme.hub_backgrounds ||= {};
+ host.innerHTML='';
+ const names={share:'Share / Retry',guild:'Guild Hall',character:'Character & Inventory',map:'World Map'};
+ for(const [key,label] of Object.entries(names)){
+  const wrap=document.createElement('label');wrap.textContent=label+' background image URL / path';
+  const input=document.createElement('input');input.type='text';input.placeholder='assets/your-background.png';input.value=config.theme.hub_backgrounds[key]||'';
+  input.addEventListener('input',()=>{config.theme.hub_backgrounds[key]=input.value.trim();mark();});
+  wrap.append(input);host.append(wrap);
+ }
+}
 function renderMap(){$('map-label').value=config.map?.label||'';$('map-description').value=config.map?.description||'';$('map-locked').value=String(config.map?.locked!==false);}
 function switchTab(next){tab=next;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===next));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!=='panel-'+next));if(next==='guild'){loadGuild();loadRunHistory();loadIncompleteUsers();}if(next==='preview')renderPreviewOpening();}
 function verifyDraft(){if(!config.title?.trim())throw Error('An edition title is required.');if(!Object.keys(config.nodes).length||!config.nodes[config.start_node])throw Error('Select an existing opening scene.');for(const [key,node] of Object.entries(config.nodes)){if(!node.title?.trim())throw Error(`Scene ${key} needs a title.`);if(!node.ending && !(node.choices||[]).length)throw Error(`Scene ${key} has no choices or ending.`);for(const c of node.choices||[]){if(!c.label?.trim())throw Error(`A choice in ${key} has no text.`);if(!c.target.startsWith('!')&&!config.nodes[c.target])throw Error(`Broken link: ${key} → ${c.target}.`);if(c.target.startsWith('!')&&!endings.includes(c.target.slice(1)))throw Error(`Unknown ending: ${c.target}.`);}}}
