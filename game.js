@@ -536,6 +536,82 @@ function openHub(){
 
   window.adventureQuest?.refreshRetryUI();
 }
+// Phase 3A: share the actual item from this result without changing the saved first win.
+const QUEST_SHARE_URL='https://rahbunny.github.io/thequest/';
+function questShareText(item, tier, tries){
+  const result=tier==='BAD'?'I perished':`I got the ${tier} tier item (${item})`;
+  const triesText=Number.isSafeInteger(tries)&&tries>0?` in ${tries} ${tries===1?'try':'tries'}`:'';
+  return `Check out this month's GT MSA newsletter game! ${result}${triesText}, good luck beating that! ${QUEST_SHARE_URL}`;
+}
+async function questShareFirstWinAttempts(){
+  // Read the original win from the same Guild RPC used by the public leaderboard.
+  // Never substitute decisions, replay-count or a made-up number for attempts.
+  if(window.adventureQuest?.previewMode || !state.user)return null;
+  try{
+    const client=window.getAdventureClient?.();if(!client)return null;
+    const known=['BASIC','MEDIUM','GOOD','RARE','LEGENDARY'];
+    const tier=known.includes(EDITION.outcomes[state.outcome]?.tier)?EDITION.outcomes[state.outcome].tier:'BASIC';
+    const lookup=async guild=>client.rpc('quest_public_guild',{p_edition_id:ACTIVE_EDITION_ID,p_tier:guild,p_limit:100});
+    let {data,error}=await lookup(tier);if(error)throw error;
+    if(data?.your_guild && data.your_guild!==tier){({data,error}=await lookup(data.your_guild));if(error)throw error;}
+    const self=(data?.members||[]).find(m=>m.is_you);
+    const count=Number(self?.attempts);
+    return Number.isSafeInteger(count)&&count>0?count:null;
+  }catch(err){console.info('[The Quest] Official share attempts unavailable:',err.message);return null;}
+}
+function questDrawShareCard(item,tier,tries,imageUrl){
+  return new Promise(async(resolve,reject)=>{
+    try{
+      const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1050;
+      const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas not supported');
+      ctx.fillStyle='#1d2632';ctx.fillRect(0,0,900,1050);
+      ctx.strokeStyle='#bf9462';ctx.lineWidth=8;ctx.strokeRect(24,24,852,1002);
+      ctx.textAlign='center';ctx.fillStyle='#e7bf87';ctx.font='bold 38px sans-serif';
+      ctx.fillText('THE QUEST',450,110);
+      const title=String(EDITION.title||'The Quest');
+      ctx.font='bold 40px sans-serif';ctx.fillStyle='#fff1d6';
+      const words=title.split(/\s+/);let line='',lines=[];
+      for(const word of words){const test=(line?line+' ':'')+word;
+        if(ctx.measureText(test).width>780&&line){lines.push(line);line=word;}else line=test;}
+      if(line)lines.push(line);
+      lines.slice(0,3).forEach((l,i)=>ctx.fillText(l,450,185+i*52));
+      const img=new Image();img.crossOrigin='anonymous';
+      let imageReady=false;
+      if(imageUrl){
+        imageReady=await new Promise(ok=>{
+          const timer=setTimeout(()=>ok(false),4000);
+          img.onload=()=>{clearTimeout(timer);ok(true);};img.onerror=()=>{clearTimeout(timer);ok(false);};
+          img.src=imageUrl;
+        });
+      }
+      ctx.fillStyle='#303c49';ctx.fillRect(190,340,520,425);
+      if(imageReady){const scale=Math.min(480/img.width,385/img.height);
+        const w=img.width*scale,h=img.height*scale;
+        ctx.imageSmoothingEnabled=false;ctx.drawImage(img,450-w/2,552-h/2,w,h);
+      }else{
+        ctx.fillStyle='#e7bf87';ctx.font='bold 110px sans-serif';ctx.fillText(tier==='BAD'?'☠':'✦',450,580);
+      }
+      ctx.fillStyle='#e7bf87';ctx.font='bold 42px sans-serif';ctx.fillText(tier+' TIER',450,815);
+      ctx.fillStyle='#fff1d6';ctx.font='bold 33px sans-serif';
+      const short=String(item).length>38?String(item).slice(0,35)+'…':item;
+      ctx.fillText(short,450,875);
+      ctx.font='29px sans-serif';
+      if(Number.isSafeInteger(tries)&&tries>0)ctx.fillText(`${tries} ${tries===1?'TRY':'TRIES'}`,450,927);
+      ctx.font='24px sans-serif';ctx.fillText('rahbunny.github.io/thequest',450,985);
+      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not create share image')),'image/png');
+    }catch(err){reject(err);}
+  });
+}
+async function questShareNative(text,item,tier,tries,art){
+  if(!navigator.share)throw Error('Native sharing is not available in this browser. Use Messages or Copy text instead.');
+  const payload={title:`${EDITION.title} — The Quest`,text,url:QUEST_SHARE_URL};
+  try{
+    const blob=await questDrawShareCard(item,tier,tries,art);
+    const file=new File([blob],'the-quest-reward.png',{type:'image/png'});
+    if(navigator.canShare?.({files:[file]}))payload.files=[file];
+  }catch(err){console.info('[The Quest] Sharing text without image:',err.message);}
+  await navigator.share(payload);
+}
 function showHubPanel(panel){
   
   // Hide the retry hint after the player opens Share.
@@ -559,8 +635,26 @@ function showHubPanel(panel){
     const failed=state.outcome==='perished';
     const replayLoss=failed && !!window.adventureQuest?.isReplayAttempt();
     const firstLoss=failed && !replayLoss;
+    const art=failed?'':rewardArt(state.outcome);
+    const item=failed?'No item':out.item;
+    let officialTries=null;
     body.innerHTML=`
       <p>${firstLoss?'Visit the newsletter and come back after 2 minutes to try again.':replayLoss?'You already earned your first collectible! You can replay this edition now without a cooldown.':escapeHtml(uiCopy('sharing','share_description','Share your adventure and invite a friend to explore the forest.'))}</p>
+      <div class="quest-share-card">
+        <p class="quest-share-edition">${escapeHtml(EDITION.title)}</p>
+        ${!failed?`<img class="quest-share-art" src="${escapeHtml(art)}" alt="${escapeHtml(item)}">`:'<div class="quest-share-no-item" aria-hidden="true">☠</div>'}
+        <strong>${escapeHtml(out.tier)} TIER</strong>
+        <span>${escapeHtml(item)}</span>
+        <p id="quest-share-tries" class="mini-meta">${window.adventureQuest?.previewMode?'Preview only — no saved attempts':'Checking saved attempt count…'}</p>
+      </div>
+      <p id="quest-share-copy" class="quest-share-copy"></p>
+      <div class="quest-share-options">
+        <button type="button" class="pixel-button" id="quest-native-share">SHARE TO APPS</button>
+        <button type="button" class="secondary-button" id="quest-message-share">MESSAGES</button>
+        <button type="button" class="secondary-button" id="quest-copy-share">COPY TEXT</button>
+        <button type="button" class="secondary-button" id="quest-save-card">SAVE REWARD IMAGE</button>
+      </div>
+      <p id="quest-share-feedback" class="mini-meta" role="status" aria-live="polite"></p>
       <div class="share-button-row">
         <a class="secondary-button newsletter-return-button" id="newsletter-return-link"
            href="https://gtmsa.substack.com/?utm_campaign=pub&utm_medium=web">
@@ -571,6 +665,43 @@ function showHubPanel(panel){
       ${firstLoss?'<div id="retry-panel" class="retry-panel" aria-live="polite"><p>Visit the newsletter and come back after 2 minutes to try again.</p><strong id="retry-clock">02:00</strong><button id="retry-button" class="secondary-button" disabled>TRY AGAIN</button></div>':''}
       ${replayLoss?'<button type="button" class="secondary-button" id="replay-after-loss">REPLAY THIS EDITION</button><p class="mini-meta" id="replay-start-error" aria-live="polite"></p>':''}
     `;
+    const info=body.querySelector('#quest-share-tries');
+    const copy=body.querySelector('#quest-share-copy');
+    const feedback=body.querySelector('#quest-share-feedback');
+    const update=()=>{const message=questShareText(item,out.tier,officialTries);copy.textContent=message;return message;};
+    update();
+    questShareFirstWinAttempts().then(value=>{
+      if($('hub-modal')?.dataset.panel!=='share' || !info.isConnected)return;
+      officialTries=value;
+      info.textContent=value?`Official first-win result: ${value} ${value===1?'try':'tries'}`:
+        (window.adventureQuest?.previewMode?'Preview: attempts are not saved':'Attempt count unavailable — omitted from share text');
+      update();
+    });
+    body.querySelector('#quest-native-share').addEventListener('click',async()=>{
+      try{await questShareNative(update(),item,out.tier,officialTries,art);feedback.textContent='Share menu opened.';}
+      catch(err){feedback.textContent=err.name==='AbortError'?'Sharing canceled.':err.message;}
+    });
+    body.querySelector('#quest-message-share').addEventListener('click',()=>{
+      const message=update();
+      // SMS URI schemes open the user's available messaging app on supported devices;
+      // image attachment is handled through the native Share option above.
+      const url=/iPad|iPhone|iPod/i.test(navigator.userAgent)?`sms:&body=${encodeURIComponent(message)}`:`sms:?body=${encodeURIComponent(message)}`;
+      window.location.href=url;
+      feedback.textContent='If Messages did not open, use SHARE TO APPS or COPY TEXT.';
+    });
+    body.querySelector('#quest-copy-share').addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(update());feedback.textContent='Message copied — share with a friend!';}
+      catch(err){feedback.textContent='Clipboard unavailable. Select and copy the message above.';}
+    });
+    body.querySelector('#quest-save-card').addEventListener('click',async()=>{
+      try{
+        const blob=await questDrawShareCard(item,out.tier,officialTries,art);
+        const url=URL.createObjectURL(blob);
+        const link=document.createElement('a');link.href=url;link.download='the-quest-reward.png';document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1200);
+        feedback.textContent='Reward image prepared.';
+      }catch(err){feedback.textContent='Image could not be saved: '+err.message;}
+    });
     if(firstLoss){
       $('newsletter-return-link').addEventListener('click',async(event)=>{
         event.preventDefault();
