@@ -119,7 +119,7 @@
   const playerStatus=await window.adventureQuest.loadStatus().catch(e=>{console.error(e);return null;});
   if(playerStatus?.completed && typeof state!=='undefined' && !state.outcome){
     window.adventureQuest.restoreCompletedRun(playerStatus);
-  }else if(playerStatus?.blocked && typeof state!=='undefined' && !state.outcome){
+  }else if(playerStatus?.last_outcome==='perished' && playerStatus?.run_id && typeof state!=='undefined' && !state.outcome){
     window.adventureQuest.restoreFailedRun(playerStatus);
   }
   return user;

@@ -638,6 +638,7 @@ function showHubPanel(panel){
     const failed=state.outcome==='perished';
     const replayLoss=failed && !!window.adventureQuest?.isReplayAttempt();
     const firstLoss=failed && !replayLoss;
+    // A replay loss is always immediately replayable. Only an original, pre-win loss requires newsletter cooldown.
     const art=failed?'':rewardArt(state.outcome);
     const item=failed?'No item':out.item;
     let officialTries=null;
@@ -692,6 +693,7 @@ function showHubPanel(panel){
       }catch(err){feedback.textContent='Image could not be saved: '+err.message;}
     });
     if(firstLoss){
+      window.adventureQuest?.refreshRetryUI();
       $('newsletter-return-link').addEventListener('click',async(event)=>{
         event.preventDefault();
         const link=event.currentTarget;
@@ -949,9 +951,11 @@ function refreshTravelerAppearance(){
  const color=QUEST_CLOAK_COLORS[questLoadout.cloak_color]||QUEST_CLOAK_COLORS.dark_blue;
  document.documentElement.style.setProperty('--traveler-cloak-color',color);
  document.body.dataset.travelerCloak=questLoadout.cloak_color;
- const traveler=$('traveler');
- if(traveler && !traveler.querySelector('.traveler-cloak-overlay')){const overlay=document.createElement('div');overlay.className='traveler-cloak-overlay';overlay.setAttribute('aria-hidden','true');traveler.append(overlay);}
- const avatar=document.querySelector('.rotunda-character-cloak');if(avatar)avatar.style.background=color;
+ const spriteByCloak={dark_blue:'assets/traveler-cloak-dark-blue.png',black:'assets/traveler-cloak-black.png',light_blue:'assets/traveler-cloak-light-blue.png'};
+ const sprite=spriteByCloak[questLoadout.cloak_color]||spriteByCloak.dark_blue;
+ document.documentElement.style.setProperty('--quest-cloak-sprite',`url("${sprite}")`);
+ // Old colored overlays never aligned with the sprite. We now switch the actual art.
+ document.querySelectorAll('.traveler-cloak-overlay').forEach(el=>el.remove());
  renderEquippedCompanions();
 }
 let questCompanionArt=null;
@@ -980,7 +984,7 @@ function renderEquippedCompanions(){
  }
 }
 async function renderQuestCharacter(body){
- body.innerHTML=`<p>Choose your Traveler’s cloak, then equip one saved collectible to accompany you through every scene.</p><div class="rotunda-character-stage"><div class="rotunda-character-avatar"><div class="rotunda-character-cloak"></div></div><div class="rotunda-character-item" aria-hidden="true"></div></div><h3>Cloak color</h3><div id="quest-cloak-options" class="rotunda-cloak-options"></div><h3>Equip an item</h3><div id="quest-equip-items" class="rotunda-equipment">Loading your inventory…</div><h3>Pets <span class="rotunda-lock-label">🔒</span></h3><div id="quest-equip-pets" class="rotunda-equipment"><p class="mini-meta">Pets unlock when you collect the Puppies.</p></div><p class="mini-meta" id="quest-loadout-status" role="status" aria-live="polite"></p><h3>All saved collectibles</h3><div id="quest-all-inventory"></div>`;
+ body.innerHTML=`<p>Choose your Traveler’s cloak, then equip one saved collectible to accompany you through every scene.</p><div class="rotunda-character-stage"><div class="rotunda-character-avatar" role="img" aria-label="Your selected hooded Traveler"></div><div class="rotunda-character-item" aria-hidden="true"></div></div><h3>Cloak color</h3><div id="quest-cloak-options" class="rotunda-cloak-options"></div><h3>Equip an item</h3><div id="quest-equip-items" class="rotunda-equipment">Loading your inventory…</div><h3>Pets <span class="rotunda-lock-label">🔒</span></h3><div id="quest-equip-pets" class="rotunda-equipment"><p class="mini-meta">Pets unlock when you collect the Puppies.</p></div><p class="mini-meta" id="quest-loadout-status" role="status" aria-live="polite"></p><h3>All saved collectibles</h3><div id="quest-all-inventory"></div>`;
  const cloakBox=body.querySelector('#quest-cloak-options');
  const drawCloaks=()=>{
   cloakBox.innerHTML='';

@@ -130,7 +130,7 @@
     return false;
   }
   function restoreFailedRun(data){
-    if(data?.last_outcome!=='perished' || !data?.blocked)return false;
+    if(data?.last_outcome!=='perished' || !data?.run_id)return false;
     if(typeof state==='undefined')return false;
     state.outcome='perished';state.decisions=0;
     state.startedAt=Date.now();state.completedAt=Date.now();
