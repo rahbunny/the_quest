@@ -63,3 +63,6 @@
 .quest-operations .row{flex-wrap:wrap;gap:10px}
 #maintenance-status{font-size:.86rem}
 #subscribers-emails{width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:.9rem;line-height:1.6;margin:10px 0}
+
+/* Phase 2B coins & merchant editor */
+#panel-coins .copy-field-grid{max-width:760px}#panel-coins textarea{min-height:68px}.choice-coin{color:#efcf7c}.choice-coin input{accent-color:#c99a44}
