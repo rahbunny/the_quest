@@ -168,7 +168,7 @@ function applyLiveEdition(payload){
  const nameQuestion=document.querySelector('#username-prompt label');if(nameQuestion)nameQuestion.childNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)n.textContent=uiCopy('opening','username_question',n.textContent);});
  const nameInput=$('adventurer-name');if(nameInput)nameInput.placeholder=uiCopy('opening','username_placeholder',nameInput.placeholder);
  const micro=document.querySelector('.home-copy > .microcopy:last-child');if(micro)micro.textContent=uiCopy('opening','opening_footer',micro.textContent);
- const buttons={share:'share_button',inventory:'inventory_button',guild:'guild_button',map:'map_button'};
+ const buttons={share:'share_button',character:'inventory_button',guild:'guild_button',map:'map_button'};
  for(const [panel,key] of Object.entries(buttons)){const b=document.querySelector(`[data-hub-panel="${panel}"]`);if(b)b.textContent=uiCopy('hub',key,b.textContent);}
  const resultBtn=$('hub-open-menu');if(resultBtn)resultBtn.textContent=uiCopy('hub','result_button',resultBtn.textContent);
  const hubTitle=document.querySelector('.hub-header span');if(hubTitle)hubTitle.textContent=`${data.season?.toUpperCase()||'QUEST'} · ${data.title}`;
@@ -338,6 +338,7 @@ function showNode(){
     $('scene-gnoll').classList.toggle('is-roaring', ['tree_gnoll','empty_cave'].includes(state.nodeId));
     $('scene-puppies').classList.toggle('hidden',state.nodeId !== 'puppy_cave');
   }
+  renderEquippedCompanions();
   const pacingNodes = ['start','bright_path','bathing','after_puppies','riddle_success'];
   const pacing=ACTIVE_STUDIO_CONFIG?presentation.traveler_motion==='pacing':pacingNodes.includes(state.nodeId);
   $('traveler').classList.toggle('is-pacing', pacing);
@@ -519,8 +520,9 @@ function openHub(){
   held.classList.toggle('hidden',state.outcome==='perished');
   $('hub-modal-heading').textContent=out.title;
   $('hub-modal-body').innerHTML='';
-  showHubPanel('reward');
   showScreen('hub');
+  initializeRotunda();
+  showHubPanel(state.outcome==='perished'?'share':'guild');
   
   // Show a retry hint only after a BAD ending.
   const shareButton = document.querySelector(
@@ -625,7 +627,8 @@ function showHubPanel(panel){
   const out=EDITION.outcomes[state.outcome];
   $('hub-modal').classList.remove('hidden');
   $('hub-modal').dataset.panel=panel;
-  const heading={reward:uiCopy('hub','result_heading','QUEST COMPLETE'),share:'SHARE',inventory:uiCopy('inventory','heading','YOUR INVENTORY'),guild:uiCopy('guild','heading','THE GUILD HALL'),map:uiCopy('map','heading','WORLD MAP')};
+  updateRotundaRoom(panel);
+  const heading={reward:uiCopy('hub','result_heading','QUEST COMPLETE'),share:'SHARE / RETRY',inventory:uiCopy('inventory','heading','YOUR INVENTORY'),character:'CHARACTER & INVENTORY',guild:uiCopy('guild','heading','THE GUILD HALL'),map:uiCopy('map','heading','WORLD MAP')};
   $('hub-modal-heading').textContent=heading[panel]||'QUEST COMPLETE';
   if(panel==='reward'){
     body.innerHTML=`<div class="hub-reward-display"><img src="${escapeHtml(rewardArt(state.outcome))}" alt="${escapeHtml(out.item)}"><p class="result-tier">${escapeHtml(out.tier)}</p><h3>${escapeHtml(out.title)}</h3><p>${escapeHtml(out.description)}</p><p class="mini-meta">${state.restoredCompletion?`${escapeHtml(EDITION.title)} completed · Your reward is saved.`:`${state.decisions} decisions · ${formatDuration(state.completedAt-state.startedAt)}`}</p>${window.adventureQuest?.currentReplayEdition() && state.outcome!=='perished'?'<p class="mini-meta">Replay reward saved to inventory if new. Your original Guild rank stays the same.</p>':''}<button class="secondary-button" id="replay-current-edition" type="button">REPLAY THIS EDITION</button><p id="replay-start-error" class="mini-meta" aria-live="polite"></p></div>`;
@@ -716,6 +719,8 @@ function showHubPanel(panel){
   } else if(panel==='inventory'){
     body.innerHTML='<p>Loading your saved collectibles…</p>';
     window.adventureQuest.renderInventory(body);
+  } else if(panel==='character'){
+    renderQuestCharacter(body);
   } else if(panel==='guild'){
     body.innerHTML=`<p class="mini-meta">Loading live Guild members…</p>`;
     loadPublicGuild(body);
@@ -736,7 +741,8 @@ function showHubPanel(panel){
         const label=canReplay?'COMPLETED · REPLAY AVAILABLE':discovered?'DISCOVERED':'COMING SOON';
         return `<div class="map-region ${discovered?escapeHtml(e.season)+' discovered':'locked'}"><span>${discovered?'🗺️':'🔒'}</span><strong>${escapeHtml(e.title)}</strong><small>${label}</small>${canReplay?`<button type="button" class="secondary-button replay-region" data-replay-id="${escapeHtml(e.id)}">REPLAY</button>`:''}</div>`;
       }).join('');
-      body.innerHTML=`<p>${escapeHtml(uiCopy('map','intro','More lands wait beyond the mist…'))}</p><div class="world-map">${regions}</div><p id="replay-map-error" class="mini-meta" aria-live="polite"></p>`;
+      const plumPublished=(result.data||[]).some(e=>/plum blossom prism/i.test(e.title) && ['active','archived'].includes(e.status));
+      body.innerHTML=`<p>${escapeHtml(uiCopy('map','intro','More lands wait beyond the mist…'))}</p><div class="rotunda-map-landscape" aria-hidden="true"><div class="rotunda-autumn-land"><span>🍂</span><strong>THE AUTUMN CASTLE</strong></div><div class="rotunda-plum-land"><span>🌸 ${plumPublished?'✧':'🔒'}</span><strong>PLUM BLOSSOM PRISM</strong></div><div class="rotunda-future-land">✦ MORE REALMS AWAIT ✦</div></div><div class="world-map">${regions}</div><p id="replay-map-error" class="mini-meta" aria-live="polite"></p>`;
       body.querySelectorAll('.replay-region').forEach(btn=>btn.addEventListener('click',()=>beginEditionReplay(btn.dataset.replayId)));
     }).catch(err=>{if($('hub-modal')?.dataset.panel==='map')body.innerHTML=`<p>World map unavailable: ${escapeHtml(err.message)}</p>`;});
   }
@@ -868,8 +874,173 @@ $('start-btn').addEventListener('click', async () => {
   }catch(err){if(!err?.inlineHandled)alert('Cannot enter the forest: '+err.message);}
   finally{button.disabled=false;}
 });
+// Phase 3B + 4: Swipeable Rotunda and account-saved Traveler appearance.
+const ROTUNDA_ROOMS=['share','guild','character','map'];
+const QUEST_CLOAK_COLORS={dark_blue:'#263d63',black:'#161b26',light_blue:'#78b4d5'};
+const QUEST_DEFAULT_LOADOUT={cloak_color:'dark_blue',equipped_item_id:null,equipped_pet_id:null};
+let questLoadout={...QUEST_DEFAULT_LOADOUT};
+let questLoadoutInitialized=false;
+let rotundaSwipeStart=null;
+function updateRotundaRoom(panel){
+ const root=$('hub-forest')||document.querySelector('.hub-forest');
+ const el=$('hub-modal');if(!el)return;
+ const room=ROTUNDA_ROOMS.includes(panel)?panel:'guild';
+ el.dataset.room=room;
+ if(root){root.classList.add('rotunda-active');root.dataset.room=room;
+  const background=ACTIVE_STUDIO_CONFIG?.theme?.hub_backgrounds?.[room];
+  const safe=/^(assets\/[\w.\-/]+|https:\/\/[^"'()<>\s]+)$/i.test(String(background||''));
+  root.style.setProperty('--rotunda-background',safe?`url("${background}")`:'none');
+ }
+ const nav=$('rotunda-progress');if(!nav)return;
+ nav.innerHTML='';
+ ROTUNDA_ROOMS.forEach((r,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='rotunda-dot'+(r===room?' active':'');
+  b.textContent=['✉','♜','♟','🗺'][i];b.setAttribute('aria-label',r==='character'?'Character and inventory':r);
+  b.setAttribute('aria-current',r===room?'page':'false');b.addEventListener('click',()=>showHubPanel(r));nav.appendChild(b);
+ });
+}
+function rotateRotunda(delta){
+ const room=$('hub-modal')?.dataset.room||'guild';
+ const index=ROTUNDA_ROOMS.indexOf(room);
+ showHubPanel(ROTUNDA_ROOMS[(index+delta+ROTUNDA_ROOMS.length)%ROTUNDA_ROOMS.length]);
+}
+function initializeRotunda(){
+ document.querySelector('.hub-forest')?.classList.add('rotunda-active');
+ if(questLoadoutInitialized)return;
+ questLoadoutInitialized=true;
+ $('rotunda-prev')?.addEventListener('click',()=>rotateRotunda(-1));
+ $('rotunda-next')?.addEventListener('click',()=>rotateRotunda(1));
+ const modal=$('hub-modal');
+ if(modal){
+  modal.addEventListener('touchstart',e=>{if(e.touches.length===1)rotundaSwipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+  modal.addEventListener('touchend',e=>{if(!rotundaSwipeStart||!e.changedTouches.length)return;
+   const dx=e.changedTouches[0].clientX-rotundaSwipeStart.x,dy=e.changedTouches[0].clientY-rotundaSwipeStart.y;
+   rotundaSwipeStart=null;if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)*1.5)rotateRotunda(dx<0?1:-1);
+  },{passive:true});
+ }
+ loadQuestAppearance().catch(err=>console.info('Traveler appearance:',err.message));
+}
+function questSaveLoadoutLocally(){
+ try{sessionStorage.setItem('quest_preview_loadout',JSON.stringify(questLoadout));}catch(_e){}
+}
+async function questAccount(){
+ if(window.adventureQuest?.previewMode)return null;
+ const client=window.getAdventureClient?.();if(!client)return null;
+ const {data:{user}}=await client.auth.getUser();return user?{client,user}:null;
+}
+async function loadQuestAppearance(){
+ questLoadout={...QUEST_DEFAULT_LOADOUT};questCompanionArt=questPetArt=null;
+ const account=await questAccount();
+ if(account){
+  const {data,error}=await account.client.from('traveler_loadouts').select('cloak_color,equipped_item_id,equipped_pet_id').eq('user_id',account.user.id).maybeSingle();
+  if(error){console.info('Appearance unavailable until SQL installed:',error.message);}else if(data){questLoadout={...QUEST_DEFAULT_LOADOUT,...data};}
+ }else{
+  try{questLoadout={...QUEST_DEFAULT_LOADOUT,...JSON.parse(sessionStorage.getItem('quest_preview_loadout')||'{}')};}catch(_e){}
+ }
+ refreshTravelerAppearance();
+}
+async function saveQuestAppearance(){
+ refreshTravelerAppearance();questSaveLoadoutLocally();
+ const account=await questAccount();if(!account)return;
+ const {error}=await account.client.from('traveler_loadouts').upsert({user_id:account.user.id,...questLoadout},{onConflict:'user_id'});
+ if(error)throw error;
+}
+function refreshTravelerAppearance(){
+ const color=QUEST_CLOAK_COLORS[questLoadout.cloak_color]||QUEST_CLOAK_COLORS.dark_blue;
+ document.documentElement.style.setProperty('--traveler-cloak-color',color);
+ document.body.dataset.travelerCloak=questLoadout.cloak_color;
+ const traveler=$('traveler');
+ if(traveler && !traveler.querySelector('.traveler-cloak-overlay')){const overlay=document.createElement('div');overlay.className='traveler-cloak-overlay';overlay.setAttribute('aria-hidden','true');traveler.append(overlay);}
+ const avatar=document.querySelector('.rotunda-character-cloak');if(avatar)avatar.style.background=color;
+ renderEquippedCompanions();
+}
+let questCompanionArt=null;
+let questPetArt=null;
+async function lookupQuestEquippedArt(){
+ const account=await questAccount();if(!account)return;
+ const ids=[questLoadout.equipped_item_id,questLoadout.equipped_pet_id].filter(Boolean);if(!ids.length){questCompanionArt=questPetArt=null;renderEquippedCompanions();return;}
+ const {data,error}=await account.client.from('collectibles').select('id,title,image_path').in('id',ids);
+ if(error)throw error;
+ questCompanionArt=data?.find(x=>x.id===questLoadout.equipped_item_id)?.image_path||null;
+ questPetArt=data?.find(x=>x.id===questLoadout.equipped_pet_id)?.image_path||null;
+ renderEquippedCompanions();
+ const preview=document.querySelector('.rotunda-character-item');
+ if(preview)preview.innerHTML=[questCompanionArt,questPetArt].filter(Boolean).map(src=>`<img src="${escapeHtml(artUrl(src))}" alt="Equipped companion">`).join('');
+}
+function renderEquippedCompanions(){
+ const holders=[...document.querySelectorAll('#traveler, .traveler-home-journey, .hub-traveler')];
+ for(const holder of holders){
+  for(const key of ['item','pet']){
+   let el=holder.querySelector(`.quest-equipped-${key}`);
+   const art=key==='pet'?questPetArt:questCompanionArt;
+   if(!art){el?.remove();continue;}
+   if(!el){el=document.createElement('img');el.className=`quest-equipped-${key} quest-equipped-companion`;el.alt=key==='pet'?'Equipped pet':'Equipped collectible';holder.appendChild(el);}
+   const src=artUrl(art);if(el.getAttribute('src')!==src)el.src=src;
+  }
+ }
+}
+async function renderQuestCharacter(body){
+ body.innerHTML=`<p>Choose your Traveler’s cloak, then equip one saved collectible to accompany you through every scene.</p><div class="rotunda-character-stage"><div class="rotunda-character-avatar"><div class="rotunda-character-cloak"></div></div><div class="rotunda-character-item" aria-hidden="true"></div></div><h3>Cloak color</h3><div id="quest-cloak-options" class="rotunda-cloak-options"></div><h3>Equip an item</h3><div id="quest-equip-items" class="rotunda-equipment">Loading your inventory…</div><h3>Pets <span class="rotunda-lock-label">🔒</span></h3><div id="quest-equip-pets" class="rotunda-equipment"><p class="mini-meta">Pets unlock when you collect the Puppies.</p></div><p class="mini-meta" id="quest-loadout-status" role="status" aria-live="polite"></p><h3>All saved collectibles</h3><div id="quest-all-inventory"></div>`;
+ const cloakBox=body.querySelector('#quest-cloak-options');
+ const drawCloaks=()=>{
+  cloakBox.innerHTML='';
+  for(const [id,label] of [['dark_blue','Dark Blue'],['black','Black'],['light_blue','Light Blue']]){
+   const b=document.createElement('button');b.type='button';b.className='rotunda-cloak-choice'+(questLoadout.cloak_color===id?' selected':'');
+   b.innerHTML=`<span class="rotunda-cloak-swatch" style="background:${QUEST_CLOAK_COLORS[id]}"></span>${label}`;
+   b.addEventListener('click',async()=>{questLoadout.cloak_color=id;drawCloaks();
+    try{await saveQuestAppearance();}catch(err){setQuestLoadoutStatus(err.message);}
+   });cloakBox.appendChild(b);
+  }
+ };
+ drawCloaks();
+ const account=await questAccount();
+ let collectibles=[];
+ try{
+  if(account){
+   const {data:owned,error}=await account.client.from('player_inventory').select('collectible_id').eq('player_id',account.user.id);if(error)throw error;
+   const ids=(owned||[]).map(x=>x.collectible_id);if(ids.length){
+    const {data,error:ce}=await account.client.from('collectibles').select('id,title,tier,image_path,edition_id').in('id',ids);if(ce)throw ce;collectibles=data||[];
+   }
+  }
+  if(body.isConnected&&$('hub-modal')?.dataset.panel==='character'){
+   const items=collectibles.filter(x=>!(/pupp/i.test(x.title||'')));
+   const pets=collectibles.filter(x=>/pupp/i.test(x.title||''));
+   const petLock=body.querySelector('.rotunda-lock-label');if(petLock)petLock.textContent=pets.length?'🔓':'🔒';
+   drawQuestEquipment(body.querySelector('#quest-equip-items'),items,'equipped_item_id','No collectibles saved yet.');
+   drawQuestEquipment(body.querySelector('#quest-equip-pets'),pets,'equipped_pet_id','🔒 Pets are locked until you collect the Puppies.');
+   const collection=body.querySelector('#quest-all-inventory');
+   collection.innerHTML='<div class="inventory-grid">'+(collectibles.map(x=>`<div class="inventory-tile unlocked"><span class="inventory-tier">${escapeHtml(x.tier)}</span><img src="${escapeHtml(artUrl(x.image_path))}" alt="${escapeHtml(x.title)}"><span class="inventory-label">${escapeHtml(x.title)}</span></div>`).join('')||'<p>Nothing collected yet.</p>')+'</div>';
+   lookupQuestEquippedArt().catch(()=>{});
+  }
+ }catch(err){setQuestLoadoutStatus('Could not load inventory: '+err.message);}
+}
+function setQuestLoadoutStatus(message){const el=$('quest-loadout-status');if(el)el.textContent=message;}
+function drawQuestEquipment(host,items,field,empty){
+ if(!host)return;host.innerHTML='';
+ if(!items.length){host.textContent=empty;return;}
+ const emptyBtn=document.createElement('button');emptyBtn.type='button';emptyBtn.className='rotunda-equipment-choice';emptyBtn.textContent='Unequip';
+ emptyBtn.addEventListener('click',()=>chooseQuestEquipment(field,null));host.appendChild(emptyBtn);
+ for(const item of items){
+  const b=document.createElement('button');b.type='button';b.className='rotunda-equipment-choice';
+  const img=document.createElement('img');img.src=artUrl(item.image_path);img.alt='';b.appendChild(img);
+  const text=document.createElement('span');text.textContent=item.title;b.appendChild(text);
+  if(questLoadout[field]===item.id)b.classList.add('selected');
+  b.addEventListener('click',()=>chooseQuestEquipment(field,item.id));host.appendChild(b);
+ }
+}
+async function chooseQuestEquipment(field,id){
+ questLoadout[field]=id;setQuestLoadoutStatus('Saving Traveler appearance…');
+ try{await saveQuestAppearance();await lookupQuestEquippedArt();setQuestLoadoutStatus('Traveler appearance saved.');
+  if($('hub-modal')?.dataset.panel==='character')showHubPanel('character');
+ }catch(err){setQuestLoadoutStatus('Could not save equipment: '+err.message);}
+}
+window.addEventListener('keydown',e=>{
+ if(!$('screen-hub')?.classList.contains('active')||!e.altKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();rotateRotunda(e.key==='ArrowRight'?1:-1);
+});
+
 $('hub-close').addEventListener('click',()=> $('hub-modal').classList.add('hidden'));
-$('hub-open-menu').addEventListener('click',()=>showHubPanel('reward'));
+$('hub-open-menu').addEventListener('click',()=>showHubPanel(state.outcome==='perished'?'share':'guild'));
 document.querySelectorAll('[data-hub-panel]').forEach(btn=>btn.addEventListener('click',()=>showHubPanel(btn.dataset.hubPanel)));
 function formatDuration(ms){
   const s=Math.max(0,Math.floor(ms/1000));

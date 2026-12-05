@@ -758,3 +758,53 @@ body.tutorial-open {
 .quest-share-options button{min-width:0;min-height:52px;font-size:clamp(8px,2vw,10px);line-height:1.7;white-space:normal;padding:10px 8px;overflow-wrap:anywhere}
 #quest-share-feedback{min-height:1em;overflow-wrap:anywhere}
 @media(max-width:650px){.quest-share-options{grid-template-columns:1fr 1fr}.quest-share-options button{font-size:8px}.quest-share-art{height:120px}}
+
+/* PHASE 3B + 4 — THE ROTUNDA (responsive swipeable ending). */
+.hub-forest.rotunda-active{--rotunda-background:none;min-height:760px;transition:background-color .5s;background-image:linear-gradient(135deg,#1b2d3e,#4e3f52 65%,#1b2839)}
+.hub-forest.rotunda-active:before{content:'';position:absolute;inset:0;background-image:linear-gradient(135deg,#101923ac,#273a4ab8),var(--rotunda-background);background-position:center;background-size:cover;z-index:1;pointer-events:none;animation:rotundaAtmosphere 12s ease-in-out infinite alternate}
+.hub-forest.rotunda-active[data-room=share]{background-color:#2e3149;background-image:radial-gradient(circle at 70% 18%,#645777,#222a3b 65%)}
+.hub-forest.rotunda-active[data-room=guild]{background-color:#443526;background-image:radial-gradient(circle at 75% 28%,#91663d,#262c37 72%)}
+.hub-forest.rotunda-active[data-room=character]{background-color:#34485e;background-image:radial-gradient(circle at 70% 22%,#688aa0,#222938 72%)}
+.hub-forest.rotunda-active[data-room=map]{background-color:#425246;background-image:radial-gradient(circle at 65% 23%,#627f73,#232d3b 76%)}
+.hub-forest.rotunda-active>.hub-main{display:none!important}
+.hub-forest.rotunda-active>.hub-header{z-index:5}
+.hub-forest.rotunda-active .hub-modal{display:block!important;position:relative;inset:auto;max-width:900px;width:calc(100% - 36px);min-height:570px;max-height:none;margin:18px auto 30px;padding:clamp(16px,3vw,32px);overflow:visible;box-shadow:8px 9px 0 #10182099;border:4px solid #b9a37c;background:linear-gradient(160deg,#f1e4cb,#d4c6ae);animation:rotundaEnter .42s ease-out}
+.hub-forest.rotunda-active .hub-modal.hidden{display:none!important}
+.hub-forest.rotunda-active .hub-modal-top{padding-bottom:18px}
+.hub-forest.rotunda-active .hub-modal-top h2{letter-spacing:.4px}
+.hub-forest.rotunda-active #hub-close{display:none}
+.rotunda-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:2px solid #b9a37c;margin-top:22px;padding:15px 0 0}
+.rotunda-controls>button{border:2px solid #786348;background:#524e48;color:#ffe7bb;border-radius:50%;width:40px;height:40px;font:29px/1 monospace;cursor:pointer}
+.rotunda-progress{display:flex;align-items:center;justify-content:center;gap:10px;flex:1}
+.rotunda-progress .rotunda-dot{cursor:pointer;border:2px solid #897054;width:40px;height:40px;border-radius:50%;background:#e0cfaf;color:#574831;font-size:16px;transition:transform .25s,background .25s}
+.rotunda-progress .rotunda-dot.active{background:#ae6b47;color:white;transform:scale(1.12);box-shadow:0 0 0 3px #e8d1a0}
+.rotunda-swipe-label{text-align:center;color:#8d7b65;font:8px/1.6 'Space Mono',monospace;margin:12px 0 0;letter-spacing:2px}
+.rotunda-character-stage{min-height:155px;border:3px solid #a78d69;background:radial-gradient(ellipse at 45% 25%,#899dab,#354754);display:flex;justify-content:center;align-items:end;gap:12px;padding:12px;position:relative}
+.rotunda-character-avatar{position:relative;width:96px;height:133px;background:url('assets/traveler-idle.png') center bottom/contain no-repeat;image-rendering:pixelated;animation:hubTravelerSway 3s ease-in-out infinite}
+.rotunda-character-cloak{position:absolute;background:var(--traveler-cloak-color,#263d63);opacity:.65;width:42%;height:42%;left:29%;top:34%;clip-path:polygon(20% 0,80% 0,100% 90%,0 90%);mix-blend-mode:multiply;pointer-events:none}
+.rotunda-cloak-options,.rotunda-equipment{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 24px}
+.rotunda-cloak-choice,.rotunda-equipment-choice{display:flex;align-items:center;gap:9px;padding:10px 13px;border:2px solid #a28a6a;background:#f5ead4;color:#3d342b;font:11px/1.5 'Space Mono',monospace;cursor:pointer}
+.rotunda-cloak-choice.selected,.rotunda-equipment-choice.selected{border-color:#ac683b;background:#edd2a8;box-shadow:0 0 0 2px #c58b57}
+.rotunda-cloak-swatch{width:24px;height:24px;border:2px solid #7f7976;display:block}
+.rotunda-equipment-choice img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+.rotunda-lock-label{font-size:14px}
+.traveler{--traveler-cloak-color:#263d63}
+#traveler .traveler-cloak-overlay{position:absolute;top:39%;left:21%;width:58%;height:44%;background:var(--traveler-cloak-color);opacity:.60;mix-blend-mode:multiply;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);z-index:2;pointer-events:none}
+.quest-equipped-companion{position:absolute!important;display:block!important;width:38px!important;height:38px!important;left:105%!important;bottom:5%!important;object-fit:contain!important;z-index:8!important;filter:drop-shadow(0 0 5px #f3d9a555);image-rendering:pixelated!important;pointer-events:none!important;animation:questCompanionFloat 2.8s ease-in-out infinite!important}
+.quest-equipped-pet{left:-75%!important;animation-delay:-1s!important}
+.hub-traveler .quest-equipped-companion{width:43px!important;height:43px!important;bottom:0!important}
+.rotunda-map-landscape{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:230px;border:4px solid #997e55;box-shadow:inset 0 0 22px #13201b55;background:#617a68;overflow:hidden}
+.rotunda-autumn-land,.rotunda-plum-land{display:flex;align-items:center;justify-content:space-around;flex-direction:column;text-align:center;padding:20px;min-height:230px;color:#fff4cf;text-shadow:1px 2px #17231e;font:10px/1.8 'Press Start 2P',monospace;position:relative}
+.rotunda-autumn-land{background:radial-gradient(circle at 35% 20%,#e8b66c 0 10%,transparent 12%),repeating-linear-gradient(110deg,#65552f,#a17a43 25px,#3c5c43 47px)}
+.rotunda-plum-land{background:radial-gradient(circle at 63% 22%,#f1e3d1 0 8%,transparent 9%),repeating-linear-gradient(75deg,#483b61,#87618c 22px,#4e607c 48px)}
+.rotunda-autumn-land span,.rotunda-plum-land span{font-size:52px;filter:drop-shadow(2px 4px #172028);animation:rotundaTreeSway 5s ease-in-out infinite alternate}
+.rotunda-plum-land span{animation-delay:-2s}
+.rotunda-future-land{grid-column:1/-1;padding:10px;text-align:center;background:#333d38;color:#ded0ae;font:9px 'Press Start 2P',monospace}
+@keyframes rotundaTreeSway{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+@keyframes rotundaEnter{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes rotundaAtmosphere{from{filter:brightness(.88);transform:scale(1)}to{filter:brightness(1.12);transform:scale(1.025)}}
+@keyframes questCompanionFloat{50%{transform:translateY(-6px) rotate(4deg)}}
+@media(max-width:650px){.hub-forest.rotunda-active{min-height:730px}.hub-forest.rotunda-active .hub-modal{width:calc(100% - 14px);padding:15px;min-height:540px;margin:10px auto 24px}.rotunda-progress{gap:5px}.rotunda-progress .rotunda-dot{width:34px;height:34px;font-size:14px}.rotunda-autumn-land,.rotunda-plum-land{min-height:170px;padding:6px;font-size:7px;overflow-wrap:anywhere}.rotunda-autumn-land span,.rotunda-plum-land span{font-size:30px}.rotunda-map-landscape{min-height:170px}.rotunda-cloak-choice{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.hub-forest.rotunda-active:before,.hub-forest.rotunda-active .hub-modal,.rotunda-autumn-land span,.rotunda-plum-land span,.quest-equipped-companion,.rotunda-character-avatar{animation:none!important}}
+.rotunda-character-item{display:flex;align-items:flex-end;gap:8px;padding:8px}
+.rotunda-character-item img{width:50px;height:60px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px #1119);animation:questCompanionFloat 3s ease-in-out infinite}

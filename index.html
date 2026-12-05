@@ -94,19 +94,19 @@
     <section id="screen-hub" class="screen hub-screen">
       <div class="hub-forest">
         <div class="hub-mist"></div>
-        <div class="hub-header"><span>EDITION 01 · THE AUTUMN CASTLE</span><div class="hub-header-actions"><button id="hub-account-action" class="hub-small-button">KEEP ACCOUNT / EMAIL</button><button id="hub-open-menu" class="hub-small-button">OPEN RESULT</button></div></div>
+        <div class="hub-header"><span>EDITION 01 · THE AUTUMN CASTLE</span><div class="hub-header-actions"><button id="hub-account-action" class="hub-small-button">KEEP ACCOUNT / EMAIL</button><button id="hub-open-menu" class="hub-small-button">VIEW ROTUNDA</button></div></div>
         <div id="fate-cutscene" class="fate-cutscene hidden" role="status"><div class="fate-lantern">✦</div><p>Interesting choices, Traveler…</p><h2>Let's see what you got.</h2></div>
         <div id="preview-card" class="preview-card hidden" role="status"><p>YOUR REWARD</p><img id="preview-art" src="assets/reward-basic.png" alt=""><span id="preview-tier">BASIC</span><h2 id="preview-title">Simple but sufficient</h2></div>
         <div id="hub-main" class="hub-main hidden">
           <div class="hub-welcome"><span class="eyebrow">YOUR JOURNEY CONTINUES</span><h1>Well traveled,<br><span id="hub-name">Traveler</span>.</h1><p>You return from the forest with <strong id="hub-reward-name">a reward</strong>.</p><div class="hub-current-tier">GUILD: <span id="hub-tier">BASIC</span></div></div>
           <div class="hub-traveler" role="img" aria-label="The Traveler with their newly earned collectible"><div class="hub-traveler-body"></div><img id="hub-held-item" src="assets/reward-basic.png" alt=""></div>
           <nav class="hub-actions" aria-label="Adventure menu">
-            <button data-hub-panel="share">SHARE</button><button data-hub-panel="inventory">INVENTORY</button><button data-hub-panel="guild">GUILD</button><button data-hub-panel="map">MAP</button>
+            <button data-hub-panel="share" aria-label="Share and retry">SHARE</button><button data-hub-panel="guild" aria-label="Guild Hall">GUILD</button><button data-hub-panel="character" aria-label="Character and inventory">CHARACTER</button><button data-hub-panel="map" aria-label="World Map">MAP</button>
           </nav>
         </div>
         <div id="hub-modal" class="hub-modal hidden" role="dialog" aria-labelledby="hub-modal-heading" aria-modal="false">
           <div class="hub-modal-top"><h2 id="hub-modal-heading">QUEST COMPLETE</h2><button id="hub-close" aria-label="Close menu">✕</button></div>
-          <div id="hub-modal-body"></div>
+          <div id="hub-modal-body"></div><nav class="rotunda-controls" aria-label="Rotunda room navigation"><button id="rotunda-prev" type="button" aria-label="Previous room">‹</button><div id="rotunda-progress" class="rotunda-progress" aria-label="Current room"></div><button id="rotunda-next" type="button" aria-label="Next room">›</button></nav><p class="rotunda-swipe-label">SWIPE TO EXPLORE THE ROTUNDA</p>
         </div>
       </div>
     </section>
@@ -128,8 +128,8 @@
       if(window.adventureQuest?.coinBalance)window.adventureQuest.coinBalance().catch(()=>{});
     });
   </script>
-  <script src="quest.js?v=guild-sandbox-20261205"></script>
-  <script src="game.js?v=phase3a-share-simple-20261205"></script>
+  <script src="quest.js?v=rotunda-20261205"></script>
+  <script src="game.js?v=rotunda-20261205"></script>
   <script src="auth.js"></script>
    
 <script>
