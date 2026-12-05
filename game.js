@@ -518,7 +518,7 @@ function showHubPanel(panel){
           ${escapeHtml(uiCopy('sharing','copy_button','COPY ADVENTURE LINK'))}
         </button>
 
-        <a class="secondary-button newsletter-return-button"
+        <a class="secondary-button newsletter-return-button" id="newsletter-return-link"
            href="https://gtmsa.substack.com/?utm_campaign=pub&utm_medium=web">
           TAKE ME BACK TO NEWSLETTER
         </a>
@@ -526,7 +526,7 @@ function showHubPanel(panel){
 
       <p id="copy-share-status" class="mini-meta" aria-live="polite"></p>
 
-      ${failed?'<div id="retry-panel" class="retry-panel" aria-live="polite"><p>Copy the link to begin your two-minute retry cooldown.</p><strong id="retry-clock">02:00</strong><button id="retry-button" class="secondary-button" disabled>TRY AGAIN</button></div>':''}
+      ${failed?'<div id="retry-panel" class="retry-panel" aria-live="polite"><p>Visit the newsletter using the button to begin your two-minute retry cooldown.</p><strong id="retry-clock">02:00</strong><button id="retry-button" class="secondary-button" disabled>TRY AGAIN</button></div>':''}
     `;
     $('copy-share-link').addEventListener('click',async()=>{
       const url=location.origin+location.pathname;
@@ -540,14 +540,24 @@ function showHubPanel(panel){
       }
       if(!copied)return;
       $('copy-share-status').textContent=uiCopy('sharing','copy_success','Adventure link copied!');
-      if(failed){
-        try{await window.adventureQuest.copyFailedLink();}
-        catch(err){$('copy-share-status').textContent='Copied, but retry timer could not start: '+err.message;}
-      }
     });
     if(failed){
+      $('newsletter-return-link').addEventListener('click',async(event)=>{
+        event.preventDefault();
+        const link=event.currentTarget;
+        link.style.pointerEvents='none';
+        const status=$('copy-share-status');
+        try{
+          await window.adventureQuest.newsletterReturn();
+          // External navigation happens only after the server records the action.
+          window.location.assign(link.href);
+        }catch(err){
+          status.textContent='Could not unlock retry yet: '+err.message;
+          link.style.pointerEvents='';
+        }
+      });
       $('retry-button').addEventListener('click',async()=>{
-        if(window.adventureQuest.retryRemaining()>0 || !window.adventureQuest.hasCopied())return;
+        if(window.adventureQuest.retryRemaining()>0 || !window.adventureQuest.hasReturnedToNewsletter())return;
         $('hub-modal').classList.add('hidden');
         showScreen('home');
         // The Supabase RPC authorizes a new attempt; the countdown display is not the authority.

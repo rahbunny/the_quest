@@ -8,11 +8,11 @@
   let client, run, retryDeadline = 0, copied = false, failedRun = null, live = null, replayEditionId = null;
   const api = {
     shadowEnabled:false, previewMode:false, begin, finish, claimPending, renderInventory, loadActiveEdition,
-    copyFailedLink, retryRemaining, refreshRetryUI, loadStatus, restoreFailedRun, restoreCompletedRun,
+    newsletterReturn, retryRemaining, refreshRetryUI, loadStatus, restoreFailedRun, restoreCompletedRun,
     selectReplayEdition: id => { replayEditionId=id; }, clearReplayEdition: () => { replayEditionId=null; },
     currentReplayEdition: () => replayEditionId, listReplayEditions,
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
-    hasCopied: () => copied
+    hasReturnedToNewsletter: () => copied
   };
   window.adventureQuest=api;
   function getClient(){
@@ -125,7 +125,7 @@
     }
     if(status?.blocked){
       restoreFailedRun(status);
-      throw new Error(copied?'Your two-minute retry timer is still running.':'Copy the adventure link before retrying.');
+      throw new Error(copied?'Your two-minute retry timer is still running.':'Visit the newsletter using the button before retrying.');
     }
     const {data,error}=await getClient().rpc(live?'quest_begin_live':'start_guest_quest');
     if(error)throw error;
@@ -209,10 +209,13 @@
     forget();
     return data;
   }
-  async function copyFailedLink(){
+  // Records a deliberate click on the newsletter-return link. This proves the
+  // action was clicked, not that the player read the external newsletter.
+  async function newsletterReturn(){
     if(!failedRun)throw new Error('No failed run available');
     if(api.previewMode){copied=true;retryDeadline=Date.now();refreshRetryUI();return {preview:true};}
-    const {data,error}=await getClient().rpc(failedRun.legacy?'copy_quest_link':'quest_copy_live_link',{
+    const functionName=failedRun.legacy?'quest_newsletter_return_legacy':'quest_newsletter_return_live';
+    const {data,error}=await getClient().rpc(functionName,{
       p_run:failedRun.id,p_secret:failedRun.secret
     });
     if(error)throw error;
@@ -226,9 +229,9 @@
     clock.textContent=copied?
       `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`:'02:00';
     btn.disabled=!copied||retryRemaining()>0;
-    btn.textContent=!copied?'COPY LINK TO UNLOCK':seconds?'WAIT TO RETRY':'TRY AGAIN';
+    btn.textContent=!copied?'VISIT NEWSLETTER TO UNLOCK':seconds?'WAIT TO RETRY':'TRY AGAIN';
     const p=panel.querySelector('p');
-    if(p)p.textContent=!copied?'Copy the link to begin the two-minute cooldown.':
+    if(p)p.textContent=!copied?'Visit the newsletter using the button to begin the two-minute cooldown.':
       seconds?'The forest will reopen when your timer expires.':'Your next adventure is unlocked!';
   }
   async function renderInventory(body){
