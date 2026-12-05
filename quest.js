@@ -2,6 +2,7 @@
  * Supabase RPCs, not localStorage, authorize retrying and awarding items. */
 (() => {
   'use strict';
+  console.info('[The Quest] Replay verification repair build 2026-12-05-v2');
   const $ = id => document.getElementById(id);
   const pendingKey = 'thequest_pending_run_v14';
   let client, run, retryDeadline = 0, copied = false, failedRun = null, live = null, replayEditionId = null;
