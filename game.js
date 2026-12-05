@@ -200,6 +200,9 @@ function applyLiveEdition(payload){
 window.applyLiveEdition=applyLiveEdition;
 const state = { nodeId: 'start', decisions: 0, user: null, outcome: null, startedAt: 0, completedAt: 0, shadowRouteAvailable: false, history: [], pendingDeathScene:null, squirrelVisible: false, squirrelSide: 'left' };
 const $ = (id) => document.getElementById(id);
+// Avoid recording the same decision twice during the animated scene transition.
+let choiceInProgress = false;
+let finishInProgress = false;
 const screens = ['home','question','account','hub'];
 function showScreen(name){ screens.forEach(s => $('screen-'+s).classList.toggle('active',s===name)); }
 function transition(callback){
@@ -296,6 +299,7 @@ function renderStudioCharacters(scene){
 async function startGame(){
   try{await window.adventureQuest.begin();}
   catch(err){alert('Cannot start the adventure right now: '+err.message);return;}
+  choiceInProgress=false; finishInProgress=false;
   state.nodeId=ACTIVE_STUDIO_CONFIG?.start_node||'start'; state.decisions=0; state.startedAt=Date.now(); state.completedAt=0; state.outcome=null; state.history=[]; state.pendingDeathScene=null; state.restoredCompletion=false;
   state.shadowRouteAvailable = window.adventureQuest.shadowEnabled;
   showNode();
@@ -356,6 +360,7 @@ function showNode(){
   });
   if(node.ending){state.pendingDeathScene=node.ending==='perished'?(node.deathScene||null):null;finish(node.ending);return;}
   showScreen('question');
+  choiceInProgress=false; // Only the next visible scene can accept a decision.
   spawnRouteAmbience();
 }
 function spawnRouteAmbience(){
@@ -385,6 +390,10 @@ function spawnRouteAmbience(){
   }
 }
 function chooseAnswer(answer){
+  if(choiceInProgress || finishInProgress) return;
+  choiceInProgress=true;
+  // Disable choices immediately, before the two-second lantern animation.
+  document.querySelectorAll('#answers .answer-button').forEach(button=>{ button.disabled=true; });
   state.history.push({node:state.nodeId,choice:answer.label}); state.decisions++;
   if(answer.ending){state.pendingDeathScene=answer.ending==='perished'?(answer.deathScene||null):null;finish(answer.ending);return;}
   if(!answer.next || !EDITION.nodes[answer.next]){finish('perished');return;}
@@ -392,10 +401,20 @@ function chooseAnswer(answer){
   transition(()=>{state.nodeId=answer.next;showNode();});
 }
 async function finish(outcome){
+  if(finishInProgress) return;
+  finishInProgress=true;
+  choiceInProgress=true;
   try {
     const verified=await window.adventureQuest.finish(state.history);
     if(verified!==outcome) throw new Error('Server-verified outcome did not match the story.');
-  }catch(err){alert('Your result could not be verified and saved yet: '+err.message);return;}
+  }catch(err){
+    console.error('[The Quest] Path verification rejected; no reward was saved.', {
+      reason:err.message,
+      path:state.history.map((step,index)=>({step:index+1,node:step.node,choice:step.choice}))
+    });
+    alert('Your result could not be verified and saved yet: '+err.message+'\n\nPlease return to the home screen and start a fresh attempt. No reward was saved.');
+    return;
+  }
   state.outcome=outcome; state.restoredCompletion=false; state.completedAt=Date.now();
   if(outcome==='perished'){
     // Show the per-choice story first, then the established shake / black-out.

@@ -133,6 +133,36 @@
     api.shadowEnabled=run.shadowEnabled;
     return run;
   }
+  // Mirror the published-path checks locally for actionable errors. The server
+  // remains authoritative and verifies every path independently.
+  function validateLivePath(choices){
+    const nodes=live?.config?.nodes;
+    if(!nodes || !Array.isArray(choices))throw new Error('Published story data is not loaded.');
+    let expected=live.config.start_node;
+    let ending=null;
+    for(let i=0;i<choices.length;i++){
+      const step=choices[i];
+      if(step.node!==expected){
+        console.warn('[The Quest] Scene mismatch', {step:i+1,expected,received:step.node,path:choices});
+        throw new Error(`Recorded path mismatch at step ${i+1}. Please restart this attempt.`);
+      }
+      const scene=nodes[expected];
+      if(!scene)throw new Error(`Story scene is missing at step ${i+1}.`);
+      const selected=(scene.choices||[]).find(choice=>choice.label===step.choice);
+      if(!selected)throw new Error(`Recorded choice is missing at step ${i+1}. Please restart this attempt.`);
+      if(selected.shadow && !run.shadowEnabled)throw new Error('Hidden route unavailable on this attempt.');
+      const target=selected.target||'';
+      if(target.startsWith('!'))ending=target.slice(1);
+      else{
+        expected=target;
+        if(!nodes[expected])throw new Error(`Destination scene is missing at step ${i+1}.`);
+        ending=nodes[expected].ending||null;
+      }
+      if(ending && i!==choices.length-1)throw new Error(`Recorded choices continue after the ending at step ${i+1}.`);
+    }
+    if(!ending)throw new Error('This attempt has not reached a valid ending.');
+    return ending;
+  }
   async function finish(choices){
     await window.questMaintenanceReady;
     if(window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
@@ -153,6 +183,7 @@
       if(ending==='perished'){failedRun={id:'preview',secret:'preview',legacy:false};copied=false;retryDeadline=0;}
       return ending;
     }
+    if(run.live){validateLivePath(choices);}
     const {data,error}=await getClient().rpc(run.live?'quest_finish_live':'finish_guest_quest',{
       p_run:run.id,p_secret:run.secret,p_choices:choices
     });
