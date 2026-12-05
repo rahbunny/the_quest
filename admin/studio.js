@@ -57,8 +57,8 @@ function on(id,evt,fn){$(id).addEventListener(evt,fn);}
 const dataField=(id,fn,event='input')=>on(id,event,()=>{if(!config)return;fn($(id).value);mark();});
 async function requireAdmin(){const {data:{user:u}}=await db.auth.getUser();if(!u)return false;const {data,error}=await db.rpc('is_quest_admin');if(error)throw error;if(data!==true)return false;user=u;return true;}
 function authView(ok,message=''){$('signin').classList.toggle('hidden',ok);$('workspace').classList.toggle('hidden',!ok);$('logout').classList.toggle('hidden',!ok);$('identity').textContent=ok?user.email:'Not signed in';$('login-feedback').textContent=message;}
-async function login(e){e.preventDefault();$('login-feedback').textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error){$('login-feedback').textContent=error.message;return;}if(!await requireAdmin()){await db.auth.signOut();authView(false,'This account is not authorized. Add its verified user ID using the SQL instructions.');return;}authView(true);await loadEditions();}
-async function init(){on('login-form','submit',e=>login(e).catch(err=>$('login-feedback').textContent=err.message));on('logout','click',async()=>{await db.auth.signOut();authView(false,'Signed out');});try{if(await requireAdmin()){authView(true);await loadEditions();}else authView(false);}catch(err){authView(false,'Studio setup error: '+err.message);}}
+async function login(e){e.preventDefault();$('login-feedback').textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error){$('login-feedback').textContent=error.message;return;}if(!await requireAdmin()){await db.auth.signOut();authView(false,'This account is not authorized. Add its verified user ID using the SQL instructions.');return;}authView(true);await loadEditions();await refreshMaintenance();}
+async function init(){on('login-form','submit',e=>login(e).catch(err=>$('login-feedback').textContent=err.message));on('logout','click',async()=>{await db.auth.signOut();authView(false,'Signed out');});try{if(await requireAdmin()){authView(true);await loadEditions();await refreshMaintenance();}else authView(false);}catch(err){authView(false,'Studio setup error: '+err.message);}}
 async function loadEditions(preferred){const {data,error}=await db.from('editions').select('id,title,season,status').order('id');if(error)throw error;entries=data||[];const el=$('edition-picker');el.innerHTML='';for(const e of entries){const o=document.createElement('option');o.value=e.id;o.textContent=`${e.title} (${e.status})`;el.append(o);}edition=preferred&&entries.some(e=>e.id===preferred)?preferred:el.value;if(edition)await loadEdition(edition);else{config=null;say('Create an edition to begin.');}}
 async function loadEdition(id){if(dirty&&!confirm('Discard unsaved edits?')){$('edition-picker').value=edition;return;}edition=id;const {data,error}=await db.from('quest_studio_editions').select('*').eq('edition_id',edition).maybeSingle();if(error)throw error;const current=data?.draft_config&&Object.keys(data.draft_config).length?clone(data.draft_config):null;
 let filled=false;
@@ -444,7 +444,45 @@ async function publishEdition(){
   alert('Quest Studio could not verify publication.\n\n'+e.message+'\n\nYour approved draft is unchanged.');
  }finally{$('publish-edition').disabled=false;}
 }
-function bind(){on('purge-test-edition','click',async()=>{
+// Independent site controls: they never touch the currently edited edition draft.
+let maintenanceEnabled=null;
+async function refreshMaintenance(){
+ const status=$('maintenance-status'), toggle=$('maintenance-toggle');
+ status.textContent='Checking public site…';toggle.disabled=true;
+ const {data,error}=await db.rpc('quest_public_site_status');
+ if(error){status.textContent='Setup needed: '+error.message;toggle.textContent='Unavailable';return;}
+ maintenanceEnabled=!!data?.maintenance_enabled;
+ status.textContent=maintenanceEnabled?'OFFLINE — visitors see maintenance screen':'ONLINE — visitors can play';
+ toggle.textContent=maintenanceEnabled?'Bring game ONLINE':'Take game OFFLINE';
+ toggle.disabled=false;
+ toggle.classList.toggle('danger',!maintenanceEnabled);
+ toggle.classList.toggle('secondary',maintenanceEnabled);
+}
+async function toggleMaintenance(){
+ if(maintenanceEnabled===null)return;
+ const toOffline=!maintenanceEnabled;
+ if(!confirm(toOffline?'Put The Quest offline for all public visitors? Players in the middle of an adventure may be interrupted.':'Bring The Quest back online for players?'))return;
+ $('maintenance-toggle').disabled=true;
+ const {error}=await db.rpc('quest_admin_set_maintenance',{p_enabled:toOffline});
+ if(error){$('maintenance-status').textContent='Could not change status: '+error.message; $('maintenance-toggle').disabled=false;return;}
+ await refreshMaintenance();
+}
+async function loadEmailSubscribers(){
+ const status=$('subscribers-status');status.textContent='Loading verified opt-ins…';
+ $('copy-subscribers').disabled=true; $('subscribers-emails').value='';
+ const {data,error}=await db.rpc('quest_admin_opted_in_emails');
+ if(error){status.textContent='Could not load: '+error.message;return;}
+ const emails=[...new Set((data||[]).map(row=>String(row.email||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $('subscribers-emails').value=emails.join('\n');
+ $('copy-subscribers').disabled=emails.length===0;
+ status.textContent=`${emails.length} verified opt-in email${emails.length===1?'':'s'} loaded`;
+}
+async function copyEmailSubscribers(){
+ const value=$('subscribers-emails').value;if(!value)return;
+ try{await navigator.clipboard.writeText(value);$('subscribers-status').textContent='Copied email list. Use BCC or an email platform.';}
+ catch(err){$('subscribers-emails').focus();$('subscribers-emails').select();$('subscribers-status').textContent='Clipboard blocked. Select and copy the highlighted emails manually.';}
+}
+function bind(){on('maintenance-refresh','click',()=>refreshMaintenance());on('maintenance-toggle','click',()=>toggleMaintenance());on('load-subscribers','click',()=>loadEmailSubscribers());on('copy-subscribers','click',()=>copyEmailSubscribers());on('purge-test-edition','click',async()=>{
   const button=$('purge-test-edition');
   if(button.disabled)return;
   button.disabled=true;

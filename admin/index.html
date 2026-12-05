@@ -8,7 +8,11 @@
 <section id="workspace" class="hidden">
   <div class="workspace-bar card"><div class="field"><label for="edition-picker">Editing edition</label><select id="edition-picker"></select></div><button id="new-edition" class="secondary">+ New month</button><button id="delete-unused-edition" class="danger" type="button">Delete unused month</button><button id="purge-test-edition" class="danger" type="button" title="Permanently removes the selected non-live edition and all of its runs and rewards">Permanently delete test edition + history</button><button id="import-autumn" class="secondary">Import Autumn template</button><span id="save-state" aria-live="polite">Unsaved changes will be marked here.</span><div class="push"></div><button id="save-draft">Save draft</button><button id="approve-draft" class="secondary">Approve content</button><button id="preview-full-game" class="secondary">Full-page private preview</button><button id="publish-edition" class="publish-action">Publish edition</button></div>
   <div class="banner"><strong>Draft → Preview → Approve → Publish.</strong> Save drafts, preview your changes, and approve a reviewed snapshot here. Draft changes stay private until you explicitly click Publish Edition. Approved snapshots must match the saved draft. Publishing changes the active quest for new plays; existing prizes remain in inventory.</div>
-  <nav class="tabs" aria-label="Studio tools"><button data-tab="overview" class="active">Overview</button><button data-tab="copy">Page text & buttons</button><button data-tab="story">Story paths</button><button data-tab="rewards">Prizes & outcomes</button><button data-tab="art">Backgrounds & characters</button><button data-tab="map">World map</button><button data-tab="guild">Guild moderation</button><button data-tab="preview">Private preview</button></nav>
+  <section class="card quest-operations" aria-label="Site availability controls">
+    <div class="row"><h2>Public game availability</h2><span id="maintenance-status" role="status">Checking…</span><div class="push"></div><button id="maintenance-refresh" type="button" class="secondary">Refresh</button><button id="maintenance-toggle" type="button" class="danger" disabled>Loading…</button></div>
+    <p class="hint">Maintenance mode replaces the public game with an offline message. Quest Studio stays available. Save and preview your new draft without publishing it. Do not use this to end an active player's run abruptly.</p>
+  </section>
+  <nav class="tabs" aria-label="Studio tools"><button data-tab="overview" class="active">Overview</button><button data-tab="copy">Page text & buttons</button><button data-tab="story">Story paths</button><button data-tab="rewards">Prizes & outcomes</button><button data-tab="art">Backgrounds & characters</button><button data-tab="map">World map</button><button data-tab="guild">Guild moderation</button><button data-tab="subscribers">Email opt-ins</button><button data-tab="preview">Private preview</button></nav>
   <section id="panel-overview" class="panel card"><h2>Edition details</h2><div class="two"><label>Title<input id="edition-title" placeholder="The Winter Keep"></label><label>Season<select id="edition-season"><option>autumn</option><option>winter</option><option>spring</option><option>summer</option><option>other</option></select></label><label>Accent color<input id="accent-color" type="color"></label><label>Background color<input id="background-color" type="color"></label></div><label>Opening description<textarea id="edition-description" rows="3"></textarea></label><label>Opening story node<select id="start-node"></select></label>
     <h3>Edition color palette</h3><p class="hint">Choose colors for this month. These will update the public game only when you publish.</p>
     <div id="palette-editor" class="palette-grid"></div>
@@ -49,6 +53,14 @@
     <p id="guild-history-status" role="status" aria-live="polite"></p>
     <div class="table-wrap"><table><thead><tr><th>Adventurer</th><th>Outcome</th><th>Finished</th><th>Time</th><th>Run ID</th><th>Action</th></tr></thead><tbody id="guild-history-list"></tbody></table></div>
   </section>
+  <section id="panel-subscribers" class="panel card hidden">
+    <h2>Opted-in email list</h2>
+    <p>Only verified email addresses whose owners opted into newsletter/game updates. This list is private to authorized Quest Studio admins. Respect unsubscribe requests and send announcements using a mailing tool that supports unsubscribe links.</p>
+    <div class="row"><button id="load-subscribers" type="button">Load opted-in emails</button><button id="copy-subscribers" type="button" class="secondary" disabled>Copy emails</button><span id="subscribers-status" role="status" aria-live="polite">Not loaded.</span></div>
+    <label for="subscribers-emails">Emails (one per line, for BCC or import to your email platform)</label>
+    <textarea id="subscribers-emails" rows="9" readonly spellcheck="false" placeholder="Click Load opted-in emails…"></textarea>
+    <p class="hint">This tool does not send email. Don't paste the list into a visible To/CC field. Email addresses can change after export, so reload before each campaign.</p>
+  </section>
   <section id="panel-preview" class="panel card hidden">
     <div class="row"><h2>Private edition preview</h2><div class="push"></div><label class="inline preview-shadow"><input type="checkbox" id="preview-show-shadow"> Show hidden choices for testing</label></div>
     <p>Test the current draft without creating attempts or prizes. Try every route, including endings, using this preview. <strong>Not the published website</strong> — player-facing text and art are shown as a staging approximation.</p>
@@ -66,5 +78,5 @@
 </main><footer>QUEST STUDIO · Editor v0.4.1 · Restricted access · Drafts saved in Supabase</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../supabase-config.js"></script>
-<script src="studio.js?v=death-editor-20261111b"></script>
+<script src="studio.js?v=phase1-ops-20261205"></script>
 </body></html>
