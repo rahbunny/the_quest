@@ -737,3 +737,9 @@ body.tutorial-open {
 /* Phase 2B — Guild merchant */
 .guild-merchant-card{position:relative;z-index:3;background:#1f2731;border:2px solid #bf995c;border-radius:10px;padding:14px;margin:18px 0;color:#f1dfbb;box-shadow:0 6px 20px #0005}
 .guild-merchant-card p{line-height:1.6;margin:0 0 10px}.guild-merchant-card .secondary-button{max-width:100%;white-space:normal;margin:6px 0}.guild-merchant-result{color:#eed08c;font-size:12px}.guild-coin-earned{color:#ecc87f;font-weight:bold;margin-top:12px}
+
+/* Coin counter remains visible on all screens, desktop and mobile. */
+.quest-coin-counter{position:fixed;top:12px;right:12px;z-index:900;padding:9px 12px;background:rgba(24,30,39,.94);border:1px solid #b58d53;border-radius:9px;color:#f5d49b;font-size:12px;font-weight:700;box-shadow:0 3px 10px #0006;pointer-events:none}
+.guild-scene-note{font-size:13px;color:#e9cc91;line-height:1.7;margin:12px 0;padding:10px 12px;border:1px solid #9e8051;background:rgba(25,28,35,.8);border-radius:8px}
+.guild-buy-choice{margin-top:8px}
+@media(max-width:650px){.quest-coin-counter{top:8px;right:8px;padding:7px 9px;font-size:10px;max-width:85px}}

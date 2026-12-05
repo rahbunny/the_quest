@@ -54,6 +54,7 @@
     if(api.previewMode)return {balance:0,preview:true};
     const {data,error}=await getClient().rpc('quest_coin_balance');
     if(error)throw error;
+    window.refreshQuestCoinCounter?.(data);
     return data;
   }
   async function buyGuildHint(choices){
@@ -235,9 +236,8 @@
       p_run:p.run_id,p_secret:p.secret
     });
     if(error){console.error('Claim pending:',error);return null;}
-    const coin=await collectPathCoin(p);
-    if(!coin)return data; // Keep saved pending claim so the verified coin lookup can retry later.
-    if(coin?.awarded){api.lastCoinEarned=coin;console.info('[The Quest] Guild coin earned.');}
+    // Coins are granted through verified email + saved runs, not story choices.
+    coinBalance().catch(()=>{});
     forget();
     return data;
   }
