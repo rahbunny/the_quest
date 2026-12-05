@@ -74,6 +74,16 @@
   <section id="panel-preview" class="panel card hidden">
     <div class="row"><h2>Private edition preview</h2><div class="push"></div><label class="inline preview-shadow"><input type="checkbox" id="preview-show-shadow"> Show hidden choices for testing</label></div>
     <p>Test the current draft without creating attempts or prizes. Try every route, including endings, using this preview. <strong>Not the published website</strong> — player-facing text and art are shown as a staging approximation.</p>
+    <div class="card" style="margin:12px 0;padding:14px;border:1px solid #a48a67">
+      <strong>🪙 Guild sandbox (test only)</strong>
+      <p class="hint">Choose a pretend balance and official Guild tier. These controls work in both the preview below and Full-page private preview. No player account, real coin charges, or database writes are needed for the test.</p>
+      <div class="two">
+        <label>Starting test coins<input id="preview-test-coins" type="number" min="0" max="99" step="1" value="2"></label>
+        <label>Test official Guild tier<select id="preview-test-tier"><option value="NONE">No tier yet → BASIC hint</option><option value="BASIC">BASIC → MEDIUM hint</option><option value="MEDIUM">MEDIUM → GOOD hint</option><option value="GOOD">GOOD → RARE hint</option><option value="RARE" selected>RARE → LEGENDARY hint</option><option value="LEGENDARY">LEGENDARY (highest tier)</option></select></label>
+      </div>
+      <p id="preview-wallet-summary" class="hint" aria-live="polite">Sandbox wallet: 2 coins · Guild: RARE</p>
+      <button id="preview-reset-wallet" type="button" class="secondary">Reset test wallet</button>
+    </div>
     <div class="preview-scene" id="preview-scene">
       <div class="preview-stage-top"><span id="preview-location"></span><span class="tag" id="preview-stage-label">DRAFT</span></div>
       <div class="preview-image" id="preview-image"><img id="preview-character" alt="Traveler" hidden><img id="preview-gnoll" class="preview-creature preview-gnoll" alt="Gnoll" hidden><img id="preview-squirrel" class="preview-creature preview-squirrel" alt="Squirrel" hidden><img id="preview-puppies" class="preview-creature preview-puppies" alt="Puppies" hidden></div>
@@ -88,5 +98,5 @@
 </main><footer>QUEST STUDIO · Editor v0.4.1 · Restricted access · Drafts saved in Supabase</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../supabase-config.js"></script>
-<script src="studio.js?v=coin-rework-20261205"></script>
+<script src="studio.js?v=guild-sandbox-20261205"></script>
 </body></html>
