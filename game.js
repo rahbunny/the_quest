@@ -483,6 +483,7 @@ async function finish(outcome){
     const verified=await window.adventureQuest.finish(state.history);
     if(verified!==outcome) throw new Error('Server-verified outcome did not match the story.');
   }catch(err){
+    if(outcome==='legendary' && String(err.message).includes('PLUM_SLOT_NO_COIN')){state.history.pop();state.decisions--;finishInProgress=false;choiceInProgress=false;showNode();alert('You need one Guild coin to use the slot. You can still choose the tablet or shatter the glass.');return;}
     console.error('[The Quest] Path verification rejected; no reward was saved.', {
       reason:err.message,
       path:state.history.map((step,index)=>({step:index+1,node:step.node,choice:step.choice}))

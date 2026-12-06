@@ -249,6 +249,7 @@
         if(ending && i!==choices.length-1)throw new Error('Preview continued after ending');
       }
       if(!ending)throw new Error('Preview run has no ending');
+      if(live.config.title==='Plum Blossom Prism'&&ending==='legendary'){if(previewCoins<1)throw new Error('PLUM_SLOT_NO_COIN: You need one Guild coin');previewCoins--;window.refreshQuestCoinCounter?.({balance:previewCoins});}
       if(ending==='perished' && !run?.isReplay){failedRun={id:'preview',secret:'preview',legacy:false};copied=false;retryDeadline=0;}
       return ending;
     }
