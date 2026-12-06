@@ -134,6 +134,7 @@ function applyLiveEdition(payload){
  ACTIVE_EDITION_ID=payload.edition_id;
  ACTIVE_STUDIO_CONFIG=data;
  document.body.classList.add('studio-live-edition');
+ document.body.classList.toggle('plum-live-edition', /plum blossom prism/i.test(data.title||''));
  EDITION.title=data.title||EDITION.title;
  EDITION.shadowRouteChance=Number(data.appearance?.shadow_fight_chance??0.1);
  EDITION.nodes={};
@@ -176,6 +177,7 @@ function applyLiveEdition(payload){
  if(label){
   // Preserve #auth-header: auth.js uses it when a player signs in or starts anonymously.
   const seasonLabel=label.firstChild;
+  const seasonText=$('season-label');if(seasonText)seasonText.textContent=/plum blossom prism/i.test(data.title||'')?'PLUM BLOSSOM':(data.season||'EDITION').toUpperCase();
   if(seasonLabel && seasonLabel.nodeType===Node.TEXT_NODE){
    seasonLabel.textContent=`${data.season?.toUpperCase()||'EDITION'} `;
   }

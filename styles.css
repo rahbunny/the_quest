@@ -905,3 +905,8 @@ body.tutorial-open {
 .home-map-heading h2{font-size:16px;}
 #home-world-map .map-region button{max-width:100%;white-space:normal;}
 #home-world-map .rotunda-map-landscape{margin-top:12px;}
+
+/* Plum release candidate uses approved home artwork; shared controls remain intact. */
+.plum-live-edition .scene-home{background:linear-gradient(180deg,rgba(20,15,30,.24),rgba(20,15,30,.18)),var(--studio-home-backdrop) center/cover no-repeat;}
+.plum-live-edition .scene-home :is(.moon,.castle,.distant-castle-glow,.pine,.autumn-tree,.ground,.home-leaf,.fog){display:none;}
+.plum-live-edition .question-description{white-space:pre-line;}

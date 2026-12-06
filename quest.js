@@ -177,7 +177,7 @@
     const status=await loadStatus();
     if(status?.completed){
       restoreCompletedRun(status);
-      throw new Error('This Autumn edition is already complete. Your prize is in your inventory.');
+      throw new Error('This edition is already complete. Your prize is in your inventory.');
     }
     if(status?.blocked){
       restoreFailedRun(status);
