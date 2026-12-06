@@ -645,10 +645,10 @@ function showHubPanel(panel){
     let officialTries=null;
     body.innerHTML=`
       <p id="quest-retry-intro">${failed?'Checking your retry options…':escapeHtml(uiCopy('sharing','share_description','Share your adventure and invite a friend to explore the forest.'))}</p>
-      ${failed?`<div id="quest-retry-actions" class="quest-retry-actions" aria-live="polite">
-        <div id="retry-panel" class="retry-panel" style="display:none"><p>Visit the newsletter and come back after 2 minutes to try again.</p><strong id="retry-clock">02:00</strong><button id="retry-button" type="button" class="secondary-button" disabled>TRY AGAIN</button></div>
-        <div id="quest-replay-actions" style="display:none"><button type="button" class="secondary-button" id="replay-after-loss">REPLAY THIS EDITION</button><p class="mini-meta" id="replay-start-error" aria-live="polite"></p></div>
-      </div>`:''}
+      <div id="quest-retry-actions" class="quest-retry-actions" aria-live="polite">
+        ${failed?`<div id="retry-panel" class="retry-panel" style="display:none"><p>Visit the newsletter and come back after 2 minutes to try again.</p><strong id="retry-clock">02:00</strong><button id="retry-button" type="button" class="secondary-button" disabled>TRY AGAIN</button></div>`:''}
+        <div id="quest-replay-actions" style="display:${failed?'none':'block'}"><button type="button" class="secondary-button" id="replay-after-loss">REPLAY THIS EDITION</button><p class="mini-meta" id="replay-start-error" aria-live="polite"></p></div>
+      </div>
       <div class="quest-share-card">
         <p class="quest-share-edition">${escapeHtml(EDITION.title)}</p>
         ${!failed?`<img class="quest-share-art" src="${escapeHtml(art)}" alt="${escapeHtml(item)}">`:'<div class="quest-share-no-item" aria-hidden="true">☠</div>'}
@@ -695,8 +695,14 @@ function showHubPanel(panel){
         feedback.textContent='Reward image prepared.';
       }catch(err){feedback.textContent='Image could not be saved: '+err.message;}
     });
-    // Retry controls always exist for a failed run and are placed above the share card.
-    // Do not trust the browser's isReplay flag alone: restored sessions can lose it.
+    // Successful results have already earned an item, so replay is always available.
+    // Keep the action in Share/Retry as well as the Map: the Rotunda can open
+    // directly to Guild Hall and visitors may swipe here later.
+    if(!failed){
+      body.querySelector('#replay-after-loss').addEventListener('click',()=>beginEditionReplay(ACTIVE_EDITION_ID));
+    }
+    // Failed results require an authoritative first-win check. Never confuse a
+    // failed replay with a first attempt that needs the newsletter cooldown.
     if(failed){
       const retryPanel=body.querySelector('#retry-panel');
       const replayActions=body.querySelector('#quest-replay-actions');
