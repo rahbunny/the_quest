@@ -896,3 +896,12 @@ body.tutorial-open {
 @keyframes tutorialRooms {from{transform:translateY(2px)}to{transform:translateY(-5px)}}
 @media(max-width:650px){#home-tutorial .tutorial-motion-stage{height:104px}#home-tutorial .tutorial-step-copy{min-height:98px}#home-tutorial .tutorial-step-copy .tutorial-copy{font-size:10px}#home-tutorial .tutorial-step-title{font-size:8px}#home-tutorial .tutorial-motion-room{font-size:6px;padding:13px 4px}}
 @media(prefers-reduced-motion:reduce){#home-tutorial .tutorial-motion-scene,#home-tutorial .tutorial-motion-scene *{animation:none!important;transition:none!important}}
+
+/* Shared opening-screen edition map. Existing Rotunda styling is reused. */
+#home-map-btn{margin-top:10px;}
+#home-world-map{width:min(680px,92vw);max-height:85vh;overflow:auto;box-sizing:border-box;padding:20px;border:2px solid var(--gold,#e8b86c);background:var(--panel,#222832);color:var(--ink,#f5e9cf);font:inherit;}
+#home-world-map::backdrop{background:rgba(0,0,0,.72);}
+.home-map-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.home-map-heading h2{font-size:16px;}
+#home-world-map .map-region button{max-width:100%;white-space:normal;}
+#home-world-map .rotunda-map-landscape{margin-top:12px;}

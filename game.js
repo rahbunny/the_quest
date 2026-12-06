@@ -764,27 +764,64 @@ function showHubPanel(panel){
     body.innerHTML=`<p class="mini-meta">Loading live Guild members…</p>`;
     loadPublicGuild(body);
   } else if(panel==='map'){
-    body.innerHTML=`<p>${escapeHtml(uiCopy('map','intro','More lands wait beyond the mist…'))}</p><p class="mini-meta">Loading replayable worlds…</p>`;
-    const client=window.getAdventureClient?.();
-    if(!client)return;
-    Promise.all([
-      client.from('editions').select('id,title,season,status').order('published_at',{ascending:true}),
-      window.adventureQuest.listReplayEditions()
-    ]).then(([result,replayList])=>{
-      if($('hub-modal')?.dataset.panel!=='map')return;
-      if(result.error)throw result.error;
-      const unlocked=new Set(replayList.map(x=>x.edition_id));
-      const regions=(result.data||[]).map(e=>{
-        const discovered=e.status==='active'||e.status==='archived';
-        const canReplay=discovered&&unlocked.has(e.id);
-        const label=canReplay?'COMPLETED · REPLAY AVAILABLE':discovered?'DISCOVERED':'COMING SOON';
-        return `<div class="map-region ${discovered?escapeHtml(e.season)+' discovered':'locked'}"><span>${discovered?'🗺️':'🔒'}</span><strong>${escapeHtml(e.title)}</strong><small>${label}</small>${canReplay?`<button type="button" class="secondary-button replay-region" data-replay-id="${escapeHtml(e.id)}">REPLAY</button>`:''}</div>`;
-      }).join('');
-      const plumPublished=(result.data||[]).some(e=>/plum blossom prism/i.test(e.title) && ['active','archived'].includes(e.status));
-      body.innerHTML=`<p>${escapeHtml(uiCopy('map','intro','More lands wait beyond the mist…'))}</p><div class="rotunda-map-landscape" aria-hidden="true"><div class="rotunda-autumn-land"><span>🍂</span><strong>THE AUTUMN CASTLE</strong></div><div class="rotunda-plum-land"><span>🌸 ${plumPublished?'✧':'🔒'}</span><strong>PLUM BLOSSOM PRISM</strong></div><div class="rotunda-future-land">✦ MORE REALMS AWAIT ✦</div></div><div class="world-map">${regions}</div><p id="replay-map-error" class="mini-meta" aria-live="polite"></p>`;
-      body.querySelectorAll('.replay-region').forEach(btn=>btn.addEventListener('click',()=>beginEditionReplay(btn.dataset.replayId)));
-    }).catch(err=>{if($('hub-modal')?.dataset.panel==='map')body.innerHTML=`<p>World map unavailable: ${escapeHtml(err.message)}</p>`;});
+    renderEditionMap(body, {isOpen:()=>!$('hub-modal').classList.contains('hidden') && $('hub-modal').dataset.panel==='map'});
+
   }
+}
+// Edition navigation uses the same database catalog in the opening screen and Rotunda.
+// Do not route players to standalone simulations or bypass server replay eligibility.
+function returnToPublishedEdition(){
+  // A clean reload discards the replay snapshot and requests the current public release.
+  window.location.assign(new URL('./', window.location.href).href);
+}
+async function renderEditionMap(body, {isOpen=()=>true, fromHome=false}={}){
+  const intro=escapeHtml(uiCopy('map','intro','Explore the worlds of The Quest.'));
+  body.innerHTML=`<p>${intro}</p><p class="mini-meta">Loading worlds…</p>`;
+  try{
+    const client=window.getAdventureClient?.();
+    if(!client)throw Error('Supabase is unavailable.');
+    const result=await client.from('editions').select('id,title,season,status').order('published_at',{ascending:true});
+    if(result.error)throw result.error;
+    const editions=result.data||[];
+    let replayList=[], replayWarning='';
+    try{
+      const {data,error}=await client.auth.getUser();
+      if(error && !/session missing|auth session missing/i.test(error.message||''))throw error;
+      if(data?.user)replayList=await window.adventureQuest.listReplayEditions();
+    }catch(err){replayWarning='Replay eligibility could not be checked. Sign in or try again.';}
+    if(!isOpen())return;
+    const unlocked=new Set(replayList.map(e=>e.edition_id));
+    const active=editions.find(e=>e.status==='active');
+    const regions=editions.map(e=>{
+      const discovered=['active','archived'].includes(e.status);
+      const canReplay=discovered && unlocked.has(e.id);
+      const current=e.status==='active';
+      const label=current?'CURRENT EDITION':canReplay?'COMPLETED · REPLAY AVAILABLE':discovered?'PREVIOUS EDITION · REPLAY REQUIRES ELIGIBILITY':'COMING SOON';
+      const currentButton=current?'<button type="button" class="secondary-button current-edition-link">'+(fromHome?'BACK TO CURRENT ADVENTURE':'RETURN TO CURRENT ADVENTURE')+'</button>':'';
+      const replayButton=canReplay?`<button type="button" class="secondary-button replay-region" data-replay-id="${escapeHtml(e.id)}">REPLAY</button>`:'';
+      return `<div class="map-region ${discovered?escapeHtml(e.season)+' discovered':'locked'}"><span>${discovered?'🗺️':'🔒'}</span><strong>${escapeHtml(e.title)}</strong><small>${label}</small>${currentButton}${replayButton}</div>`;
+    }).join('');
+    const plumPublished=editions.some(e=>/plum blossom prism/i.test(e.title)&&['active','archived'].includes(e.status));
+    body.innerHTML=`<p>${intro}</p><div class="rotunda-map-landscape" aria-hidden="true"><div class="rotunda-autumn-land"><span>🍂</span><strong>THE AUTUMN CASTLE</strong></div><div class="rotunda-plum-land"><span>🌸 ${plumPublished?'✧':'🔒'}</span><strong>PLUM BLOSSOM PRISM</strong></div><div class="rotunda-future-land">✦ MORE REALMS AWAIT ✦</div></div><div class="world-map">${regions}</div>${!active?'<p class="mini-meta">No active Studio edition is listed. The existing website fallback remains available.</p>':''}<p class="mini-meta">${escapeHtml(replayWarning)}</p><p class="mini-meta" aria-live="polite" data-map-error></p>`;
+    body.querySelectorAll('.current-edition-link').forEach(btn=>btn.addEventListener('click',()=>{
+      if(fromHome && active?.id===ACTIVE_EDITION_ID){$('home-world-map').close();return;}
+      returnToPublishedEdition();
+    }));
+    body.querySelectorAll('.replay-region').forEach(btn=>btn.addEventListener('click',()=>{
+      if(fromHome)$('home-world-map').close();
+      beginEditionReplay(btn.dataset.replayId);
+    }));
+  }catch(err){if(isOpen())body.innerHTML=`<p>World map unavailable: ${escapeHtml(err.message)}</p>`;}
+}
+const homeMapDialog=$('home-world-map');
+const homeMapButton=$('home-map-btn');
+if(homeMapDialog && homeMapButton){
+  if(new URLSearchParams(location.search).has('preview_edition'))homeMapButton.hidden=true;
+  homeMapButton.addEventListener('click',()=>{
+    homeMapDialog.showModal();
+    renderEditionMap($('home-map-content'),{fromHome:true,isOpen:()=>homeMapDialog.open});
+  });
+  $('home-map-close').addEventListener('click',()=>homeMapDialog.close());
 }
 async function beginEditionReplay(editionId){
   const btns=document.querySelectorAll('#hub-modal-body button');
@@ -796,7 +833,7 @@ async function beginEditionReplay(editionId){
     showScreen('home');
     transition(startGame);
   }catch(err){
-    const spot=document.getElementById('replay-start-error')||document.getElementById('replay-map-error');
+    const spot=document.getElementById('replay-start-error')||document.querySelector('#hub-modal-body [data-map-error]');
     if(spot)spot.textContent=err.message;else alert(err.message);
   }finally{btns.forEach(btn=>btn.disabled=false);}
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#171b22" />
   <title>The Autumn Castle — Adventure v1.4</title>
-  <link rel="stylesheet" href="styles.css?v=tutorial-motion-20261205" />
+  <link rel="stylesheet" href="styles.css?v=edition-map-20261206-step1" />
 </head>
 <body>
   <main id="app" class="game-shell">
@@ -34,6 +34,7 @@
             <input id="adventurer-name" name="adventurer-name" placeholder="Your adventurer name" minlength="2" maxlength="20" required autocomplete="nickname" />
           </form>
           <button id="start-btn" class="pixel-button">ENTER THE FOREST <span>→</span></button><div class="home-auth-controls"><button id="home-sign-in" class="secondary-button" type="button">EXISTING ACCOUNT? SIGN IN</button><button id="home-sign-out" class="secondary-button hidden" type="button">SIGN OUT</button></div><p id="home-auth-status" class="microcopy" aria-live="polite"></p>
+          <button id="home-map-btn" class="secondary-button" type="button">WORLD MAP</button>
           <p class="microcopy">BEST EXPERIENCED WITH SOUND OFF AND CURIOSITY ON</p>
         </div>
         <div class="traveler-home-journey" aria-label="The robed traveler walks along the forest path, discovers a lantern, picks it up, and carries it onward" role="img"><div class="home-traveler-sprite"><div class="home-traveler-walk"></div><div class="home-traveler-idle"></div><div class="home-traveler-pickup"></div></div><div class="carried-lantern" aria-hidden="true"><span>✦</span></div></div>
@@ -153,7 +154,11 @@
     });
   </script>
   <script src="quest.js?v=retry-cloaks-20261205"></script>
-  <script src="game.js?v=retry-cloaks-20261205"></script>
+  <dialog id="home-world-map" aria-labelledby="home-map-title">
+    <div class="home-map-heading"><h2 id="home-map-title">WORLD MAP</h2><button id="home-map-close" class="secondary-button" type="button" aria-label="Close world map">✕</button></div>
+    <div id="home-map-content"></div>
+  </dialog>
+  <script src="game.js?v=edition-map-20261206-step1"></script>
   <script src="auth.js?v=retry-cloaks-20261205"></script>
    
 <script>
