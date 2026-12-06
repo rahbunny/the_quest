@@ -1,0 +1,148 @@
+{
+  "edition_id": "plum-blossom-02",
+  "title": "Plum Blossom Prism",
+  "status": "staging-unpublished",
+  "source": "Approved Four-Path Autumn Castle-style playtest (2026-12-06)",
+  "preservation": {
+    "root_files_unchanged": true,
+    "autumn_edition_unchanged": true,
+    "traveler_sprite": "assets/traveler-dark-blue-idle.png",
+    "presentation": "Reuse Autumn Castle interface; one-time entrance animation followed by static dialogue poses"
+  },
+  "asset_root": "assets/plum-blossom-prism",
+  "existing_art": {
+    "homepage": "assets/plum-blossom-prism/backgrounds/homepage.png",
+    "paths": {
+      "red": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "blue": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "purple": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "shadow": "assets/plum-blossom-prism/backgrounds/path_hidden.png"
+    },
+    "doors": {
+      "red": "assets/plum-blossom-prism/backgrounds/door_red.png",
+      "blue": "assets/plum-blossom-prism/backgrounds/door_blue.png",
+      "purple": "assets/plum-blossom-prism/backgrounds/door_purple.png",
+      "observation": "assets/plum-blossom-prism/backgrounds/door_observation.png"
+    },
+    "guild": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+    "prism_shatter": "assets/plum-blossom-prism/backgrounds/prism_escape.png"
+  },
+  "artifacts_pending_repo_upload": [
+    "cell_red.png",
+    "cell_blue.png",
+    "cell_purple.png",
+    "cell_observation.png",
+    "fire_sprite.png",
+    "will_o_wisp.png",
+    "basilisk_shadow_blindfold.png",
+    "harp-prop.png"
+  ],
+  "collectible_images": {
+    "bad": "assets/plum-blossom-prism/items/bad_death.png",
+    "basic": "assets/plum-blossom-prism/items/basic_coal.png",
+    "medium": "assets/plum-blossom-prism/items/medium_fairy_tears.png",
+    "good": "assets/plum-blossom-prism/items/good_basilisk_fang.png",
+    "rare": "assets/plum-blossom-prism/items/rare_stone_tablet.png",
+    "legendary": "assets/plum-blossom-prism/items/legendary_willo_wisp.png"
+  },
+  "story": {
+    "opening": "Forest prism camera zoom, prison warning and choice of red/blue/purple, plus 20% white shadow entrance",
+    "red": [
+      "red_start",
+      "red_weather",
+      "red_true",
+      "red_ask",
+      "red_solo",
+      "red_exit"
+    ],
+    "blue": [
+      "blue_start",
+      "blue_harp",
+      "blue_ask",
+      "blue_solo"
+    ],
+    "purple": [
+      "purple_start",
+      "purple_listen",
+      "purple_truth"
+    ],
+    "hidden": [
+      "hidden_start",
+      "hidden_connections",
+      "hidden_coin",
+      "guild_start",
+      "guild_exit",
+      "guild_hint",
+      "hidden_memories",
+      "memory_fire",
+      "memory_wisp",
+      "memory_basilisk",
+      "hidden_observe"
+    ],
+    "endings": {
+      "bad": [
+        "dead_run",
+        "dead_heat",
+        "dead_song",
+        "dead_breath",
+        "dead_unheard",
+        "dead_glass",
+        "dead_side_wisp",
+        "dead_side_fire",
+        "dead_gaze",
+        "glass_observe_death"
+      ],
+      "basic": "coal",
+      "medium": "tears",
+      "good": "fang",
+      "rare": "tablet_reward",
+      "legendary": "spectral_reward",
+      "no_item": "empty_escape"
+    }
+  },
+  "mechanics": {
+    "shadow": {
+      "probability": 0.2,
+      "scope": "independent roll once per eligible choice per run",
+      "availability": "server-authoritative"
+    },
+    "navigation": "Allow return to visited cells without restarting; no duplicated grants",
+    "memories": {
+      "view_any_order": true,
+      "observe_requires_all": [
+        "memory_fire",
+        "memory_wisp",
+        "memory_basilisk"
+      ]
+    },
+    "coin_pickup": {
+      "amount": 1,
+      "once_per_edition": true,
+      "award_when_chosen": true
+    },
+    "guild_hint": {
+      "price": 1,
+      "rank_basis": "first official Guild tier; NONE -> BASIC",
+      "one_rarity_up": true
+    },
+    "legendary": {
+      "coin_cost": 1,
+      "requires_memories": true,
+      "item": "Spectral Will-o'-Wisp companion; real Wisp remains imprisoned"
+    },
+    "first_win": "Preserve official first-winning tier and timing while allowing later edition replays",
+    "server_requirements": [
+      "atomic idempotent coin credit/debit",
+      "authenticated run validation",
+      "per-edition inventory",
+      "server validated shadow choices",
+      "rerun/return navigation validation"
+    ]
+  },
+  "release": {
+    "published": false,
+    "merge_requires_review": true,
+    "server_migration_required": true,
+    "studio_editor_changes_required": true
+  }
+}
