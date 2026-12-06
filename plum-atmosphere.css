@@ -1,0 +1,29 @@
+/* Plum only; Autumn keeps its original effects. */
+body.plum-live-edition .scene-home :is(.moon,.castle,.distant-castle-glow,.pine,.autumn-tree,.ground,.home-leaf,.fog){display:none!important}
+body.plum-live-edition .scene-home{background:linear-gradient(#140f1e33,#140f1e33),var(--studio-home-backdrop) center/cover no-repeat!important}
+body.plum-live-edition .game-scene::before,body.plum-live-edition .game-scene::after{content:none!important}
+body.plum-live-edition .game-scene .scene-pixel-fog,body.plum-live-edition .ambient-leaf{display:none!important}
+body.plum-live-edition #screen-question .game-scene{height:auto!important;min-height:0!important;aspect-ratio:1672/941;flex:0 0 auto!important;background:#100d19}
+body.plum-live-edition .scene-backdrop{background-size:contain!important;background-position:center!important;background-color:#100d19}
+body.plum-live-edition .game-scene .traveler{left:18%!important;bottom:8%;width:15.5%;height:29%;animation:none!important}
+body.plum-live-edition .game-scene .traveler .traveler-sprite{animation:plumBreath 5.4s steps(8,end) infinite!important}
+body.plum-live-edition .game-scene .studio-creature{bottom:10%;right:17%!important;width:15%;height:27%;max-width:none;max-height:none;filter:none;animation:plumBreath 4.9s steps(8,end) infinite}
+body.plum-live-edition .game-scene .studio-creature[data-character=fire]{animation:plumFire 2.9s steps(8,end) infinite}
+body.plum-live-edition .game-scene .studio-creature[data-character=wisp]{right:22%!important;bottom:15%;width:11.5%;height:20%;animation:plumFloat 4.7s steps(10,end) infinite}
+body.plum-live-edition .game-scene .studio-creature[data-character=basilisk]{right:8%!important;bottom:4%;width:28%;height:48%;animation:plumHeavy 6.4s steps(10,end) infinite}
+body.plum-live-edition .game-scene[data-plum-kind=blue] .traveler{left:22%!important;bottom:9%}
+body.plum-live-edition .game-scene[data-plum-kind=obs] .traveler{left:26%!important}
+body.plum-live-edition .game-scene[data-plum-kind=guild] .traveler{left:28%!important}
+.plum-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;image-rendering:pixelated}
+.scene-home>.plum-fx{z-index:1}
+.plum-glows{position:absolute;inset:0;pointer-events:none;z-index:2}
+.plum-glow{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--glow),transparent 65%);mix-blend-mode:screen;opacity:.17;animation:plumFlicker var(--period) steps(1,end) infinite;animation-delay:var(--delay)}
+.plum-harp{position:absolute;right:29%;bottom:14%;width:4.2%;height:8%;object-fit:contain;image-rendering:pixelated;filter:hue-rotate(190deg) saturate(1.35) brightness(1.03);animation:plumHarp 4.3s steps(8,end) infinite;pointer-events:none;z-index:5}
+body:not(.plum-live-edition) :is(.plum-fx,.plum-glows,.plum-harp){display:none!important}
+@keyframes plumBreath{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(1.018)}}
+@keyframes plumHeavy{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(1.026)}}
+@keyframes plumFire{0%,100%{transform:translate(0,0)}25%{transform:translate(1px,-3px) scale(1.02)}50%{transform:translate(-1px,-1px)}75%{transform:translate(1px,-2px) scaleY(1.03)}}
+@keyframes plumFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes plumHarp{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes plumFlicker{0%,100%{opacity:.17}12%{opacity:.25}27%{opacity:.11}38%{opacity:.23}56%{opacity:.16}69%{opacity:.28}82%{opacity:.14}}
+@media(prefers-reduced-motion:reduce){body.plum-live-edition .game-scene :is(.traveler-sprite,.studio-creature,.plum-harp,.plum-glow){animation:none!important}.plum-fx{display:none!important}}

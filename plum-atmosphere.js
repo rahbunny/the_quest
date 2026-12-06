@@ -1,0 +1,49 @@
+/* Visual-only renderer. Does not change story snapshots or database calls. */
+(()=>{
+ const base='assets/plum-blossom-prism/';
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const effects=new Map();
+ const lights={red:[[15,42,'rgba(255,121,87,.92)']],blue:[[15,42,'rgba(176,219,255,.92)']],purple:[[15,42,'rgba(204,164,255,.86)']],obs:[[15,42,'rgba(248,236,199,.82)']],guild:[[20,35,'rgba(245,221,164,.85)'],[76,35,'rgba(245,221,164,.75)']]};
+ function setup(host,kind){
+  if(!host)return;
+  let e=effects.get(host);
+  if(!e){const c=document.createElement('canvas');c.className='plum-fx';c.setAttribute('aria-hidden','true');host.append(c);e={c,ctx:c.getContext('2d')};effects.set(host,e);}
+  if(e.kind!==kind){Object.assign(e,{kind,clouds:[],blossoms:[],nextFog:0,nextPetal:0});}
+ }
+ function scene(id,presentation,custom){
+  const host=document.querySelector('#screen-question .game-scene');if(!host)return;
+  host.querySelectorAll('.plum-glows,.plum-harp').forEach(x=>x.remove());
+  if(!document.body.classList.contains('plum-live-edition')){delete host.dataset.plumKind;return;}
+  const cast=presentation.characters||[];
+  let kind='outdoor', bg=custom;
+  if(/^hidden_/.test(id)){kind='obs';bg=base+'backgrounds/observation_v2.png';}
+  else if(/^guild_/.test(id)){kind='guild';}
+  else if(!/^memory_/.test(id)){
+   if(cast.includes('fire'))kind='red';else if(cast.includes('wisp'))kind='blue';else if(cast.includes('basilisk'))kind='purple';
+   if(['red','blue','purple'].includes(kind))bg=base+'backgrounds/cell_'+kind+'.png';
+  }
+  // Memory scenes retain their configured outdoor background.
+  host.dataset.plumKind=kind;
+  document.getElementById('scene-backdrop').style.backgroundImage=`url("${bg||base+'backgrounds/homepage.png'}")`;
+  const glows=document.createElement('div');glows.className='plum-glows';glows.setAttribute('aria-hidden','true');
+  for(const [x,y,color] of lights[kind]||[]){const l=document.createElement('span');l.className='plum-glow';l.style.cssText=`left:${x}%;top:${y}%;--glow:${color};--period:${rand(1.6,3.1)}s;--delay:-${rand(0,2)}s`;glows.append(l);}host.append(glows);
+  if(cast.includes('wisp')){const harp=document.createElement('img');harp.className='plum-harp';harp.src=base+'characters/harp-prop.png';harp.alt='';host.append(harp);}
+  setup(host,kind);const e=effects.get(host);Object.assign(e,{clouds:[],blossoms:[],nextFog:0,nextPetal:0});
+ }
+ function drawBlossom(ctx,x,y,s,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle='rgba(235,171,202,.88)';for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);ctx.beginPath();ctx.ellipse(0,-s*.55,s*.36,s*.58,0,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.fillStyle='rgba(214,127,176,.58)';ctx.beginPath();ctx.ellipse(0,0,s*.25,s*.25,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(246,231,188,.9)';ctx.fillRect(0,0,1,1);ctx.restore();}
+ let last=0;
+ function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;const plum=document.body.classList.contains('plum-live-edition');if(plum)setup(document.querySelector('.scene-home'),'outdoor');
+  for(const [host,e] of effects){if(!plum||reduced.matches||document.hidden||!host.closest('.screen')?.classList.contains('active'))continue;
+   const {c,ctx}=e;if(!ctx)continue;const w=Math.max(1,Math.round(host.clientWidth/4)),h=Math.max(1,Math.round(host.clientHeight/4));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}ctx.clearRect(0,0,w,h);
+   e.nextFog-=dt;e.nextPetal-=dt;
+   if(e.nextFog<=0){if(e.kind!=='guild')e.clouds.push({x:-.65,y:rand(.63,.82),v:rand(.03,.05),alpha:rand(.07,.13),len:rand(.35,.5)});e.nextFog=rand(12,22);}
+   if(e.nextPetal<=0){if(e.kind==='outdoor')e.blossoms.push({x:rand(.03,.97),y:-.06,v:rand(.024,.042),drift:rand(.004,.01),phase:rand(0,6.28),rot:rand(0,6.28),spin:rand(-.42,.42),size:rand(1.45,2.4)});e.nextPetal=rand(2.1,4.2);}
+   for(const f of e.clouds){f.x+=dt*f.v;ctx.fillStyle=`rgba(193,187,216,${f.alpha})`;const x=Math.floor(f.x*w),y=Math.floor(f.y*h),ww=Math.floor(w*f.len);ctx.fillRect(x,y,ww,Math.max(1,Math.floor(h*.028)));ctx.fillRect(x+Math.floor(ww*.1),y-2,Math.floor(ww*.72),2);ctx.fillRect(x+Math.floor(ww*.18),y+Math.floor(h*.028),Math.floor(ww*.78),2);}
+   e.clouds=e.clouds.filter(f=>f.x<1.1);
+   for(const p of e.blossoms){p.y+=dt*p.v;p.phase+=dt*1.02;p.rot+=dt*p.spin;p.x+=Math.sin(p.phase)*p.drift*dt*8;drawBlossom(ctx,Math.round(p.x*w),Math.round(p.y*h),p.size,Math.sin(p.phase)*.18+p.rot*.06);}
+   e.blossoms=e.blossoms.filter(p=>p.y<1.08&&p.x>-.08&&p.x<1.08);
+  }requestAnimationFrame(frame);
+ }
+ window.plumAtmosphere={scene};requestAnimationFrame(frame);
+})();

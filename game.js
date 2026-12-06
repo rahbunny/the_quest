@@ -293,6 +293,7 @@ function renderStudioCharacters(scene){
   if(Math.random()>Number(ch.chance??1))return;
   const sprite=document.createElement('img');sprite.className='studio-creature creature-'+(ch.behavior||'idle');
   sprite.src=artUrl(ch.image);sprite.alt=ch.name||key;
+  sprite.dataset.character=key;
   sprite.style.right=(9+index*18)+'%';
   if(ch.behavior==='menace')sprite.style.transform='scaleX(-1)';
   layer.append(sprite);
@@ -326,6 +327,7 @@ function showNode(){
   $('scene-backdrop').className = 'scene-backdrop theme-' + theme;
   const customBackdrop=ACTIVE_STUDIO_CONFIG?(presentation.background||ACTIVE_STUDIO_CONFIG.theme?.scenes?.[state.nodeId]):null;
   $('scene-backdrop').style.backgroundImage=customBackdrop?`url("${artUrl(customBackdrop)}")`:'';
+  if(window.plumAtmosphere) window.plumAtmosphere.scene(state.nodeId,presentation,customBackdrop);
   const forest = ['fork','shaded','bright'].includes(theme);
   const squirrel = $('scene-squirrel');
   state.squirrelVisible = forest && Math.random() < 0.55;
@@ -367,7 +369,7 @@ function showNode(){
   if(node.ending){state.pendingDeathScene=node.ending==='perished'?(node.deathScene||null):null;finish(node.ending);return;}
   showScreen('question');
   choiceInProgress=false; // Only the next visible scene can accept a decision.
-  spawnRouteAmbience();
+  if(!document.body.classList.contains('plum-live-edition')) spawnRouteAmbience();
   renderHiddenCoinChoice();
   renderGuildSceneChoices(node);
 }
