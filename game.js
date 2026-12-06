@@ -308,6 +308,7 @@ async function startGame(){
   showNode();
 }
 function showNode(){
+  window.questSceneLayout?.reset();
   ensureTravelerSprite();
   const node=EDITION.nodes[state.nodeId];
   if(!node){finish('perished');return;}
@@ -353,6 +354,8 @@ function showNode(){
   $('progress-fill').style.width=`${Math.min(100, state.decisions*12)}%`;
   // Traveler remains visible in each scene; movement is handled by CSS.
   $('traveler').classList.remove('is-walking');
+  if(window.questSceneLayout) window.questSceneLayout.apply(ACTIVE_STUDIO_CONFIG?.nodes?.[state.nodeId], artUrl);
+
   document.querySelectorAll('.guild-scene-note').forEach(el=>el.remove());
   const answers=$('answers'); answers.innerHTML='';
   const choices=[...node.answers];
