@@ -153,11 +153,26 @@ function restorePlumMerchant(){
   c.intro='The Guild offers one clue toward the next rank.';
   const hints={MEDIUM:'In the blue cell, an act of kindness can become a bottle of tears.',GOOD:'Keep listening to the serpent; his fang is offered willingly.',RARE:'In the Observation Room, understanding every perspective reveals a tablet.'};
   for(const [tier,hint] of Object.entries(hints))if(!String(c.hints[tier]||'').trim())c.hints[tier]=hint;
-  c.hints.LEGENDARY='';
+  if(!config.nodes?.hidden_observe_m7?.choices?.some(c=>c.target==='!legendary'))c.hints.LEGENDARY='';
   for(const [,node] of nodes){node.guild_encounter=true;node.description=(node.description||'').replace('The coin exchange is not open yet.','Information has its price, of course.');}
   render();mark();say('Guild merchant enabled in eight scenes. Save, preview, approve and publish. Legendary hints withheld until reward integration.');
 }
+function restorePlumLegendary(){
+ if(config?.title!=='Plum Blossom Prism')return;
+ const node=config.nodes?.hidden_observe_m7;
+ const tablet=node?.choices?.find(c=>c.target==='!rare');
+ const glass=node?.choices?.find(c=>c.target==='!perished');
+ if(!tablet||!glass||!config.rewards?.legendary?.image||!config.outcomes?.legendary){say('Missing Observation choices or Legendary reward; no changes made.',true);return;}
+ if(!confirm('Enable the one-coin Legendary slot? Run restore_legendary.sql before publishing. This replaces the Observation choices with tablet, coin slot and glass.'))return;
+ node.choices=[tablet,{label:'Put a coin in the slot',target:'!legendary',shadow:false},glass];
+ const line='A mysterious slot beside the tablet is just large enough for one Guild coin.';
+ if(!(node.description||'').includes(line))node.description=(node.description||'')+'\n\n'+line;
+ const c=ensureCoins();if(!String(c.hints.LEGENDARY||'').trim())c.hints.LEGENDARY='Save one Guild coin for the mysterious slot after observing all three memories.';
+ render();mark();say('Legendary slot enabled. Save, preview, approve and publish.');
+}
 function renderCoins(){
+ $('enable-plum-legendary').hidden=config.title!=='Plum Blossom Prism';
+ $('enable-plum-legendary').onclick=restorePlumLegendary;
   $('enable-plum-merchant').hidden=config.title!=='Plum Blossom Prism';
   $('enable-plum-merchant').onclick=restorePlumMerchant;
   const c=ensureCoins();
@@ -425,7 +440,7 @@ function renderPreview(key){
  previewImage(key);
  let choices=(node.choices||[]).filter(c=>!c.shadow||$('preview-show-shadow').checked);
  if(node.ending){if(node.ending==='perished' && node.deathScene && (node.deathScene.title||node.deathScene.text||node.deathScene.image))renderPreviewPersonalizedDeath(node.deathScene);else renderPreviewEnding(node.ending);return;}
- for(const c of choices){const b=document.createElement('button');b.textContent=c.label+(c.shadow?' ✦ Hidden route':'');b.addEventListener('click',()=>{if(c.target==='!perished' && c.deathScene && (c.deathScene.title||c.deathScene.text||c.deathScene.image))renderPreviewPersonalizedDeath(c.deathScene);else if(c.target.startsWith('!'))renderPreviewEnding(c.target.slice(1));else renderPreview(c.target);});$('preview-choices').append(b);}
+ for(const c of choices){const b=document.createElement('button');b.textContent=c.label+(c.shadow?' ✦ Hidden route':'');b.addEventListener('click',()=>{if(config.title==='Plum Blossom Prism'&&key==='hidden_observe_m7'&&c.target==='!legendary'){if(sandboxBalance<1){alert('You need one Guild coin.');return;}sandboxBalance--;sandboxRefresh();}if(c.target==='!perished' && c.deathScene && (c.deathScene.title||c.deathScene.text||c.deathScene.image))renderPreviewPersonalizedDeath(c.deathScene);else if(c.target.startsWith('!'))renderPreviewEnding(c.target.slice(1));else renderPreview(c.target);});$('preview-choices').append(b);}
  if(node.guild_encounter && config.guild_coins?.enabled){
    const price=Math.max(1,Number(config.guild_coins.price)||1);
    const tier=$('preview-test-tier')?.value||'RARE';

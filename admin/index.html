@@ -41,7 +41,7 @@
   <h3>Current scene backgrounds</h3><div id="art-gallery" class="art-gallery"></div><h3>Creature and character editor</h3><p class="hint">Example: add a Winter Ogre, upload its sprite, set appearance to 20%, then assign it to a cave scene. Keep Autumn's Gnoll untouched.</p><div class="row"><button id="add-cast" class="secondary">+ Add Character</button><button id="remove-cast" class="danger">Remove Character</button></div><div id="cast-editor" class="cast-editor"></div><h3>Character assets</h3><div id="character-gallery" class="art-gallery"></div><div id="character-editor" class="character-fields"></div><p class="hint">Assign each character to the scenes where it belongs. Its image and appearance chance become live after publishing.</p></section>
   <section id="panel-map" class="panel card hidden"><h2>World map & rotunda backgrounds</h2><p>Each room can have its own pixel-art background. Use an image URL or a path uploaded to the scene art library. Leave blank for the built-in default.</p><div id="rotunda-background-editor" class="copy-field-grid"></div><hr><h2>World map / future hint</h2><div class="two"><label>Region name<input id="map-label"></label><label>Visibility<select id="map-locked"><option value="true">Locked — show silhouette</option><option value="false">Discovered — show region</option></select></label></div><label>Teaser text<textarea id="map-description" rows="3" placeholder="The cold winds beyond the mountains whisper..."></textarea></label><p class="hint">These details will power your expanding world map after the public map component is connected.</p></section>
   <section id="panel-coins" class="panel card hidden">
-    <h2>Guild coins & merchant</h2><button type="button" id="enable-plum-merchant" class="secondary" hidden>Restore Plum Blossom Guild merchant</button>
+    <h2>Guild coins & merchant</h2><button type="button" id="enable-plum-merchant" class="secondary" hidden>Restore Plum Blossom Guild merchant</button><button type="button" id="enable-plum-legendary" class="secondary" hidden>Enable Plum Blossom Legendary slot</button>
     <p>Coins are stored in the shared wallet. Plum Blossom also supports a one-time hidden coin pickup. Set the hint cost and text below; balances are stored in Supabase.</p>
     <label class="scene-check"><input type="checkbox" id="coins-enabled"> Enable Guild hint purchases in this edition</label>
     <div class="two"><label>Price per hint (coins)<input id="coins-price" type="number" min="1" max="25" step="1"></label><label>Merchant invitation<input id="coins-intro" maxlength="240"></label></div>
@@ -98,5 +98,5 @@
 </main><footer>QUEST STUDIO · Editor v0.4.1 · Restricted access · Drafts saved in Supabase</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../supabase-config.js"></script>
-<script src="studio.js?v=plum-guild-20261206"></script>
+<script src="studio.js?v=plum-legendary-20261206"></script>
 </body></html>
