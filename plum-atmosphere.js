@@ -44,10 +44,10 @@
  let last=0;
  function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;const plum=document.body.classList.contains('plum-live-edition');if(plum)setup(document.querySelector('.scene-home'),'outdoor');
   for(const [host,e] of effects){if(!plum||reduced.matches||document.hidden||!host.closest('.screen')?.classList.contains('active'))continue;
-   const {c,ctx}=e;if(!ctx)continue;const w=Math.max(1,Math.round(host.clientWidth/4)),h=Math.max(1,Math.round(host.clientHeight/4));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}ctx.clearRect(0,0,w,h);
+   const {c,ctx}=e;if(!ctx)continue;const w=Math.max(1,Math.round(c.clientWidth/4)),h=Math.max(1,Math.round(c.clientHeight/4));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}ctx.clearRect(0,0,w,h);
    e.nextFog-=dt;e.nextPetal-=dt;
    if(e.nextFog<=0){if(e.kind!=='guild')e.clouds.push({x:-.65,y:rand(.63,.82),v:rand(.03,.05),alpha:rand(.07,.13),len:rand(.35,.5)});e.nextFog=rand(12,22);}
-   if(e.nextPetal<=0){if(e.kind==='outdoor')e.blossoms.push({x:rand(.03,.97),y:-.06,v:rand(.024,.042),drift:rand(.004,.01),phase:rand(0,6.28),rot:rand(0,6.28),spin:rand(-.42,.42),size:rand(1.45,2.4)});e.nextPetal=rand(2.1,4.2);}
+   if(e.nextPetal<=0){if(e.kind==='outdoor')e.blossoms.push({x:rand(.03,.97),y:-.06,v:rand(.024,.042),drift:rand(.004,.01),phase:rand(0,6.28),rot:rand(0,6.28),spin:rand(-.42,.42),size:rand(1.45,2.4)*Math.min(1,c.clientWidth/800)});e.nextPetal=c.clientWidth<=650?rand(3.8,6.5):rand(2.1,4.2);}
    for(const f of e.clouds){f.x+=dt*f.v;ctx.fillStyle=`rgba(193,187,216,${f.alpha})`;const x=Math.floor(f.x*w),y=Math.floor(f.y*h),ww=Math.floor(w*f.len);ctx.fillRect(x,y,ww,Math.max(1,Math.floor(h*.028)));ctx.fillRect(x+Math.floor(ww*.1),y-2,Math.floor(ww*.72),2);ctx.fillRect(x+Math.floor(ww*.18),y+Math.floor(h*.028),Math.floor(ww*.78),2);}
    e.clouds=e.clouds.filter(f=>f.x<1.1);
    for(const p of e.blossoms){p.y+=dt*p.v;p.phase+=dt*1.02;p.rot+=dt*p.spin;p.x+=Math.sin(p.phase)*p.drift*dt*8;drawBlossom(ctx,Math.round(p.x*w),Math.round(p.y*h),p.size,Math.sin(p.phase)*.18+p.rot*.06);}

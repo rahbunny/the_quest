@@ -30,3 +30,14 @@ body:not(.plum-live-edition) :is(.plum-fx,.plum-glows,.plum-harp){display:none!i
 @keyframes plumHarp{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes plumFlicker{0%,100%{opacity:.17}12%{opacity:.25}27%{opacity:.11}38%{opacity:.23}56%{opacity:.16}69%{opacity:.28}82%{opacity:.14}}
 @media(prefers-reduced-motion:reduce){body.plum-live-edition .game-scene :is(.traveler-sprite,.studio-creature,.plum-harp,.plum-glow){animation:none!important}.plum-fx{display:none!important}}
+
+/* Mobile Plum layout: art is a separate full-width landscape above the controls. */
+@media(max-width:650px){
+ body.plum-live-edition #screen-home .scene-home{min-height:0!important;background:#181321!important;display:block;flex:1 1 auto;box-shadow:none}
+ body.plum-live-edition #screen-home .scene-home::before{content:"";display:block;width:100%;aspect-ratio:1672/941;background:var(--studio-home-backdrop) center/contain no-repeat;image-rendering:pixelated;pointer-events:none}
+ body.plum-live-edition #screen-home .home-copy{padding:20px 6% 26px!important;max-width:none!important}
+ body.plum-live-edition #screen-home .scene-home>.plum-fx{height:auto;aspect-ratio:1672/941;bottom:auto;top:0}
+ body.plum-live-edition #screen-home :is(.traveler-home-journey,.home-lantern){display:none!important}
+ body.plum-live-edition #screen-question .game-scene{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1672/941!important;flex:0 0 auto!important}
+ body.plum-live-edition #screen-question .scene-backdrop{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+}
