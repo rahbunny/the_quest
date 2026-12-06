@@ -1,0 +1,2147 @@
+{
+  "title": "Plum Blossom Prism",
+  "season": "other",
+  "start_node": "prism_entry",
+  "theme": {
+    "accent": "#c78eae",
+    "background": "#211c35",
+    "map_label": "Plum Blossom Prism",
+    "description": "A moonlit plum blossom forest. A mysterious prism. Three prisoners, three perspectives.",
+    "scenes": {
+      "prism_entry": "assets/plum-blossom-prism/backgrounds/homepage.png",
+      "red_start": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "blue_start": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "purple_start": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "hidden_start_m0": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "red_weather": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "red_ask": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "blue_grab": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "blue_why": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "purple_listen": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "hidden_connections_m0": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_start_m0": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "red_true": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "red_exit": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "red_solo": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "blue_hear": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "blue_solo": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "purple_truth": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "hidden_memories_m0": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_exit_m0": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "memory_fire_m0": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "memory_basilisk_m0": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "memory_wisp_m0": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "hidden_memories_m1": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "hidden_memories_m2": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "hidden_memories_m4": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "memory_fire_m1": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "memory_basilisk_m1": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "memory_wisp_m1": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "hidden_start_m1": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "memory_fire_m2": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "memory_basilisk_m2": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "memory_wisp_m2": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "hidden_start_m2": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "memory_fire_m4": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "memory_basilisk_m4": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "memory_wisp_m4": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "hidden_start_m4": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "hidden_memories_m3": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "hidden_memories_m5": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "hidden_connections_m1": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_start_m1": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "hidden_memories_m6": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "hidden_connections_m2": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_start_m2": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "hidden_connections_m4": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_start_m4": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "memory_fire_m3": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "memory_basilisk_m3": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "memory_wisp_m3": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "hidden_start_m3": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "memory_fire_m5": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "memory_basilisk_m5": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "memory_wisp_m5": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "hidden_start_m5": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_exit_m1": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "memory_fire_m6": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "memory_basilisk_m6": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "memory_wisp_m6": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "hidden_start_m6": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_exit_m2": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "guild_exit_m4": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "hidden_memories_m7": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "hidden_connections_m3": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_start_m3": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "hidden_connections_m5": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_start_m5": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "hidden_connections_m6": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_start_m6": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "memory_fire_m7": "assets/plum-blossom-prism/backgrounds/path_red.png",
+      "memory_basilisk_m7": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+      "memory_wisp_m7": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+      "hidden_observe_m7": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "hidden_start_m7": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_exit_m3": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "guild_exit_m5": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "guild_exit_m6": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "hidden_connections_m7": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+      "guild_start_m7": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+      "guild_exit_m7": "assets/plum-blossom-prism/backgrounds/guild_hall.png"
+    },
+    "characters": {
+      "traveler": "assets/traveler-idle.png"
+    },
+    "palette": {
+      "ink": "#f5e9ef",
+      "muted": "#cbb5ce",
+      "panel": "#29233a",
+      "gold": "#e8b86c",
+      "moss": "#827ca8",
+      "line": "#6c6083",
+      "night": "#211c35",
+      "rust": "#c78eae"
+    }
+  },
+  "nodes": {
+    "prism_entry": {
+      "location": "THE PRISM",
+      "title": "The Prism Prison",
+      "description": "You touch the mysterious cube in the moonlit plum blossom forest. The world folds inward.\n\nUNKNOWN VOICE: “Traveler, you have entered a prison.”\n\n“Within these walls dwell creatures whose powers once threatened the world beyond.”\n\n“They are bound here for a reason.”\n\n“Beware what you take from this place. Even the smallest treasure may fracture the illusion that holds them.”\n\n“And should the prison break…”\n\nThree paths glow ahead. A faint fourth passage may appear.",
+      "choices": [
+        {
+          "label": "Follow the red glow",
+          "target": "red_start",
+          "shadow": false
+        },
+        {
+          "label": "Follow the blue mist",
+          "target": "blue_start",
+          "shadow": false
+        },
+        {
+          "label": "Follow the purple shadows",
+          "target": "purple_start",
+          "shadow": false
+        },
+        {
+          "label": "[SHADOW] Follow the nearly invisible white trail",
+          "target": "hidden_start_m0",
+          "shadow": true
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/homepage.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "red_start": {
+      "location": "THE BURNING CELL",
+      "title": "The Burning Cell",
+      "description": "The red path grows hotter with every step. Ash drifts through the air. Ahead stands a wooden door with a metal ring glowing red from the heat.\n\nFire Sprite: “Another visitor? Wonderful. Just wonderful.”\n\n“Have you come to stare? To laugh? Or perhaps to tell me I deserve to be here?”\n\n“Well? SPEAK!”",
+      "choices": [
+        {
+          "label": "Try to run from the heat",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "The Heat Catches You",
+            "text": "You try to run from the Fire Sprite’s rage, but the flames surge through the exit. The Traveler dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Weather it out",
+          "target": "red_weather",
+          "shadow": false
+        },
+        {
+          "label": "Ask what’s wrong",
+          "target": "red_ask",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "blue_start": {
+      "location": "THE WEEPING MELODY",
+      "title": "The Weeping Melody",
+      "description": "The blue path is quiet. Pale flowers line the ground, and a cold mist curls around your ankles.\n\nAhead stands a frosted glass door. Tiny musical notes drift through the cracks. You hear a soft, delicate melody. As you approach, the door opens.\n\nInside floats a small blue flame. She holds a tiny harp, plucking its strings with an almost absentminded expression.\n\nWill-o’-Wisp: “Oh! A visitor?”\n\n“It’s been so long since someone came to see me.”\n\n“Would you like to hear a song?”",
+      "choices": [
+        {
+          "label": "Listen to her song",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "You Listened Until Nothing Remained",
+            "text": "The little Wisp plays her harp. The melody is beautiful. You close your eyes and imagine the plum blossom forest.\n\nBut you cannot open them again. Your breathing slows.\n\n“Traveler? Why aren’t you waking up?”\n\nEverything turns blue. The Traveler dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Grab the harp",
+          "target": "blue_grab",
+          "shadow": false
+        },
+        {
+          "label": "Ask why she sings",
+          "target": "blue_why",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "purple_start": {
+      "location": "THE SCRATCHED ONYX DOOR",
+      "title": "The Scratched Onyx Door",
+      "description": "The purple path is unnaturally still. Dark leaves scatter across the stone beneath your feet.\n\nAt the end of the passage stands an enormous black onyx door. Deep claw marks run across its surface.\n\nUnknown Voice: “Another one. How many more will wander into this wretched place?”\n\nA massive serpent lies coiled among broken pillars, his face concealed by smoke and a black blindfold.\n\nBasilisk: “Do not come any closer, Traveler. Some things are best left unseen.”\n\n“You’ve come seeking answers, haven’t you?”\n\n“I was the one who imprisoned them. The little blue flame. The furious Fire Sprite. I trapped them both.”",
+      "choices": [
+        {
+          "label": "Cover your ears and retreat",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "Refusing to Listen Has a Cost",
+            "text": "You cover your ears and retreat. The chamber shakes, the walls close in, and the floor gives way.\n\nThe Basilisk whispers, “So be it.”\n\nThe Traveler dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Trip and slam into the glass",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "You Escaped, but Not Its Consequences",
+            "text": "You trip and crash into the glass. The prism breaks, and you tumble onto the familiar forest path.\n\nThen you notice a long shard of prism glass has pierced your cloak and side. The blossoms turn crimson.\n\nThe Traveler dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Listen to the Basilisk",
+          "target": "purple_listen",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_start_m0": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Every Truth Casts a Shadow",
+      "description": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+      "choices": [
+        {
+          "label": "See how everything connects",
+          "target": "hidden_connections_m0",
+          "shadow": false
+        },
+        {
+          "label": "Enter the Guild",
+          "target": "guild_start_m0",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "red_weather": {
+      "location": "THE BURNING CELL",
+      "title": "Weather It Out",
+      "description": "You remain still as the Fire Sprite rages.\n\nFire Sprite: “Are you deaf? I said SPEAK!”\n\nFlames swirl around your feet. The heat is almost unbearable.\n\n“Why aren’t you running?”\n\nBeneath the furious flames, his hands are trembling.",
+      "choices": [
+        {
+          "label": "See his true nature",
+          "target": "red_true",
+          "shadow": false
+        },
+        {
+          "label": "Keep still",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "The Burning Stillness",
+            "text": "You keep still as the heat grows unbearable. Flames overwhelm the Traveler, who dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Wait a moment, then escape the flames",
+          "target": "red_exit",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "red_ask": {
+      "location": "THE BURNING CELL",
+      "title": "Ask What’s Wrong",
+      "description": "Traveler: “Why are you so angry?”\n\nThe Fire Sprite freezes.\n\nFire Sprite: “Why am I angry?”\n\nHe lets out a bitter laugh.\n\n“Sit down, Traveler. This may take a while.”",
+      "choices": [
+        {
+          "label": "Listen",
+          "target": "red_solo",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "blue_grab": {
+      "location": "THE WEEPING MELODY",
+      "title": "Grab the Harp",
+      "description": "Without warning, you reach forward and snatch the harp from her hands.\n\nWill-o’-Wisp: “Hey!”\n\n“That’s mine...”\n\nHer small blue flame shrinks. “Why would you take it?”\n\nTiny blue tears fall from her eyes and drift toward the floor. The room grows colder. You feel an unfamiliar tightness in your chest.",
+      "choices": [
+        {
+          "label": "Something feels off...",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "Some Dangers Do Not Know the Harm They Cause",
+            "text": "The air thickens as though the room has filled with invisible water. You gasp, but cannot breathe.\n\nThe Wisp stares through her tears. “What’s happening? I didn’t mean to...”\n\nThe Traveler dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Wipe her tears",
+          "target": "!medium",
+          "shadow": false
+        },
+        {
+          "label": "Hear her story",
+          "target": "blue_hear",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "blue_why": {
+      "location": "THE WEEPING MELODY",
+      "title": "Ask Why She Sings",
+      "description": "Traveler: “Why do you sing?”\n\nThe Will-o’-Wisp stops playing.\n\nWill-o’-Wisp: “Why?”\n\nShe thinks for a moment. “Well... what else is there to do?”",
+      "choices": [
+        {
+          "label": "Listen to her story",
+          "target": "blue_solo",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "purple_listen": {
+      "location": "THE SCRATCHED ONYX DOOR",
+      "title": "Listen to the Basilisk",
+      "description": "You remain where you are. The Basilisk raises his head slightly.\n\n“Most travelers run the moment they see me. And those who stay usually decide I’m a monster before I’ve finished speaking.”\n\n“But you wish to listen? Very well.”\n\n“Yes. I trapped them. I sealed the doors myself. Neither the little blue flame nor the Fire Sprite chose to be here.”\n\n“I made that choice for them. And I would make it again.”",
+      "choices": [
+        {
+          "label": "Side with the Will-o’-Wisp",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "You Judged Before Hearing the Truth",
+            "text": "“She’s just a little flame. You had no right to imprison her!”\n\nThe Basilisk asks, “Do you measure danger by size?” His eyes flash through the smoke.\n\nThe Traveler turns to stone and dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Side with the Fire Sprite",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "Choosing a Side Is Not Understanding It",
+            "text": "“The Fire Sprite was right. You deserve to be trapped here!”\n\nThe Basilisk turns. “Did he mention what his flames can do when his anger takes hold?”\n\nThe Traveler meets his gaze, turns to stone, and dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Keep listening",
+          "target": "purple_truth",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_connections_m0": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Three Connected Rooms",
+      "description": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+      "choices": [
+        {
+          "label": "Approach the tablet",
+          "target": "hidden_memories_m0",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_start_m0": {
+      "location": "THE GUILD HALL",
+      "title": "The Guild Hall",
+      "description": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+      "choices": [
+        {
+          "label": "Exit the Guild",
+          "target": "guild_exit_m0",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "red_true": {
+      "location": "THE BURNING CELL",
+      "title": "See His True Nature",
+      "description": "The flames settle slightly.\n\nFire Sprite: “…You really aren’t afraid of me?”\n\nHe turns away.",
+      "choices": [
+        {
+          "label": "Hear his story",
+          "target": "red_solo",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "red_exit": {
+      "location": "THE BURNING CELL",
+      "title": "Two Doors and a Strange Object",
+      "description": "Beyond the Fire Sprite, two doors emerge: one glowing blue, the other purple. A faint passage occasionally flickers between them.\n\nSomething dark catches your eye near the ground.",
+      "choices": [
+        {
+          "label": "Open the blue door",
+          "target": "blue_start",
+          "shadow": false
+        },
+        {
+          "label": "Open the purple door",
+          "target": "purple_start",
+          "shadow": false
+        },
+        {
+          "label": "Ignore both doors and examine the ground",
+          "target": "!basic",
+          "shadow": false
+        },
+        {
+          "label": "[SHADOW] Follow the faint passage",
+          "target": "hidden_start_m0",
+          "shadow": true
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "red_solo": {
+      "location": "THE BURNING CELL",
+      "title": "The Fire Sprite’s Soliloquy",
+      "description": "The Fire Sprite’s flames shrink to a dull orange.\n\n“I wasn’t always like this.”\n\n“Once, I burned freely beneath the open sky. I could wander wherever the wind took me.”\n\n“Then came that little blue light. The Will-o’-Wisp.”\n\n“She sang and danced as though nothing in the world could hurt her.”\n\n“And then one day, that monstrous serpent appeared. He imprisoned us inside this cursed prism. All of us.”\n\n“I know she had something to do with it. She must have.”\n\n“Everyone thinks I’m dangerous because I burn. But no one ever asks why I do.”",
+      "choices": [
+        {
+          "label": "Continue",
+          "target": "red_exit",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "blue_hear": {
+      "location": "THE WEEPING MELODY",
+      "title": "Hear Her Story",
+      "description": "The Will-o’-Wisp wipes her eyes.\n\nWill-o’-Wisp: “You really want to know?”\n\nShe glances toward her harp.\n\n“Most visitors don’t stay long enough to ask.”\n\nHer flame grows a little brighter. “All right. I’ll tell you.”",
+      "choices": [
+        {
+          "label": "Listen",
+          "target": "blue_solo",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "blue_solo": {
+      "location": "THE WEEPING MELODY",
+      "title": "The Will-o’-Wisp’s Soliloquy",
+      "description": "“There’s not much to see in here.”\n\n“I’ve heard there are trees outside. And rivers. And stars that don’t disappear when you touch them.”\n\n“But I’ve never seen any of them.”\n\n“Sometimes I dream about a forest full of flowers. I don’t know if it’s real. So I sing about it instead.”\n\nShe plucks a single string.\n\n“I don’t even remember how I got here.”\n\n“Do you think I did something bad?”\n\nBeyond the glass, a doorway glows red. For a moment, another passage shimmers in the mist.",
+      "choices": [
+        {
+          "label": "Follow the red doorway",
+          "target": "red_exit",
+          "shadow": false
+        },
+        {
+          "label": "[SHADOW] Follow the faint white passage",
+          "target": "hidden_start_m0",
+          "shadow": true
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "purple_truth": {
+      "location": "THE SCRATCHED ONYX DOOR",
+      "title": "Keep Listening — The Truth",
+      "description": "The Basilisk waits for an accusation. None comes.\n\n“Then perhaps you are ready to hear the rest.”\n\n“The little Will-o’-Wisp possesses a power she cannot control. She does not mean to harm anyone. I believe that. But intent does not always matter.”\n\n“Her songs can draw the breath from living things. Her sorrow can drain the warmth from an entire room.”\n\n“And the Fire Sprite... His anger feeds the very flames he commands.”\n\n“Alone, they are dangerous. Together, their powers could consume the world beyond these walls.”\n\n“I tried to warn them. The Fire Sprite called me a tyrant. The little flame did not understand. So I built this prison.”\n\n“The spell would not hold unless someone remained to guard it. So I stayed. I bound myself to the very prison I created.”\n\n“Perhaps that makes me a monster. Perhaps it makes me a coward. But the world outside still turns. And that is enough.”\n\nA narrow seam of white light appears behind him. He reveals a chipped fang.\n\n“Take what you came for, if you must. But choose carefully.”",
+      "choices": [
+        {
+          "label": "Accept the Basilisk’s Fang",
+          "target": "!good",
+          "shadow": false
+        },
+        {
+          "label": "Look into his eyes beyond the smoke",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "Some Truths Cannot Be Faced So Carelessly",
+            "text": "You lean toward the Basilisk’s concealed eyes. “Traveler. Do not.”\n\nThe smoke parts and your limbs turn to stone.\n\nThe Traveler dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "[SHADOW] Enter the hidden door behind the Basilisk",
+          "target": "hidden_start_m0",
+          "shadow": true
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_memories_m0": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "The Tablet’s Memories",
+      "description": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 0/3.",
+      "choices": [
+        {
+          "label": "Ask the Fire Sprite",
+          "target": "memory_fire_m0",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Basilisk",
+          "target": "memory_basilisk_m0",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Will-o’-Wisp",
+          "target": "memory_wisp_m0",
+          "shadow": false
+        },
+        {
+          "label": "Return to the white chamber",
+          "target": "hidden_start_m0",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_exit_m0": {
+      "location": "THE GUILD HALL",
+      "title": "Exit the Guild",
+      "description": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+      "choices": [
+        {
+          "label": "Continue to the tablet’s memories",
+          "target": "hidden_memories_m0",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "memory_fire_m0": {
+      "location": "FIRE SPRITE’S MEMORY",
+      "title": "Memory — Fire Sprite",
+      "description": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m1",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_basilisk_m0": {
+      "location": "BASILISK’S MEMORY",
+      "title": "Memory — Basilisk",
+      "description": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m2",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_wisp_m0": {
+      "location": "WILL-O’-WISP’S MEMORY",
+      "title": "Memory — Will-o’-Wisp",
+      "description": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m4",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_memories_m1": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "The Tablet’s Memories",
+      "description": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 1/3.",
+      "choices": [
+        {
+          "label": "Ask the Fire Sprite (viewed)",
+          "target": "memory_fire_m1",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Basilisk",
+          "target": "memory_basilisk_m1",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Will-o’-Wisp",
+          "target": "memory_wisp_m1",
+          "shadow": false
+        },
+        {
+          "label": "Return to the white chamber",
+          "target": "hidden_start_m1",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_memories_m2": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "The Tablet’s Memories",
+      "description": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 1/3.",
+      "choices": [
+        {
+          "label": "Ask the Fire Sprite",
+          "target": "memory_fire_m2",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Basilisk (viewed)",
+          "target": "memory_basilisk_m2",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Will-o’-Wisp",
+          "target": "memory_wisp_m2",
+          "shadow": false
+        },
+        {
+          "label": "Return to the white chamber",
+          "target": "hidden_start_m2",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_memories_m4": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "The Tablet’s Memories",
+      "description": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 1/3.",
+      "choices": [
+        {
+          "label": "Ask the Fire Sprite",
+          "target": "memory_fire_m4",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Basilisk",
+          "target": "memory_basilisk_m4",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Will-o’-Wisp (viewed)",
+          "target": "memory_wisp_m4",
+          "shadow": false
+        },
+        {
+          "label": "Return to the white chamber",
+          "target": "hidden_start_m4",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "memory_fire_m1": {
+      "location": "FIRE SPRITE’S MEMORY",
+      "title": "Memory — Fire Sprite",
+      "description": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m1",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_basilisk_m1": {
+      "location": "BASILISK’S MEMORY",
+      "title": "Memory — Basilisk",
+      "description": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_wisp_m1": {
+      "location": "WILL-O’-WISP’S MEMORY",
+      "title": "Memory — Will-o’-Wisp",
+      "description": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_start_m1": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Every Truth Casts a Shadow",
+      "description": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+      "choices": [
+        {
+          "label": "See how everything connects",
+          "target": "hidden_connections_m1",
+          "shadow": false
+        },
+        {
+          "label": "Enter the Guild",
+          "target": "guild_start_m1",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "memory_fire_m2": {
+      "location": "FIRE SPRITE’S MEMORY",
+      "title": "Memory — Fire Sprite",
+      "description": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_basilisk_m2": {
+      "location": "BASILISK’S MEMORY",
+      "title": "Memory — Basilisk",
+      "description": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m2",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_wisp_m2": {
+      "location": "WILL-O’-WISP’S MEMORY",
+      "title": "Memory — Will-o’-Wisp",
+      "description": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_start_m2": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Every Truth Casts a Shadow",
+      "description": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+      "choices": [
+        {
+          "label": "See how everything connects",
+          "target": "hidden_connections_m2",
+          "shadow": false
+        },
+        {
+          "label": "Enter the Guild",
+          "target": "guild_start_m2",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "memory_fire_m4": {
+      "location": "FIRE SPRITE’S MEMORY",
+      "title": "Memory — Fire Sprite",
+      "description": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_basilisk_m4": {
+      "location": "BASILISK’S MEMORY",
+      "title": "Memory — Basilisk",
+      "description": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_wisp_m4": {
+      "location": "WILL-O’-WISP’S MEMORY",
+      "title": "Memory — Will-o’-Wisp",
+      "description": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m4",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_start_m4": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Every Truth Casts a Shadow",
+      "description": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+      "choices": [
+        {
+          "label": "See how everything connects",
+          "target": "hidden_connections_m4",
+          "shadow": false
+        },
+        {
+          "label": "Enter the Guild",
+          "target": "guild_start_m4",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_memories_m3": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "The Tablet’s Memories",
+      "description": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 2/3.",
+      "choices": [
+        {
+          "label": "Ask the Fire Sprite (viewed)",
+          "target": "memory_fire_m3",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Basilisk (viewed)",
+          "target": "memory_basilisk_m3",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Will-o’-Wisp",
+          "target": "memory_wisp_m3",
+          "shadow": false
+        },
+        {
+          "label": "Return to the white chamber",
+          "target": "hidden_start_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_memories_m5": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "The Tablet’s Memories",
+      "description": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 2/3.",
+      "choices": [
+        {
+          "label": "Ask the Fire Sprite (viewed)",
+          "target": "memory_fire_m5",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Basilisk",
+          "target": "memory_basilisk_m5",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Will-o’-Wisp (viewed)",
+          "target": "memory_wisp_m5",
+          "shadow": false
+        },
+        {
+          "label": "Return to the white chamber",
+          "target": "hidden_start_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_connections_m1": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Three Connected Rooms",
+      "description": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+      "choices": [
+        {
+          "label": "Approach the tablet",
+          "target": "hidden_memories_m1",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_start_m1": {
+      "location": "THE GUILD HALL",
+      "title": "The Guild Hall",
+      "description": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+      "choices": [
+        {
+          "label": "Exit the Guild",
+          "target": "guild_exit_m1",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_memories_m6": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "The Tablet’s Memories",
+      "description": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 2/3.",
+      "choices": [
+        {
+          "label": "Ask the Fire Sprite",
+          "target": "memory_fire_m6",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Basilisk (viewed)",
+          "target": "memory_basilisk_m6",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Will-o’-Wisp (viewed)",
+          "target": "memory_wisp_m6",
+          "shadow": false
+        },
+        {
+          "label": "Return to the white chamber",
+          "target": "hidden_start_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_connections_m2": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Three Connected Rooms",
+      "description": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+      "choices": [
+        {
+          "label": "Approach the tablet",
+          "target": "hidden_memories_m2",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_start_m2": {
+      "location": "THE GUILD HALL",
+      "title": "The Guild Hall",
+      "description": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+      "choices": [
+        {
+          "label": "Exit the Guild",
+          "target": "guild_exit_m2",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_connections_m4": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Three Connected Rooms",
+      "description": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+      "choices": [
+        {
+          "label": "Approach the tablet",
+          "target": "hidden_memories_m4",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_start_m4": {
+      "location": "THE GUILD HALL",
+      "title": "The Guild Hall",
+      "description": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+      "choices": [
+        {
+          "label": "Exit the Guild",
+          "target": "guild_exit_m4",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "memory_fire_m3": {
+      "location": "FIRE SPRITE’S MEMORY",
+      "title": "Memory — Fire Sprite",
+      "description": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_basilisk_m3": {
+      "location": "BASILISK’S MEMORY",
+      "title": "Memory — Basilisk",
+      "description": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_wisp_m3": {
+      "location": "WILL-O’-WISP’S MEMORY",
+      "title": "Memory — Will-o’-Wisp",
+      "description": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_start_m3": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Every Truth Casts a Shadow",
+      "description": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+      "choices": [
+        {
+          "label": "See how everything connects",
+          "target": "hidden_connections_m3",
+          "shadow": false
+        },
+        {
+          "label": "Enter the Guild",
+          "target": "guild_start_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "memory_fire_m5": {
+      "location": "FIRE SPRITE’S MEMORY",
+      "title": "Memory — Fire Sprite",
+      "description": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_basilisk_m5": {
+      "location": "BASILISK’S MEMORY",
+      "title": "Memory — Basilisk",
+      "description": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_wisp_m5": {
+      "location": "WILL-O’-WISP’S MEMORY",
+      "title": "Memory — Will-o’-Wisp",
+      "description": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_start_m5": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Every Truth Casts a Shadow",
+      "description": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+      "choices": [
+        {
+          "label": "See how everything connects",
+          "target": "hidden_connections_m5",
+          "shadow": false
+        },
+        {
+          "label": "Enter the Guild",
+          "target": "guild_start_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_exit_m1": {
+      "location": "THE GUILD HALL",
+      "title": "Exit the Guild",
+      "description": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+      "choices": [
+        {
+          "label": "Continue to the tablet’s memories",
+          "target": "hidden_memories_m1",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "memory_fire_m6": {
+      "location": "FIRE SPRITE’S MEMORY",
+      "title": "Memory — Fire Sprite",
+      "description": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_basilisk_m6": {
+      "location": "BASILISK’S MEMORY",
+      "title": "Memory — Basilisk",
+      "description": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_wisp_m6": {
+      "location": "WILL-O’-WISP’S MEMORY",
+      "title": "Memory — Will-o’-Wisp",
+      "description": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_start_m6": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Every Truth Casts a Shadow",
+      "description": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+      "choices": [
+        {
+          "label": "See how everything connects",
+          "target": "hidden_connections_m6",
+          "shadow": false
+        },
+        {
+          "label": "Enter the Guild",
+          "target": "guild_start_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_exit_m2": {
+      "location": "THE GUILD HALL",
+      "title": "Exit the Guild",
+      "description": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+      "choices": [
+        {
+          "label": "Continue to the tablet’s memories",
+          "target": "hidden_memories_m2",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_exit_m4": {
+      "location": "THE GUILD HALL",
+      "title": "Exit the Guild",
+      "description": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+      "choices": [
+        {
+          "label": "Continue to the tablet’s memories",
+          "target": "hidden_memories_m4",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_memories_m7": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "The Tablet’s Memories",
+      "description": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 3/3.",
+      "choices": [
+        {
+          "label": "Ask the Fire Sprite (viewed)",
+          "target": "memory_fire_m7",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Basilisk (viewed)",
+          "target": "memory_basilisk_m7",
+          "shadow": false
+        },
+        {
+          "label": "Ask the Will-o’-Wisp (viewed)",
+          "target": "memory_wisp_m7",
+          "shadow": false
+        },
+        {
+          "label": "Observe",
+          "target": "hidden_observe_m7",
+          "shadow": false
+        },
+        {
+          "label": "Return to the white chamber",
+          "target": "hidden_start_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_connections_m3": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Three Connected Rooms",
+      "description": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+      "choices": [
+        {
+          "label": "Approach the tablet",
+          "target": "hidden_memories_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_start_m3": {
+      "location": "THE GUILD HALL",
+      "title": "The Guild Hall",
+      "description": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+      "choices": [
+        {
+          "label": "Exit the Guild",
+          "target": "guild_exit_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_connections_m5": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Three Connected Rooms",
+      "description": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+      "choices": [
+        {
+          "label": "Approach the tablet",
+          "target": "hidden_memories_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_start_m5": {
+      "location": "THE GUILD HALL",
+      "title": "The Guild Hall",
+      "description": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+      "choices": [
+        {
+          "label": "Exit the Guild",
+          "target": "guild_exit_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_connections_m6": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Three Connected Rooms",
+      "description": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+      "choices": [
+        {
+          "label": "Approach the tablet",
+          "target": "hidden_memories_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_start_m6": {
+      "location": "THE GUILD HALL",
+      "title": "The Guild Hall",
+      "description": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+      "choices": [
+        {
+          "label": "Exit the Guild",
+          "target": "guild_exit_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "memory_fire_m7": {
+      "location": "FIRE SPRITE’S MEMORY",
+      "title": "Memory — Fire Sprite",
+      "description": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_red.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "fire"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_basilisk_m7": {
+      "location": "BASILISK’S MEMORY",
+      "title": "Memory — Basilisk",
+      "description": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_purple.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "basilisk"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "memory_wisp_m7": {
+      "location": "WILL-O’-WISP’S MEMORY",
+      "title": "Memory — Will-o’-Wisp",
+      "description": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+      "choices": [
+        {
+          "label": "Return to the tablet",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/path_blue.png",
+        "traveler_motion": "thinking",
+        "characters": [
+          "wisp"
+        ]
+      },
+      "guild_encounter": false
+    },
+    "hidden_observe_m7": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Observe — The Whole Truth",
+      "description": "All three symbols on the tablet glow.\n\nYou remember the Sprite’s laughter, the Wisp’s song, and the Basilisk’s warning.\n\nUNKNOWN VOICE: “Anger. Fear. Sacrifice. Each remembered a different truth, but only together do they reveal what happened.”\n\nThe walls turn transparent. A small stone tablet lies on the floor. Farther along, a thin fracture runs through the wall.",
+      "choices": [
+        {
+          "label": "Pick up the Stone Tablet on the floor",
+          "target": "!rare",
+          "shadow": false
+        },
+        {
+          "label": "Shatter the glass",
+          "target": "!perished",
+          "shadow": false,
+          "deathScene": {
+            "title": "You Broke What You Had Begun to Understand",
+            "text": "You strike the glass. Instead of opening toward the forest, the fracture spreads inward. The entire room folds around you, and shards of light rush through the air.\n\nBeyond the opening is only darkness.\n\nThe Traveler dies without an item.",
+            "image": "assets/plum-blossom-prism/items/bad_death.png",
+            "animation": "fade",
+            "duration": 3500
+          }
+        },
+        {
+          "label": "Return to the memories",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_start_m7": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Every Truth Casts a Shadow",
+      "description": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+      "choices": [
+        {
+          "label": "See how everything connects",
+          "target": "hidden_connections_m7",
+          "shadow": false
+        },
+        {
+          "label": "Enter the Guild",
+          "target": "guild_start_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_exit_m3": {
+      "location": "THE GUILD HALL",
+      "title": "Exit the Guild",
+      "description": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+      "choices": [
+        {
+          "label": "Continue to the tablet’s memories",
+          "target": "hidden_memories_m3",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_exit_m5": {
+      "location": "THE GUILD HALL",
+      "title": "Exit the Guild",
+      "description": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+      "choices": [
+        {
+          "label": "Continue to the tablet’s memories",
+          "target": "hidden_memories_m5",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_exit_m6": {
+      "location": "THE GUILD HALL",
+      "title": "Exit the Guild",
+      "description": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+      "choices": [
+        {
+          "label": "Continue to the tablet’s memories",
+          "target": "hidden_memories_m6",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "hidden_connections_m7": {
+      "location": "THE OBSERVATION CHAMBER",
+      "title": "Three Connected Rooms",
+      "description": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+      "choices": [
+        {
+          "label": "Approach the tablet",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/door_observation.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_start_m7": {
+      "location": "THE GUILD HALL",
+      "title": "The Guild Hall",
+      "description": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+      "choices": [
+        {
+          "label": "Exit the Guild",
+          "target": "guild_exit_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    },
+    "guild_exit_m7": {
+      "location": "THE GUILD HALL",
+      "title": "Exit the Guild",
+      "description": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+      "choices": [
+        {
+          "label": "Continue to the tablet’s memories",
+          "target": "hidden_memories_m7",
+          "shadow": false
+        }
+      ],
+      "presentation": {
+        "background": "assets/plum-blossom-prism/backgrounds/guild_hall.png",
+        "traveler_motion": "thinking",
+        "characters": []
+      },
+      "guild_encounter": false
+    }
+  },
+  "outcomes": {
+    "perished": {
+      "tier": "BAD",
+      "title": "You have perished",
+      "description": "The prism has claimed another traveler. Return to the newsletter before trying again.",
+      "item": "No item collected"
+    },
+    "basic": {
+      "tier": "BASIC",
+      "title": "Not Every Treasure Needs to Shine",
+      "description": "You ignore both doors and examine the ground. A small piece of coal lies among the ashes.\n\nYou pick it up. CRACK. The entire prism shatters, and you find yourself beneath the plum blossoms with a Coal Chunk in your palm.",
+      "item": "Coal Chunk"
+    },
+    "medium": {
+      "tier": "MEDIUM",
+      "title": "Even Sorrow Can Leave Something Beautiful",
+      "description": "You lower the harp and gently wipe the Will-o’-Wisp’s tears. Cold droplets gather into a small bottle nearby.\n\n“You can keep those, if you’d like. I have plenty.”\n\nYou take the bottle. The glass room shatters, and you return to the plum blossom forest with Fairy Tears.",
+      "item": "Fairy Tears"
+    },
+    "good": {
+      "tier": "GOOD",
+      "title": "Not All Monsters Are What They Seem",
+      "description": "The Basilisk lowers his head, keeping his eyes concealed. With a slow movement, he breaks away the chipped fang.\n\n“A piece of a monster. Or perhaps something else. That depends on how you choose to see it.”\n\nYou take the fang. The prism fractures, and you return to the forest.",
+      "item": "Basilisk Fang"
+    },
+    "rare": {
+      "tier": "RARE",
+      "title": "Every Perspective Matters",
+      "description": "You lift the old slab from the floor. Three figures are carved into it: a flame, a serpent, and a blue light.\n\nCRACK. The Observation Room splits into shards. You find yourself under the plum blossoms, the tablet safe in your hands.\n\n“Some truths can only be understood when every perspective is seen.”",
+      "item": "Stone Tablet"
+    },
+    "legendary": {
+      "tier": "LEGENDARY",
+      "title": "Some Lights Are Meant to Be Shared",
+      "description": "You spend one Guild coin at the mysterious slot. A tiny, translucent echo of the real Wisp separates from her blue flame.\n\nWISP: “Oh! She’s going somewhere! Will you tell her what the outside world is like?”\n\nThe harmless ghost floats to your shoulder, and the prism dissolves into light. The real Wisp, Sprite and Basilisk stay imprisoned.\n\nYou have earned a spectral companion.",
+      "item": "Spectral Will-o’-Wisp"
+    }
+  },
+  "rewards": {
+    "basic": {
+      "name": "Coal Chunk",
+      "tier": "BASIC",
+      "image": "assets/plum-blossom-prism/items/basic_coal.png"
+    },
+    "medium": {
+      "name": "Fairy Tears",
+      "tier": "MEDIUM",
+      "image": "assets/plum-blossom-prism/items/medium_fairy_tears.png"
+    },
+    "good": {
+      "name": "Basilisk Fang",
+      "tier": "GOOD",
+      "image": "assets/plum-blossom-prism/items/good_basilisk_fang.png"
+    },
+    "rare": {
+      "name": "Stone Tablet",
+      "tier": "RARE",
+      "image": "assets/plum-blossom-prism/items/rare_stone_tablet.png"
+    },
+    "legendary": {
+      "name": "Spectral Will-o’-Wisp",
+      "tier": "LEGENDARY",
+      "image": "assets/plum-blossom-prism/items/legendary_willo_wisp.png"
+    }
+  },
+  "map": {
+    "label": "Plum Blossom Prism",
+    "description": "The moonlit forest and the prism prison.",
+    "locked": false
+  },
+  "ui_text": {
+    "opening": {
+      "brand": "MONTHLY ADVENTURE",
+      "eyebrow": "A BRANCHING ADVENTURE",
+      "subtitle": "A moonlit plum blossom forest. A mysterious prism. Three prisoners, three perspectives.",
+      "username_question": "What shall we call you, Traveler?",
+      "username_placeholder": "Your adventurer name",
+      "start_button": "ENTER THE PRISM",
+      "return_login": "EXISTING ACCOUNT? SIGN IN",
+      "opening_footer": "BEST EXPERIENCED WITH SOUND OFF AND CURIOSITY ON"
+    },
+    "questions": {
+      "decision_label": "DECISION",
+      "decisions_label": "DECISIONS",
+      "choice_hint": "Listen carefully. Every perspective matters.",
+      "lantern_transition": "THE PRISM SHIFTS"
+    },
+    "ending": {
+      "cutscene_line_one": "Interesting choices, Traveler…",
+      "cutscene_line_two": "Let's see what you got.",
+      "reward_eyebrow": "YOUR REWARD",
+      "account_prompt": "Save your adventure",
+      "account_help": "Keep this reward across future quests by securing your account with email and password."
+    },
+    "hub": {
+      "welcome_eyebrow": "YOUR JOURNEY CONTINUES",
+      "welcome_prefix": "Well traveled,",
+      "reward_prefix": "You return from the prism with",
+      "result_button": "OPEN RESULT",
+      "share_button": "SHARE",
+      "inventory_button": "INVENTORY",
+      "guild_button": "GUILD",
+      "map_button": "MAP",
+      "result_heading": "QUEST COMPLETE"
+    },
+    "sharing": {
+      "share_heading": "SHARE YOUR STORY",
+      "share_description": "Share your adventure and invite a friend to explore the prism.",
+      "copy_button": "COPY ADVENTURE LINK",
+      "copy_success": "Adventure link copied!",
+      "retry_instructions": "Copy the link to begin your five-minute retry cooldown.",
+      "retry_button": "TRY AGAIN"
+    },
+    "inventory": {
+      "heading": "YOUR INVENTORY",
+      "empty_state": "Your adventure has only just begun. Earn a reward to fill your inventory."
+    },
+    "guild": {
+      "heading": "THE GUILD HALL",
+      "your_standing": "Your standing",
+      "share_rank": "SHARE MY RANK",
+      "load_more": "LOAD MORE",
+      "empty_guild": "No visible members in this guild yet."
+    },
+    "map": {
+      "heading": "WORLD MAP",
+      "intro": "Return to a previous adventure or explore the current edition.",
+      "unlocked_label": "DISCOVERED · EDITION 01",
+      "locked_label": "COMING SOON",
+      "future_one": "THE FROSTBOUND NORTH",
+      "future_two": "THE UNKNOWN WILDS",
+      "future_three": "UNMARKED TERRITORY"
+    }
+  },
+  "appearance": {
+    "squirrel_chance": 0,
+    "shadow_fight_chance": 0.2,
+    "squirrel_behavior": "peek",
+    "shadow_roll": "once_per_run"
+  },
+  "cast": {
+    "traveler": {
+      "name": "The Traveler",
+      "image": "assets/traveler-idle.png",
+      "action_image": "assets/traveler-walk1.png",
+      "chance": 1,
+      "behavior": "pacing"
+    },
+    "fire": {
+      "name": "Fire Sprite",
+      "image": "assets/plum-blossom-prism/characters/fire-0.png",
+      "chance": 1,
+      "behavior": "idle"
+    },
+    "wisp": {
+      "name": "Will-o’-Wisp",
+      "image": "assets/plum-blossom-prism/characters/wisp-0.png",
+      "chance": 1,
+      "behavior": "idle"
+    },
+    "basilisk": {
+      "name": "Basilisk",
+      "image": "assets/plum-blossom-prism/characters/basilisk.png",
+      "chance": 1,
+      "behavior": "idle"
+    }
+  },
+  "guild_coins": {
+    "enabled": false,
+    "price": 1,
+    "intro": "Guild purchases are not enabled in this release candidate.",
+    "hints": {}
+  }
+}
