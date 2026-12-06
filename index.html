@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#171b22" />
   <title>The Autumn Castle — Adventure v1.4</title>
-  <link rel="stylesheet" href="styles.css?v=phase3a-share-20261205" />
+  <link rel="stylesheet" href="styles.css?v=tutorial-motion-20261205" />
 </head>
 <body>
   <main id="app" class="game-shell">
@@ -42,8 +42,32 @@
           <button id="tutorial-close" class="tutorial-close" type="button" aria-label="Close tutorial">✕</button>
           <p class="tutorial-kicker">NEW HERE?</p>
           <h2>Learn the forest fast.</h2>
-          <p class="tutorial-copy">Pick choices to explore the story and try to earn a collectible reward. Different paths can lead to different rankings — but be careful: the forest can make you perish, and then you'll have to try again after the cooldown.</p>
-          <p class="tutorial-footnote">Tip: close this guide anytime and reopen it with the “HOW TO PLAY ?” button.</p>
+          <div id="tutorial-walkthrough" class="tutorial-walkthrough" aria-label="Animated tutorial steps">
+            <div class="tutorial-motion-stage" aria-hidden="true">
+              <div class="tutorial-motion-scene tutorial-motion-scene-path is-active" data-tutorial-scene="0">
+                <span class="tutorial-motion-moon"></span><span class="tutorial-motion-path"></span>
+                <span class="tutorial-motion-traveler"></span><span class="tutorial-motion-sign">↗</span>
+              </div>
+              <div class="tutorial-motion-scene tutorial-motion-scene-reward" data-tutorial-scene="1">
+                <span class="tutorial-motion-chest">◆</span><span class="tutorial-motion-spark spark-a">✦</span><span class="tutorial-motion-spark spark-b">✦</span>
+                <span class="tutorial-motion-coin">🪙</span>
+              </div>
+              <div class="tutorial-motion-scene tutorial-motion-scene-rotunda" data-tutorial-scene="2">
+                <span class="tutorial-motion-room room-a">SHARE</span><span class="tutorial-motion-room room-b">GUILD</span>
+                <span class="tutorial-motion-room room-c">ITEMS</span><span class="tutorial-motion-room room-d">MAP</span>
+              </div>
+            </div>
+            <div class="tutorial-step-copy" aria-live="polite">
+              <p class="tutorial-step-title" id="tutorial-step-title">1 / CHOOSE YOUR PATH</p>
+              <p class="tutorial-copy" id="tutorial-step-description">Make choices as your Traveler explores. Every path can lead somewhere different.</p>
+            </div>
+            <div class="tutorial-step-controls">
+              <button type="button" class="tutorial-step-arrow" id="tutorial-step-prev" aria-label="Previous tutorial tip">‹</button>
+              <div class="tutorial-step-dots" aria-label="Tutorial progress"><span class="is-active"></span><span></span><span></span></div>
+              <button type="button" class="tutorial-step-arrow" id="tutorial-step-next" aria-label="Next tutorial tip">›</button>
+            </div>
+          </div>
+          <p class="tutorial-footnote">You can reopen this guide any time with “HOW TO PLAY ?”.</p>
           <button id="tutorial-got-it" type="button">
   GOT IT — LET'S PLAY!
 </button>
@@ -152,7 +176,42 @@
     backdrop.id = 'tutorial-backdrop';
     document.body.appendChild(backdrop);
 
+    // The walkthrough is decorative and never touches game progress or Supabase.
+    const stepTitle = document.getElementById('tutorial-step-title');
+    const stepDescription = document.getElementById('tutorial-step-description');
+    const stepScenes = Array.from(panel.querySelectorAll('[data-tutorial-scene]'));
+    const stepDots = Array.from(panel.querySelectorAll('.tutorial-step-dots span'));
+    const motionSteps = [
+      ['1 / CHOOSE YOUR PATH', 'Make choices as your Traveler explores. Every path can lead somewhere different.'],
+      ['2 / COLLECT & SAVE', 'Earn a collectible, then save your adventure with an email account. Your first reward sets your official Guild tier.'],
+      ['3 / EXPLORE THE ROTUNDA', 'Swipe between Share, Guild Hall, Character & Inventory, and Map. Replay editions to find more treasures!']
+    ];
+    let activeTip = 0;
+    let tipTimer = null;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function showTip(index) {
+      activeTip = (index + motionSteps.length) % motionSteps.length;
+      stepTitle.textContent = motionSteps[activeTip][0];
+      stepDescription.textContent = motionSteps[activeTip][1];
+      stepScenes.forEach((scene, i) => scene.classList.toggle('is-active', i === activeTip));
+      stepDots.forEach((dot, i) => dot.classList.toggle('is-active', i === activeTip));
+    }
+    function stopTipTimer() {
+      if (tipTimer !== null) { clearInterval(tipTimer); tipTimer = null; }
+    }
+    function startTipTimer() {
+      stopTipTimer();
+      if (!reduceMotion) tipTimer = setInterval(() => showTip(activeTip + 1), 5500);
+    }
+    document.getElementById('tutorial-step-prev')?.addEventListener('click', () => {
+      stopTipTimer(); showTip(activeTip - 1);
+    });
+    document.getElementById('tutorial-step-next')?.addEventListener('click', () => {
+      stopTipTimer(); showTip(activeTip + 1);
+    });
     function openTutorial() {
+      showTip(0);
+      startTipTimer();
       panel.classList.remove('tutorial-hidden');
       backdrop.classList.add('visible');
       toggle.classList.add('hidden-tutorial-toggle');
@@ -162,6 +221,7 @@
     }
 
     function closeTutorial() {
+      stopTipTimer();
       panel.classList.add('tutorial-hidden');
       backdrop.classList.remove('visible');
       toggle.classList.remove('hidden-tutorial-toggle');

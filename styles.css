@@ -856,12 +856,43 @@ body.tutorial-open {
 .hub-traveler-body,.rotunda-character-avatar{background-image:var(--quest-traveler-idle)!important}
 @media(prefers-reduced-motion:reduce){.game-scene .traveler .traveler-sprite,.game-scene .traveler.is-pacing .traveler-sprite,.home-traveler-walk{animation:none!important}}
 /* Keep retry controls obvious inside the rotunda room. */
-.hub-forest.rotunda-active #retry-panel{position:relative;z-index:5}
+.hub-forest.rotunda-active #retry-panel{display:flex!important;position:relative;z-index:5}
 .hub-forest.rotunda-active #retry-panel button,.hub-forest.rotunda-active #replay-after-loss{min-height:44px;min-width:180px}
 @media(prefers-reduced-motion:reduce){.game-scene .traveler .traveler-sprite,.game-scene .traveler.is-pacing .traveler-sprite,.home-traveler-walk{animation:none!important}}
 
-/* Retry visibility: controls are at the start of the Share / Retry rotunda room. */
-.quest-retry-actions{margin:12px 0 18px;position:relative;z-index:4}
-.quest-retry-actions .retry-panel{margin-top:0}
-.quest-retry-actions #quest-replay-actions{text-align:center;padding:15px;border:2px dashed #b18c5c;background:#f5ead5}
-.quest-retry-actions #replay-after-loss{min-height:48px;width:min(100%,380px);white-space:normal}
+/* Phase 4B: decorative tutorial walkthrough (works with existing 2-second modal) */
+#home-tutorial .tutorial-walkthrough { margin: 12px 0 10px; }
+#home-tutorial .tutorial-motion-stage { height: 132px; position: relative; overflow: hidden; border: 3px solid #b89870; border-radius: 3px; background: #1d2b3b; box-shadow: inset 0 0 0 3px #111c2b; }
+#home-tutorial .tutorial-motion-scene { display: none; position: absolute; inset: 0; overflow: hidden; }
+#home-tutorial .tutorial-motion-scene.is-active { display: block; animation: tutorialSceneIn .35s ease-out both; }
+#home-tutorial .tutorial-motion-scene-path { background: radial-gradient(circle at 80% 20%,#7896a0 0%, transparent 20%),linear-gradient(#233c51 0 58%,#274735 59% 100%); }
+#home-tutorial .tutorial-motion-moon { position:absolute; width:29px;height:29px; border-radius:50%;background:#e7dcb7;top:14px;right:25px; box-shadow:0 0 15px #d9d3ad88; }
+#home-tutorial .tutorial-motion-path {position:absolute;bottom:-22px;left:24%; width:68%;height:80px;background:#856b57;clip-path:polygon(28% 0%,60% 0%,100% 100%,0 100%);}
+#home-tutorial .tutorial-motion-traveler {position:absolute;width:48px;height:62px;bottom:10px;left:12%;background: url('assets/traveler-dark-blue-idle.png') center / contain no-repeat;image-rendering:pixelated;animation:tutorialWalk 4.7s ease-in-out infinite alternate;}
+#home-tutorial .tutorial-motion-sign {position:absolute;right:27%;top:55%;font-family:monospace;font-size:30px;color:#e8c991;animation:tutorialSign 1.8s ease-in-out infinite;}
+#home-tutorial .tutorial-motion-scene-reward {background:radial-gradient(circle,#5a4a63,#1e243b 74%);}
+#home-tutorial .tutorial-motion-chest {position:absolute;top:29%;left:46%;font-size:55px;line-height:1;color:#efc16d;text-shadow:2px 4px #6a472c;animation:tutorialRewardBob 2s ease-in-out infinite;}
+#home-tutorial .tutorial-motion-spark {position:absolute;color:#ffe4a3;font-size:22px;animation:tutorialTwinkle 1.8s ease-in-out infinite;}
+#home-tutorial .tutorial-motion-spark.spark-a{left:28%;top:30%}#home-tutorial .tutorial-motion-spark.spark-b{right:23%;bottom:24%;animation-delay:.8s}
+#home-tutorial .tutorial-motion-coin {position:absolute;left:20%;bottom:12%;font-size:24px;animation:tutorialRewardBob 2.6s ease-in-out infinite alternate;}
+#home-tutorial .tutorial-motion-scene-rotunda {display:none;background:radial-gradient(circle,#5c4a65,#26314a 75%);align-items:center;justify-content:center;gap:5px;}
+#home-tutorial .tutorial-motion-scene-rotunda.is-active {display:flex;}
+#home-tutorial .tutorial-motion-room {padding:16px 5px;border:2px solid #d8bf98;background:#44556a;color:#f9e8c6;font-family:'Press Start 2P',monospace;font-size:7px;box-shadow:2px 4px #19212c;animation:tutorialRooms 2.5s ease-in-out infinite alternate;}
+#home-tutorial .tutorial-motion-room.room-b{animation-delay:.3s}#home-tutorial .tutorial-motion-room.room-c{animation-delay:.6s}#home-tutorial .tutorial-motion-room.room-d{animation-delay:.9s}
+#home-tutorial .tutorial-step-copy {min-height:100px;padding:12px 2px 0;}
+#home-tutorial .tutorial-step-title {font-family:'Press Start 2P',monospace;color:#81543f;font-size:9px;line-height:1.6;margin:0 0 10px;}
+#home-tutorial .tutorial-step-copy .tutorial-copy {font-size:11px;line-height:1.7;margin:0;}
+#home-tutorial .tutorial-step-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 8px;}
+#home-tutorial .tutorial-step-arrow {border:2px solid #b59b7a;background:#ede1ca;color:#4b382d;border-radius:4px;font-size:22px;min-width:38px;min-height:38px;cursor:pointer;}
+#home-tutorial .tutorial-step-arrow:focus-visible {outline:3px solid #bd6e4f;outline-offset:2px;}
+#home-tutorial .tutorial-step-dots {display:flex;align-items:center;gap:8px;}
+#home-tutorial .tutorial-step-dots span {width:9px;height:9px;background:#c6b296;transform:rotate(45deg);transition:background .2s;}
+#home-tutorial .tutorial-step-dots span.is-active {background:#9e593a;}
+@keyframes tutorialSceneIn {from{opacity:0}to{opacity:1}}
+@keyframes tutorialWalk {from{transform:translateX(0) translateY(0)}to{transform:translateX(58px) translateY(-2px)}}
+@keyframes tutorialSign {0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes tutorialRewardBob {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes tutorialTwinkle {0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes tutorialRooms {from{transform:translateY(2px)}to{transform:translateY(-5px)}}
+@media(max-width:650px){#home-tutorial .tutorial-motion-stage{height:104px}#home-tutorial .tutorial-step-copy{min-height:98px}#home-tutorial .tutorial-step-copy .tutorial-copy{font-size:10px}#home-tutorial .tutorial-step-title{font-size:8px}#home-tutorial .tutorial-motion-room{font-size:6px;padding:13px 4px}}
+@media(prefers-reduced-motion:reduce){#home-tutorial .tutorial-motion-scene,#home-tutorial .tutorial-motion-scene *{animation:none!important;transition:none!important}}
