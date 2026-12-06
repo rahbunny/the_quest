@@ -11,7 +11,7 @@ const validate=(config)=>{
   if(ids.size<20)errors.push('Expected full four-path story (at least 20 nodes).');
   if(!ids.has(config.start_node))errors.push('Missing start node '+config.start_node);
   const endings=new Set(['perished','basic','medium','good','rare','legendary']);
-  const special=new Set(['special__coin','special__hint']);
+  const special=new Set(['special__coin','special__hint','special__empty_escape']);
   let shadowCount=0;
   for(const [nodeId,node] of Object.entries(nodes)){
     if(!node.description)warnings.push(nodeId+': missing dialogue');
@@ -22,8 +22,10 @@ const validate=(config)=>{
       if(!ids.has(dest)&&!special.has(dest)&&!(dest.startsWith('!')&&endings.has(dest.slice(1))))errors.push(nodeId+': invalid destination '+dest);
       if(ch.shadow){
         shadowCount++;
-        if(Math.abs(Number(ch.chance)-.2)>0.000001)warnings.push(nodeId+': shadow choice '+ch.label+' must have 20% chance');
+        if(Math.abs(Number(ch.shadow_chance)-.2)>0.000001)warnings.push(nodeId+': shadow choice '+ch.label+' must have 20% chance');
       }
+      if(ch.plum_requires==='all_three' && nodeId!=='hidden_memories' && nodeId!=='hidden_observe')
+        warnings.push(nodeId+': confirm memory prerequisite on '+ch.label);
       if(ch.plum_action==='empty_escape' && dest==='!perished')errors.push(nodeId+': empty-handed escape cannot use BAD ending');
       if(ch.plum_action==='spectral_reward' && dest!=='!legendary')errors.push(nodeId+': spectral companion must be LEGENDARY');
       if(ch.plum_action==='@coin' && dest!=='special__coin')errors.push(nodeId+': coin pickup must use special action');
@@ -43,6 +45,10 @@ const validate=(config)=>{
     const acts=new Set((observe.choices||[]).map(x=>x.plum_action));
     for(const a of ['tablet_reward','spectral_reward','glass_observe_death'])if(!acts.has(a))errors.push('Observation Room missing '+a);
   }
+  const memObserve=(nodes.hidden_memories?.choices||[]).find(c=>c.target==='hidden_observe');
+  if(memObserve?.plum_requires!=='all_three')errors.push('Observe choice missing server-verified all_three prerequisite');
+  const leg=(nodes.hidden_observe?.choices||[]).find(c=>c.plum_action==='spectral_reward');
+  if(leg?.plum_requires!=='all_three')warnings.push('Legendary should explicitly require all three memories');
   if(config.plum_logic?.server_required!==true)errors.push('Must require server-authoritative mechanics');
   if(config.plum_logic?.unpublished!==true)errors.push('Template must remain unpublished');
   const paths=config.theme?.scenes||{};
