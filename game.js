@@ -436,6 +436,8 @@ async function renderGuildSceneChoices(node){
     if(state.nodeId!==sceneId || !note.isConnected)return;
     window.refreshQuestCoinCounter?.(wallet);
     const balance=Number(wallet.balance)||0;
+    const prior=window.adventureQuest.cachedGuildHint?.();
+    if(prior){note.textContent=`${prior.target_tier} HINT: ${prior.hint}`;return;}
     if(balance<price){
       note.textContent=`${intro} Visit the Guild later when you have coins for a hint. (${balance}/${price} coins)`;
       return;
@@ -447,7 +449,7 @@ async function renderGuildSceneChoices(node){
     host.append(buy);
     buy.addEventListener('click',async()=>{
       if(choiceInProgress || state.nodeId!==sceneId)return;
-      buy.disabled=true;note.textContent='The Guild keeper considers your request…';
+      choiceInProgress=true;const buttons=[...host.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);note.textContent='The Guild keeper considers your request…';
       try{
         const result=await window.adventureQuest.buyGuildHint(state.history);
         if(state.nodeId!==sceneId)return;
@@ -458,7 +460,7 @@ async function renderGuildSceneChoices(node){
         if(state.nodeId!==sceneId)return;
         note.textContent=err.message;
         buy.disabled=false;
-      }
+      }finally{if(note.isConnected && state.nodeId===sceneId){choiceInProgress=false;buttons.forEach(b=>{if(b!==buy)b.disabled=false;});}}
     });
   }catch(err){if(state.nodeId===sceneId)note.textContent='Coin pouch unavailable: '+err.message;}
 }

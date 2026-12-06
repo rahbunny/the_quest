@@ -12,17 +12,18 @@
   const previewGuildTier=['NONE','BASIC','MEDIUM','GOOD','RARE','LEGENDARY'].includes((previewParams.get('preview_tier')||'RARE').toUpperCase())?(previewParams.get('preview_tier')||'RARE').toUpperCase():'RARE';
   let previewCoins=previewStartingCoins;
   let previewPurchased=false;
+  let lastHint=null;
   let previewPathCoin=false;
-  const previewNextTier={NONE:'BASIC',BASIC:'MEDIUM',MEDIUM:'GOOD',GOOD:'RARE',RARE:'LEGENDARY'};
+  const previewNextTier={NONE:'MEDIUM',BASIC:'MEDIUM',MEDIUM:'GOOD',GOOD:'RARE',RARE:'LEGENDARY'};
   const api = {
     shadowEnabled:false, previewMode:false, begin, finish, claimPending, renderInventory, loadActiveEdition,
     newsletterReturn, retryRemaining, refreshRetryUI, loadStatus, restoreFailedRun, restoreCompletedRun,
     selectReplayEdition: id => { replayEditionId=id; }, clearReplayEdition: () => { replayEditionId=null; },
     currentReplayEdition: () => replayEditionId, listReplayEditions,
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
-    coinBalance, buyGuildHint, collectPathCoin, currentRun: () => run,
+    coinBalance, buyGuildHint, collectPathCoin, cachedGuildHint:()=>lastHint?.run===run&&lastHint?lastHint.result:null, currentRun: () => run,
     isReplayAttempt: () => !!(run?.isReplay || (api.previewMode && replayEditionId)),
-    hasReturnedToNewsletter: () => copied, resetPreviewWallet:()=>{previewCoins=previewStartingCoins;previewPurchased=false;previewPathCoin=false;window.refreshQuestCoinCounter?.({balance:previewCoins});}
+    hasReturnedToNewsletter: () => copied, resetPreviewWallet:()=>{lastHint=null;previewCoins=previewStartingCoins;previewPurchased=false;previewPathCoin=false;window.refreshQuestCoinCounter?.({balance:previewCoins});}
   };
   window.adventureQuest=api;
   function getClient(){
@@ -73,18 +74,19 @@
       const price=Math.max(1,Math.min(25,Number(conf.price)||1));
       const target=previewNextTier[previewGuildTier];
       if(!target)throw new Error('LEGENDARY is the highest Guild tier; there is no higher hint.');
-      if(previewPurchased)throw new Error('You already bought this hint in this test run.');
+      if(lastHint?.run===run)return {...lastHint.result,balance:previewCoins,already_purchased:true};
+      if(!String(conf.hints?.[target]||'').trim())throw new Error('This next-tier hint is not available yet. No coins spent.');
       if(previewCoins<price)throw new Error('Visit the Guild later when you have coins for a hint.');
       previewCoins-=price;
       previewPurchased=true;
       window.refreshQuestCoinCounter?.({balance:previewCoins});
-      return {preview:true,target_tier:target,hint:conf.hints?.[target]||`Add the ${target} hint in Quest Studio.`,balance:previewCoins};
+      const result={preview:true,target_tier:target,hint:conf.hints[target],balance:previewCoins};lastHint={run,result};return result;
     }
     const {data,error}=await getClient().rpc('quest_buy_guild_hint',{
       p_run:run.id,p_secret:run.secret,p_choices:choices
     });
-    if(error)throw error;
-    return data;
+    if(error){if(error.message.includes('This hint has not been written'))throw new Error('This next-tier hint is not available yet. No coins spent.');throw error;}
+    lastHint={run,result:data};return data;
   }
   async function collectPathCoin(choices){
     if(!run?.live)throw new Error('Start a published adventure first.');
