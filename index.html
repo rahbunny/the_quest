@@ -59,7 +59,7 @@
             </div>
             <div class="tutorial-step-copy" aria-live="polite">
               <p class="tutorial-step-title" id="tutorial-step-title">1 / CHOOSE YOUR PATH</p>
-              <p class="tutorial-copy" id="tutorial-step-description">Make choices as your Traveler explores. Every path can lead somewhere different.</p>
+              <p class="tutorial-copy" id="tutorial-step-description">Your goal is to earn an item! Make choices as your Traveler explores—different paths lead to different rewards.</p>
             </div>
             <div class="tutorial-step-controls">
               <button type="button" class="tutorial-step-arrow" id="tutorial-step-prev" aria-label="Previous tutorial tip">‹</button>
@@ -182,9 +182,9 @@
     const stepScenes = Array.from(panel.querySelectorAll('[data-tutorial-scene]'));
     const stepDots = Array.from(panel.querySelectorAll('.tutorial-step-dots span'));
     const motionSteps = [
-      ['1 / CHOOSE YOUR PATH', 'Make choices as your Traveler explores. Every path can lead somewhere different.'],
-      ['2 / COLLECT & SAVE', 'Earn a collectible, then save your adventure with an email account. Your first reward sets your official Guild tier.'],
-      ['3 / EXPLORE THE ROTUNDA', 'Swipe between Share, Guild Hall, Character & Inventory, and Map. Replay editions to find more treasures!']
+      ['1 / CHOOSE YOUR PATH', 'Your goal is to earn an item! Make choices as your Traveler explores—different paths lead to different rewards.'],
+      ['2 / COLLECT & SAVE', 'Earn an item and save your completed run with a verified email to receive 1 coin per edition. Returning players can earn another coin in the next edition. Your first item sets your official Guild tier.'],
+      ['3 / EXPLORE THE ROTUNDA', 'Swipe through the Rotunda to see retries, the leaderboard, character customization, and future editions.']
     ];
     let activeTip = 0;
     let tipTimer = null;
