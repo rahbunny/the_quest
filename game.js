@@ -614,6 +614,7 @@ async function questShareNative(text,item,tier,tries,art){
   }catch(err){console.info('[The Quest] Sharing text without image:',err.message);}
   await navigator.share(payload);
 }
+// Retry visibility repair 2026-12-05: server-verified first-win eligibility.
 function showHubPanel(panel){
   
   // Hide the retry hint after the player opens Share.
@@ -643,7 +644,11 @@ function showHubPanel(panel){
     const item=failed?'No item':out.item;
     let officialTries=null;
     body.innerHTML=`
-      <p>${firstLoss?'Visit the newsletter and come back after 2 minutes to try again.':replayLoss?'You already earned your first collectible! You can replay this edition now without a cooldown.':escapeHtml(uiCopy('sharing','share_description','Share your adventure and invite a friend to explore the forest.'))}</p>
+      <p id="quest-retry-intro">${failed?'Checking your retry options…':escapeHtml(uiCopy('sharing','share_description','Share your adventure and invite a friend to explore the forest.'))}</p>
+      ${failed?`<div id="quest-retry-actions" class="quest-retry-actions" aria-live="polite">
+        <div id="retry-panel" class="retry-panel" style="display:none"><p>Visit the newsletter and come back after 2 minutes to try again.</p><strong id="retry-clock">02:00</strong><button id="retry-button" type="button" class="secondary-button" disabled>TRY AGAIN</button></div>
+        <div id="quest-replay-actions" style="display:none"><button type="button" class="secondary-button" id="replay-after-loss">REPLAY THIS EDITION</button><p class="mini-meta" id="replay-start-error" aria-live="polite"></p></div>
+      </div>`:''}
       <div class="quest-share-card">
         <p class="quest-share-edition">${escapeHtml(EDITION.title)}</p>
         ${!failed?`<img class="quest-share-art" src="${escapeHtml(art)}" alt="${escapeHtml(item)}">`:'<div class="quest-share-no-item" aria-hidden="true">☠</div>'}
@@ -664,8 +669,6 @@ function showHubPanel(panel){
         </a>
       </div>
       <p id="copy-share-status" class="mini-meta" aria-live="polite"></p>
-      ${firstLoss?'<div id="retry-panel" class="retry-panel" aria-live="polite"><p>Visit the newsletter and come back after 2 minutes to try again.</p><strong id="retry-clock">02:00</strong><button id="retry-button" class="secondary-button" disabled>TRY AGAIN</button></div>':''}
-      ${replayLoss?'<button type="button" class="secondary-button" id="replay-after-loss">REPLAY THIS EDITION</button><p class="mini-meta" id="replay-start-error" aria-live="polite"></p>':''}
     `;
     const info=body.querySelector('#quest-share-tries');
     const copy=body.querySelector('#quest-share-copy');
@@ -692,31 +695,59 @@ function showHubPanel(panel){
         feedback.textContent='Reward image prepared.';
       }catch(err){feedback.textContent='Image could not be saved: '+err.message;}
     });
-    if(firstLoss){
-      window.adventureQuest?.refreshRetryUI();
-      $('newsletter-return-link').addEventListener('click',async(event)=>{
+    // Retry controls always exist for a failed run and are placed above the share card.
+    // Do not trust the browser's isReplay flag alone: restored sessions can lose it.
+    if(failed){
+      const retryPanel=body.querySelector('#retry-panel');
+      const replayActions=body.querySelector('#quest-replay-actions');
+      const intro=body.querySelector('#quest-retry-intro');
+      const newsletter=body.querySelector('#newsletter-return-link');
+      const errorText=body.querySelector('#copy-share-status');
+      let mode=null;
+      const chooseMode=alreadyWon=>{
+        if(!intro.isConnected || $('hub-modal')?.dataset.panel!=='share')return;
+        mode=alreadyWon?'replay':'first';
+        retryPanel.style.display=alreadyWon?'none':'flex';
+        replayActions.style.display=alreadyWon?'block':'none';
+        // Newsletter isn't a prerequisite for a replay after the first win.
+        newsletter.style.display=alreadyWon?'none':'';
+        intro.textContent=alreadyWon
+          ?'You already earned an item in this edition. Replay immediately—no cooldown.'
+          :'Visit the newsletter and come back after 2 minutes to try again.';
+        if(!alreadyWon)window.adventureQuest?.refreshRetryUI();
+      };
+      newsletter.addEventListener('click',async event=>{
+        if(mode!=='first'){event.preventDefault();return;}
         event.preventDefault();
         const link=event.currentTarget;
         link.style.pointerEvents='none';
-        const status=$('copy-share-status');
         try{
           await window.adventureQuest.newsletterReturn();
           window.location.assign(link.href);
         }catch(err){
-          status.textContent='Could not unlock retry yet: '+err.message;
+          errorText.textContent='Could not unlock retry yet: '+err.message;
           link.style.pointerEvents='';
         }
       });
-      $('retry-button').addEventListener('click',async()=>{
-        if(window.adventureQuest.retryRemaining()>0 || !window.adventureQuest.hasReturnedToNewsletter())return;
+      body.querySelector('#retry-button').addEventListener('click',()=>{
+        if(mode!=='first' || window.adventureQuest.retryRemaining()>0 || !window.adventureQuest.hasReturnedToNewsletter())return;
         $('hub-modal').classList.add('hidden');
         showScreen('home');
         transition(startGame);
       });
-      window.adventureQuest.refreshRetryUI();
-    }
-    if(replayLoss){
-      $('replay-after-loss').addEventListener('click',()=>beginEditionReplay(ACTIVE_EDITION_ID));
+      body.querySelector('#replay-after-loss').addEventListener('click',()=>{
+        if(mode==='replay')beginEditionReplay(ACTIVE_EDITION_ID);
+      });
+      // The server-owned list of replayable editions is derived from the original
+      // win. In particular it remains correct across reloads and failed replays.
+      window.adventureQuest.listReplayEditions().then(editions=>{
+        const hasWin=editions.some(e=>e.edition_id===ACTIVE_EDITION_ID);
+        chooseMode(hasWin);
+      }).catch(err=>{
+        console.warn('[The Quest] Could not check first win; using current-run fallback:',err);
+        chooseMode(replayLoss);
+        if(errorText?.isConnected)errorText.textContent='Could not verify replay eligibility. If retry is unavailable, refresh or sign in again.';
+      });
     }
   } else if(panel==='inventory'){
     body.innerHTML='<p>Loading your saved collectibles…</p>';

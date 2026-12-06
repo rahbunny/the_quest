@@ -856,6 +856,12 @@ body.tutorial-open {
 .hub-traveler-body,.rotunda-character-avatar{background-image:var(--quest-traveler-idle)!important}
 @media(prefers-reduced-motion:reduce){.game-scene .traveler .traveler-sprite,.game-scene .traveler.is-pacing .traveler-sprite,.home-traveler-walk{animation:none!important}}
 /* Keep retry controls obvious inside the rotunda room. */
-.hub-forest.rotunda-active #retry-panel{display:flex!important;position:relative;z-index:5}
+.hub-forest.rotunda-active #retry-panel{position:relative;z-index:5}
 .hub-forest.rotunda-active #retry-panel button,.hub-forest.rotunda-active #replay-after-loss{min-height:44px;min-width:180px}
 @media(prefers-reduced-motion:reduce){.game-scene .traveler .traveler-sprite,.game-scene .traveler.is-pacing .traveler-sprite,.home-traveler-walk{animation:none!important}}
+
+/* Retry visibility: controls are at the start of the Share / Retry rotunda room. */
+.quest-retry-actions{margin:12px 0 18px;position:relative;z-index:4}
+.quest-retry-actions .retry-panel{margin-top:0}
+.quest-retry-actions #quest-replay-actions{text-align:center;padding:15px;border:2px dashed #b18c5c;background:#f5ead5}
+.quest-retry-actions #replay-after-loss{min-height:48px;width:min(100%,380px);white-space:normal}
