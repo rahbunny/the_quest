@@ -510,6 +510,9 @@ function inspectDraft(){
  const box=$('preview-review');box.innerHTML='';for(const m of messages){const el=document.createElement('p');el.textContent=m;box.append(el);}
 }
 async function publishEdition(){
+ // Hard safety gate: Plum is not compatible with production coin/choice RPCs yet.
+ // Remove only after authenticated server-side migration and full regression tests.
+ if(edition==='plum-blossom-02')throw Error('Plum Blossom Prism is staging only. Server-authoritative coins, memories, and shadow routes must be installed and tested before publication.');
  if(dirty)throw Error('Save and Approve Content before publishing.');
  const id=edition;
  const acknowledgement=prompt(`PUBLIC RELEASE: ${config.title} (${id}).\nThis will replace the active quest for new players and enable REAL prizes. Type PUBLISH to confirm:`);
