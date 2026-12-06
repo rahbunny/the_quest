@@ -951,10 +951,14 @@ function refreshTravelerAppearance(){
  const color=QUEST_CLOAK_COLORS[questLoadout.cloak_color]||QUEST_CLOAK_COLORS.dark_blue;
  document.documentElement.style.setProperty('--traveler-cloak-color',color);
  document.body.dataset.travelerCloak=questLoadout.cloak_color;
- const spriteByCloak={dark_blue:'assets/traveler-cloak-dark-blue.png',black:'assets/traveler-cloak-black.png',light_blue:'assets/traveler-cloak-light-blue.png'};
- const sprite=spriteByCloak[questLoadout.cloak_color]||spriteByCloak.dark_blue;
- document.documentElement.style.setProperty('--quest-cloak-sprite',`url("${sprite}")`);
- // Old colored overlays never aligned with the sprite. We now switch the actual art.
+ // Palette-swapped copies of the ORIGINAL seven-frame Traveler. Preserve the
+ // existing intro, pacing, idle, peek and walking poses for every cloak color.
+ const cloakAssetPrefix={dark_blue:'dark-blue',black:'black',light_blue:'light-blue'}[questLoadout.cloak_color]||'dark-blue';
+ for(const frame of ['idle','peek','wave','walk1','walk2','walk3','walk4']){
+   document.documentElement.style.setProperty(`--quest-traveler-${frame}`,`url("assets/traveler-${cloakAssetPrefix}-${frame}.png")`);
+ }
+ document.documentElement.style.setProperty('--quest-cloak-sprite',`url("assets/traveler-${cloakAssetPrefix}-idle.png")`);
+ // Do not add geometric overlays: the original fabric pixels are recolored directly.
  document.querySelectorAll('.traveler-cloak-overlay').forEach(el=>el.remove());
  renderEquippedCompanions();
 }

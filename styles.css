@@ -809,25 +809,52 @@ body.tutorial-open {
 .rotunda-character-item{display:flex;align-items:flex-end;gap:8px;padding:8px}
 .rotunda-character-item img{width:50px;height:60px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px #1119);animation:questCompanionFloat 3s ease-in-out infinite}
 
-/* Rotunda hotfix: actual cloak-color art, not an overlay. Uses player-selected sprite. */
-:root{--quest-cloak-sprite:url('assets/traveler-cloak-dark-blue.png')}
+/* Original Traveler restored — exact original poses with cloak-only palette swaps. */
+:root{
+ --quest-traveler-idle:url('assets/traveler-dark-blue-idle.png');
+ --quest-traveler-peek:url('assets/traveler-dark-blue-peek.png');
+ --quest-traveler-wave:url('assets/traveler-dark-blue-wave.png');
+ --quest-traveler-walk1:url('assets/traveler-dark-blue-walk1.png');
+ --quest-traveler-walk2:url('assets/traveler-dark-blue-walk2.png');
+ --quest-traveler-walk3:url('assets/traveler-dark-blue-walk3.png');
+ --quest-traveler-walk4:url('assets/traveler-dark-blue-walk4.png');
+ --quest-cloak-sprite:var(--quest-traveler-idle);
+}
 #traveler .traveler-cloak-overlay,.rotunda-character-cloak{display:none!important}
+/* Scene thinking and pacing use the ORIGINAL alternating frames and motion. */
 .game-scene .traveler .traveler-sprite{
-  background-image:var(--quest-cloak-sprite)!important;
-  animation:questCloakIdle 4.8s ease-in-out infinite!important;
+ background-image:var(--quest-traveler-idle)!important;
+ animation:questOriginalThinking 5.8s steps(1,end) infinite!important;
 }
 .game-scene .traveler.is-pacing .traveler-sprite{
-  animation:questCloakPace 6s ease-in-out infinite!important;
+ animation:questOriginalPacing 7.2s steps(1,end) infinite!important;
 }
+@keyframes questOriginalThinking{
+ 0%,22%,43%,77%,100%{background-image:var(--quest-traveler-idle);transform:rotate(0)}
+ 26%,34%{background-image:var(--quest-traveler-peek);transform:rotate(-2deg)}
+ 65%,71%{background-image:var(--quest-traveler-idle);transform:rotate(2deg)}
+}
+@keyframes questOriginalPacing{
+ 0%,12%,40%,59%,84%,100%{background-image:var(--quest-traveler-idle);transform:translateY(0) scaleX(1)}
+ 16%,64%{background-image:var(--quest-traveler-walk1);transform:translateY(0)}
+ 21%,69%{background-image:var(--quest-traveler-walk2);transform:translateY(-2px)}
+ 27%,75%{background-image:var(--quest-traveler-walk3);transform:translateY(0)}
+ 33%,80%{background-image:var(--quest-traveler-walk4);transform:translateY(-2px)}
+}
+/* Opening animation restores the four original walk sprites and original idle/peek. */
 .home-traveler-walk{
-  background-image:var(--quest-cloak-sprite)!important;
-  animation:questCloakWalk .45s steps(2,end) infinite,homeWalkVisible var(--intro-loop) steps(1,end) infinite!important;
+ animation:questOriginalWalk .68s steps(1,end) infinite,homeWalkVisible var(--intro-loop) steps(1,end) infinite!important;
 }
-.home-traveler-idle,.home-traveler-pickup{background-image:var(--quest-cloak-sprite)!important}
-.hub-traveler-body,.rotunda-character-avatar{background-image:var(--quest-cloak-sprite)!important}
-@keyframes questCloakIdle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)}}
-@keyframes questCloakWalk{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-2px) rotate(1deg)}}
-@keyframes questCloakPace{0%,100%{transform:translateX(0) translateY(0) scaleX(1)}30%{transform:translateX(7px) translateY(-2px) scaleX(1)}52%{transform:translateX(7px) translateY(0) scaleX(-1)}80%{transform:translateX(0) translateY(-2px) scaleX(-1)}90%{transform:translateX(0) translateY(0) scaleX(1)}}
+@keyframes questOriginalWalk{
+ 0%,100%{background-image:var(--quest-traveler-walk1)}
+ 25%{background-image:var(--quest-traveler-walk2)}
+ 50%{background-image:var(--quest-traveler-walk3)}
+ 75%{background-image:var(--quest-traveler-walk4)}
+}
+.home-traveler-idle{background-image:var(--quest-traveler-idle)!important}
+.home-traveler-pickup{background-image:var(--quest-traveler-peek)!important}
+.hub-traveler-body,.rotunda-character-avatar{background-image:var(--quest-traveler-idle)!important}
+@media(prefers-reduced-motion:reduce){.game-scene .traveler .traveler-sprite,.game-scene .traveler.is-pacing .traveler-sprite,.home-traveler-walk{animation:none!important}}
 /* Keep retry controls obvious inside the rotunda room. */
 .hub-forest.rotunda-active #retry-panel{display:flex!important;position:relative;z-index:5}
 .hub-forest.rotunda-active #retry-panel button,.hub-forest.rotunda-active #replay-after-loss{min-height:44px;min-width:180px}
