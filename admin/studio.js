@@ -144,7 +144,22 @@ function ensureCoins(){
   for(const t of ['MEDIUM','GOOD','RARE','LEGENDARY'])c.hints[t] ??= '';
   return c;
 }
+function restorePlumMerchant(){
+  if(!config || config.title!=='Plum Blossom Prism')return;
+  const nodes=Object.entries(config.nodes||{}).filter(([id])=>/^guild_start_m[0-7]$/.test(id));
+  if(nodes.length!==8){say('Expected eight Plum Guild scenes; no changes made.',true);return;}
+  if(!confirm('Enable the Guild merchant in all eight Plum scenes? Existing nonempty hints are preserved, except the Legendary hint is withheld until its reward is enabled.'))return;
+  const c=ensureCoins();c.enabled=true;c.price=1;
+  c.intro='The Guild offers one clue toward the next rank.';
+  const hints={MEDIUM:'In the blue cell, an act of kindness can become a bottle of tears.',GOOD:'Keep listening to the serpent; his fang is offered willingly.',RARE:'In the Observation Room, understanding every perspective reveals a tablet.'};
+  for(const [tier,hint] of Object.entries(hints))if(!String(c.hints[tier]||'').trim())c.hints[tier]=hint;
+  c.hints.LEGENDARY='';
+  for(const [,node] of nodes){node.guild_encounter=true;node.description=(node.description||'').replace('The coin exchange is not open yet.','Information has its price, of course.');}
+  render();mark();say('Guild merchant enabled in eight scenes. Save, preview, approve and publish. Legendary hints withheld until reward integration.');
+}
 function renderCoins(){
+  $('enable-plum-merchant').hidden=config.title!=='Plum Blossom Prism';
+  $('enable-plum-merchant').onclick=restorePlumMerchant;
   const c=ensureCoins();
   $('coins-enabled').checked=!!c.enabled;
   $('coins-price').value=c.price;
@@ -393,7 +408,7 @@ function previewClear(){
  $('preview-image').style.backgroundImage='';$('preview-cast')?.remove();$('preview-character').hidden=true;for(const id of ['preview-gnoll','preview-squirrel','preview-puppies'])$(id).hidden=true;
 }
 let sandboxBalance=2,sandboxPurchased=false;
-const sandboxNextTier={NONE:'BASIC',BASIC:'MEDIUM',MEDIUM:'GOOD',GOOD:'RARE',RARE:'LEGENDARY'};
+const sandboxNextTier={NONE:'MEDIUM',BASIC:'MEDIUM',MEDIUM:'GOOD',GOOD:'RARE',RARE:'LEGENDARY'};
 function sandboxRefresh(){const summary=$('preview-wallet-summary');if(summary)summary.textContent=`Sandbox wallet: ${sandboxBalance} coin(s) · Guild: ${$('preview-test-tier')?.value||'RARE'}${sandboxPurchased?' · Hint purchased':''}`;}
 function sandboxReset(){sandboxBalance=Math.max(0,Math.min(99,Number($('preview-test-coins')?.value)||0));sandboxPurchased=false;sandboxRefresh();}
 function renderPreviewOpening(){
@@ -419,6 +434,7 @@ function renderPreview(key){
    note.textContent=config.guild_coins.intro||'The Guild Keeper offers a clue.';
    $('preview-ending').append(note);
    if(!target){note.textContent+=' You are already LEGENDARY: no higher-tier hint exists.';}
+   else if(!String(config.guild_coins.hints?.[target]||'').trim()){note.textContent+=' This next-tier hint is not available yet. No coins will be spent.';}
    else if(sandboxBalance<price){note.textContent+=` Visit the Guild later when you have coins for a hint. (${sandboxBalance}/${price})`;}
    else if(sandboxPurchased){note.textContent+=' You have already purchased your hint this run.';}
    else {
