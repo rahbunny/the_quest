@@ -311,7 +311,9 @@ function showNode(){
   const node=EDITION.nodes[state.nodeId];
   if(!node){finish('perished');return;}
   $('question-kicker').textContent=`DECISION ${String(state.decisions+1).padStart(2,'0')}`;
-  $('question-title').textContent=node.title; $('question-description').textContent=node.description;
+  $('question-title').textContent=node.title;
+  if(window.questRenderDialogue) window.questRenderDialogue($('question-description'),node.description,state.nodeId,/plum blossom prism/i.test(ACTIVE_STUDIO_CONFIG?.title||''));
+  else $('question-description').textContent=node.description;
   $('scene-location').textContent=node.location;
   // Scenes are chosen by story node, not by fixed question number.
   const sceneThemes = {

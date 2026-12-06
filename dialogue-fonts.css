@@ -1,0 +1,16 @@
+/* Scoped to Plum Blossom's story panel; no global typeface changes. */
+#question-description.plum-dialogue {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: clamp(19px, 2.15vw, 23px);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  letter-spacing: normal;
+}
+#question-description.plum-dialogue .plum-voice-narrator { font-family: 'Crimson Pro', Georgia, serif; }
+#question-description.plum-dialogue .plum-voice-fire { font-family: 'Pirata One', Georgia, serif; font-size: 1.12em; }
+#question-description.plum-dialogue .plum-voice-wisp { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 1.12em; }
+#question-description.plum-dialogue .plum-voice-basilisk { font-family: 'IM Fell English', Georgia, serif; }
+#question-description.plum-dialogue .plum-voice-gnoll { font-family: 'Vollkorn', Georgia, serif; }
+#question-description.plum-dialogue .plum-voice-traveler { font-family: 'Alegreya', Georgia, serif; }
+#question-description.plum-dialogue .plum-voice-unknown { font-family: 'Cinzel Decorative', Georgia, serif; font-size: .88em; }
