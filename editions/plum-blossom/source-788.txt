@@ -1,0 +1,2 @@
+</style></head><body>
+<main class="game-shell"><header class="topbar"><div class="brand"><span class="brand-mark">✦</span><span>MONTHLY ADVENTURE</span></div><div class="edition-label">EDITION 02 <span>•</span> PLUM BLOSSOM PRISM</div></header>

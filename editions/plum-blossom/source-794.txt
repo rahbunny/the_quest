@@ -1,0 +1,155 @@
+function addHiddenExtensions(){
+// Hidden Path extension to the approved three-cell Autumn Castle-style playtest.
+// Account-free playtest. All coin balances here are simulated, not Supabase.
+Object.assign(scenes, {
+ hidden_start:{room:'hidden',title:'Every Truth Casts a Shadow',text:`You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA golden coin glints on the floor. A wooden archway leads to the Guild Hall, and a narrow opening appears to lead outside.\n\nOn the wall: “Every truth casts a shadow.”`,options:[['See how everything connects','hidden_connections'],['Escape the prism without an item','empty_escape'],['Pick up the coin','@coin'],['Enter the Guild','guild_start']]},
+ hidden_connections:{room:'hidden',title:'Three Connected Rooms',text:`You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.`,options:[['Approach the tablet','hidden_memories']]},
+ hidden_coin:{room:'hidden',title:'A Coin in the Dust',text:`You spot a small golden coin in the dust. One side bears the Guild mark; the other depicts a fractured prism.\n\nYou pick it up. For an instant the coin feels warm, then slips into your pouch.\n\n+1 simulated Guild coin.`,options:[['Continue to the tablet’s memories','hidden_memories']]},
+ guild_start:{room:'guild',title:'The Guild Hall',text:`You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “Information has its price, of course.”`,options:[['Spend 1 Guild coin for a hint','@hint'],['Exit the Guild','guild_exit']]},
+ guild_exit:{room:'guild',title:'Exit the Guild',text:`GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.`,options:[['Continue to the tablet’s memories','hidden_memories']]},
+ guild_hint:{room:'guild',title:'The Gnoll’s Hint',text:'',options:[['Take the hint and continue','hidden_memories']]},
+ hidden_memories:{room:'hidden',title:'The Tablet’s Memories',text:`A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.`,options:[['Ask the Fire Sprite','memory_fire'],['Ask the Basilisk','memory_basilisk'],['Ask the Will-o’-Wisp','memory_wisp'],['Observe','hidden_observe'],['Return to the white chamber','hidden_start']]},
+ memory_fire:{room:'memory_red',title:'Memory — Fire Sprite',text:`You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”`,options:[['Return to the tablet','hidden_memories']]},
+ memory_wisp:{room:'memory_blue',title:'Memory — Will-o’-Wisp',harp:true,text:`You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”`,options:[['Return to the tablet','hidden_memories']]},
+ memory_basilisk:{room:'memory_purple',title:'Memory — Basilisk',text:`You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”`,options:[['Return to the tablet','hidden_memories']]},
+ hidden_observe:{room:'hidden',title:'Observe — The Whole Truth',text:`All three symbols on the tablet glow.\n\nYou remember the Sprite’s laughter, the Wisp’s song, and the Basilisk’s warning.\n\nUNKNOWN VOICE: “Anger. Fear. Sacrifice. Each remembered a different truth, but only together do they reveal what happened.”\n\nThe walls turn transparent. A small stone tablet lies on the floor. Beside it, a mysterious slot is set into the glass. Farther along, a thin fracture runs through the wall.`,options:[['Pick up the Stone Tablet on the floor','tablet_reward'],['Put 1 Guild coin into the mysterious slot','spectral_reward'],['Shatter the glass','glass_observe_death'],['Return to the memories','hidden_memories']]}
+});
+Object.assign(endings, {
+ empty_escape:['NO ITEM — ESCAPED','The Empty-Handed Escape',`You step carefully through a narrow opening into the plum blossom forest. Behind you the prism fades among the flowers.\n\n“Sometimes, leaving with nothing is still a choice.”\n\nYou escape unharmed, with no collectible.`],
+ tablet_reward:['RARE — STONE TABLET','Every Perspective Matters',`You lift the old slab from the floor. Three figures are carved into it: a flame, a serpent, and a blue light.\n\nCRACK. The Observation Room splits into shards. You find yourself under the plum blossoms, the tablet safe in your hands.\n\n“Some truths can only be understood when every perspective is seen.”`,'rare_stone_tablet.png'],
+ spectral_reward:['LEGENDARY — SPECTRAL WILL-O’-WISP','Some Lights Are Meant to Be Shared',`You spend one Guild coin at the mysterious slot. A tiny, translucent echo of the real Wisp separates from her blue flame.\n\nWISP: “Oh! She’s going somewhere! Will you tell her what the outside world is like?”\n\nThe harmless ghost floats to your shoulder, and the prism dissolves into light. The real Wisp, Sprite and Basilisk stay imprisoned.\n\nYou have earned a spectral companion.`,'legendary_willo_wisp.png'],
+ glass_observe_death:['BAD — THE FRACTURED TRUTH','You Broke What You Had Begun to Understand',`You strike the glass. Instead of opening toward the forest, the fracture spreads inward. The entire room folds around you, and shards of light rush through the air.\n\nBeyond the opening is only darkness.\n\nThe Traveler dies without an item.`]
+});
+
+}
+
+// Three-room standalone playtest built on the approved Autumn Castle UI.
+// No network requests, account access, or Supabase writes.
+const scenes = {
+  red_start: {room:'red',title:'The Burning Cell',text:`The red path grows hotter with every step. Ash drifts through the air. Ahead stands a wooden door with a metal ring glowing red from the heat.\n\nFire Sprite: “Another visitor? Wonderful. Just wonderful.”\n\n“Have you come to stare? To laugh? Or perhaps to tell me I deserve to be here?”\n\n“Well? SPEAK!”`,options:[['Try to run from the heat','dead_run'],['Weather it out','red_weather'],["Ask what’s wrong",'red_ask']]},
+  red_weather: {room:'red',title:'Weather It Out',text:`You remain still as the Fire Sprite rages.\n\nFire Sprite: “Are you deaf? I said SPEAK!”\n\nFlames swirl around your feet. The heat is almost unbearable.\n\n“Why aren’t you running?”\n\nBeneath the furious flames, his hands are trembling.`,options:[['See his true nature','red_true'],['Keep still','dead_heat'],['Wait a moment, then escape the flames','red_exit']]},
+  red_true: {room:'red',title:'See His True Nature',text:`The flames settle slightly.\n\nFire Sprite: “…You really aren’t afraid of me?”\n\nHe turns away.`,options:[['Hear his story','red_solo']]},
+  red_ask: {room:'red',title:'Ask What’s Wrong',text:`Traveler: “Why are you so angry?”\n\nThe Fire Sprite freezes.\n\nFire Sprite: “Why am I angry?”\n\nHe lets out a bitter laugh.\n\n“Sit down, Traveler. This may take a while.”`,options:[['Listen','red_solo']]},
+  red_solo: {room:'red',title:'The Fire Sprite’s Soliloquy',text:`The Fire Sprite’s flames shrink to a dull orange.\n\n“I wasn’t always like this.”\n\n“Once, I burned freely beneath the open sky. I could wander wherever the wind took me.”\n\n“Then came that little blue light. The Will-o’-Wisp.”\n\n“She sang and danced as though nothing in the world could hurt her.”\n\n“And then one day, that monstrous serpent appeared. He imprisoned us inside this cursed prism. All of us.”\n\n“I know she had something to do with it. She must have.”\n\n“Everyone thinks I’m dangerous because I burn. But no one ever asks why I do.”`,options:[['Continue','red_exit']]},
+  red_exit: {room:'red',title:'Two Doors and a Strange Object',text:`Beyond the Fire Sprite, two doors emerge: one glowing blue, the other purple. A faint passage occasionally flickers between them.\n\nSomething dark catches your eye near the ground.`,options:[['Open the blue door','blue_start'],['Open the purple door','purple_start'],['Ignore both doors and examine the ground','coal']],shadow:[2,'[SHADOW] Follow the faint passage','hidden_start']},
+
+  blue_start:{room:'blue',title:'The Weeping Melody',harp:true,text:`The blue path is quiet. Pale flowers line the ground, and a cold mist curls around your ankles.\n\nAhead stands a frosted glass door. Tiny musical notes drift through the cracks. You hear a soft, delicate melody. As you approach, the door opens.\n\nInside floats a small blue flame. She holds a tiny harp, plucking its strings with an almost absentminded expression.\n\nWill-o’-Wisp: “Oh! A visitor?”\n\n“It’s been so long since someone came to see me.”\n\n“Would you like to hear a song?”`,options:[['Listen to her song','dead_song'],['Grab the harp','blue_grab'],['Ask why she sings','blue_why']]},
+  blue_grab:{room:'blue',title:'Grab the Harp',text:`Without warning, you reach forward and snatch the harp from her hands.\n\nWill-o’-Wisp: “Hey!”\n\n“That’s mine...”\n\nHer small blue flame shrinks. “Why would you take it?”\n\nTiny blue tears fall from her eyes and drift toward the floor. The room grows colder. You feel an unfamiliar tightness in your chest.`,options:[['Something feels off...','dead_breath'],['Wipe her tears','tears'],['Hear her story','blue_hear']]},
+  blue_hear:{room:'blue',title:'Hear Her Story',text:`The Will-o’-Wisp wipes her eyes.\n\nWill-o’-Wisp: “You really want to know?”\n\nShe glances toward her harp.\n\n“Most visitors don’t stay long enough to ask.”\n\nHer flame grows a little brighter. “All right. I’ll tell you.”`,options:[['Listen','blue_solo']]},
+  blue_why:{room:'blue',title:'Ask Why She Sings',text:`Traveler: “Why do you sing?”\n\nThe Will-o’-Wisp stops playing.\n\nWill-o’-Wisp: “Why?”\n\nShe thinks for a moment. “Well... what else is there to do?”`,options:[['Listen to her story','blue_solo']]},
+  blue_solo:{room:'blue',title:'The Will-o’-Wisp’s Soliloquy',text:`“There’s not much to see in here.”\n\n“I’ve heard there are trees outside. And rivers. And stars that don’t disappear when you touch them.”\n\n“But I’ve never seen any of them.”\n\n“Sometimes I dream about a forest full of flowers. I don’t know if it’s real. So I sing about it instead.”\n\nShe plucks a single string.\n\n“I don’t even remember how I got here.”\n\n“Do you think I did something bad?”\n\nBeyond the glass, a doorway glows red. For a moment, another passage shimmers in the mist.`,options:[['Follow the red doorway','red_exit']],shadow:[1,'[SHADOW] Follow the faint white passage','hidden_start']},
+
+  purple_start:{room:'purple',title:'The Scratched Onyx Door',text:`The purple path is unnaturally still. Dark leaves scatter across the stone beneath your feet.\n\nAt the end of the passage stands an enormous black onyx door. Deep claw marks run across its surface.\n\nUnknown Voice: “Another one. How many more will wander into this wretched place?”\n\nA massive serpent lies coiled among broken pillars, his face concealed by smoke and a black blindfold.\n\nBasilisk: “Do not come any closer, Traveler. Some things are best left unseen.”\n\n“You’ve come seeking answers, haven’t you?”\n\n“I was the one who imprisoned them. The little blue flame. The furious Fire Sprite. I trapped them both.”`,options:[['Cover your ears and retreat','dead_unheard'],['Trip and slam into the glass','dead_glass'],['Listen to the Basilisk','purple_listen']]},
+  purple_listen:{room:'purple',title:'Listen to the Basilisk',text:`You remain where you are. The Basilisk raises his head slightly.\n\n“Most travelers run the moment they see me. And those who stay usually decide I’m a monster before I’ve finished speaking.”\n\n“But you wish to listen? Very well.”\n\n“Yes. I trapped them. I sealed the doors myself. Neither the little blue flame nor the Fire Sprite chose to be here.”\n\n“I made that choice for them. And I would make it again.”`,options:[['Side with the Will-o’-Wisp','dead_side_wisp'],['Side with the Fire Sprite','dead_side_fire'],['Keep listening','purple_truth']]},
+  purple_truth:{room:'purple',title:'Keep Listening — The Truth',text:`The Basilisk waits for an accusation. None comes.\n\n“Then perhaps you are ready to hear the rest.”\n\n“The little Will-o’-Wisp possesses a power she cannot control. She does not mean to harm anyone. I believe that. But intent does not always matter.”\n\n“Her songs can draw the breath from living things. Her sorrow can drain the warmth from an entire room.”\n\n“And the Fire Sprite... His anger feeds the very flames he commands.”\n\n“Alone, they are dangerous. Together, their powers could consume the world beyond these walls.”\n\n“I tried to warn them. The Fire Sprite called me a tyrant. The little flame did not understand. So I built this prison.”\n\n“The spell would not hold unless someone remained to guard it. So I stayed. I bound myself to the very prison I created.”\n\n“Perhaps that makes me a monster. Perhaps it makes me a coward. But the world outside still turns. And that is enough.”\n\nA narrow seam of white light appears behind him. He reveals a chipped fang.\n\n“Take what you came for, if you must. But choose carefully.”`,options:[['Accept the Basilisk’s Fang','fang'],['Look into his eyes beyond the smoke','dead_gaze']],shadow:[0,'[SHADOW] Enter the hidden door behind the Basilisk','hidden_start']},
+  hidden_bridge:{room:'purple',title:'The Faint White Passage',text:`A nearly invisible passage appears. It leads toward the Observation Room, where the three prisoners’ perspectives connect.\n\nThis is a clearly marked route connection for the next build. The approved Hidden Path, Guild, and three tablet flashbacks are not yet attached to this three-cell preview.`,options:[['Return to the last room','@back']]}
+};
+const endings={
+ coal:['BASIC — COAL CHUNK','Not Every Treasure Needs to Shine',`You ignore both doors and examine the ground. A small piece of coal lies among the ashes.\n\nYou pick it up. CRACK. The entire prism shatters, and you find yourself beneath the plum blossoms with a Coal Chunk in your palm.`, 'basic_coal.png'],
+ tears:['MEDIUM — FAIRY TEARS','Even Sorrow Can Leave Something Beautiful',`You lower the harp and gently wipe the Will-o’-Wisp’s tears. Cold droplets gather into a small bottle nearby.\n\n“You can keep those, if you’d like. I have plenty.”\n\nYou take the bottle. The glass room shatters, and you return to the plum blossom forest with Fairy Tears.`, 'medium_fairy_tears.png'],
+ fang:['GOOD — BASILISK FANG','Not All Monsters Are What They Seem',`The Basilisk lowers his head, keeping his eyes concealed. With a slow movement, he breaks away the chipped fang.\n\n“A piece of a monster. Or perhaps something else. That depends on how you choose to see it.”\n\nYou take the fang. The prism fractures, and you return to the forest.`, 'good_basilisk_fang.png'],
+ dead_run:['BAD — THE SCORCHING ESCAPE','The Heat Catches You',`You try to run from the Fire Sprite’s rage, but the flames surge through the exit. The Traveler dies without an item.`],
+ dead_heat:['BAD — CONSUMED BY HEAT','The Burning Stillness',`You keep still as the heat grows unbearable. Flames overwhelm the Traveler, who dies without an item.`],
+ dead_song:['BAD — THE LAST LULLABY','You Listened Until Nothing Remained',`The little Wisp plays her harp. The melody is beautiful. You close your eyes and imagine the plum blossom forest.\n\nBut you cannot open them again. Your breathing slows.\n\n“Traveler? Why aren’t you waking up?”\n\nEverything turns blue. The Traveler dies without an item.`],
+ dead_breath:['BAD — A BREATH UNSPOKEN','Some Dangers Do Not Know the Harm They Cause',`The air thickens as though the room has filled with invisible water. You gasp, but cannot breathe.\n\nThe Wisp stares through her tears. “What’s happening? I didn’t mean to...”\n\nThe Traveler dies without an item.`],
+ dead_unheard:['BAD — THE UNHEARD WARNING','Refusing to Listen Has a Cost',`You cover your ears and retreat. The chamber shakes, the walls close in, and the floor gives way.\n\nThe Basilisk whispers, “So be it.”\n\nThe Traveler dies without an item.`],
+ dead_glass:['BAD — A SHATTERED ESCAPE','You Escaped, but Not Its Consequences',`You trip and crash into the glass. The prism breaks, and you tumble onto the familiar forest path.\n\nThen you notice a long shard of prism glass has pierced your cloak and side. The blossoms turn crimson.\n\nThe Traveler dies without an item.`],
+ dead_side_wisp:['BAD — A JUDGMENT SET IN STONE','You Judged Before Hearing the Truth',`“She’s just a little flame. You had no right to imprison her!”\n\nThe Basilisk asks, “Do you measure danger by size?” His eyes flash through the smoke.\n\nThe Traveler turns to stone and dies without an item.`],
+ dead_side_fire:['BAD — BLINDED BY FURY','Choosing a Side Is Not Understanding It',`“The Fire Sprite was right. You deserve to be trapped here!”\n\nThe Basilisk turns. “Did he mention what his flames can do when his anger takes hold?”\n\nThe Traveler meets his gaze, turns to stone, and dies without an item.`],
+ dead_gaze:['BAD — THE LAST GAZE','Some Truths Cannot Be Faced So Carelessly',`You lean toward the Basilisk’s concealed eyes. “Traveler. Do not.”\n\nThe smoke parts and your limbs turn to stone.\n\nThe Traveler dies without an item.`]
+};
+// Additional scenes and endings load before this script; no existing three-cell scenes are overwritten.
+addHiddenExtensions();
+scenes.prism_entry={"room": "prism", "title": "The Prism Prison", "text": "You touch the mysterious cube in the moonlit plum blossom forest. The world folds inward.\n\nUNKNOWN VOICE: “Traveler, you have entered a prison.”\n\n“Within these walls dwell creatures whose powers once threatened the world beyond.”\n\n“They are bound here for a reason.”\n\n“Beware what you take from this place. Even the smallest treasure may fracture the illusion that holds them.”\n\n“And should the prison break…”\n\nThree paths glow ahead. A faint fourth passage may appear.", "options": [["Follow the red glow", "red_start"], ["Follow the blue mist", "blue_start"], ["Follow the purple shadows", "purple_start"]], "shadow": [3, "[SHADOW] Follow the nearly invisible white trail", "hidden_start"]};
+const $=id=>document.getElementById(id);
+const actors={red:$('fire-actor'),blue:$('wisp-actor'),purple:$('basilisk-actor')};
+const ROOM_START={red:'red_start',blue:'blue_start',purple:'purple_start',hidden:'hidden_start'};
+const visited=new Set();const checkpoints={};const shadows={};
+const memories=new Set();let coins=0;let coinFound=false;let hintBought=false;let firstTier='NONE';let forceShadows=false;
+let current=null,decision=0,lastNonHidden='red_start',lastRoom='red';
+function roomName(room){return ({red:'THE BURNING CELL',blue:'THE WEEPING MELODY',purple:'THE SCRATCHED ONYX DOOR',hidden:'THE OBSERVATION CHAMBER',guild:'THE GUILD HALL',memory_red:'FIRE SPRITE’S MEMORY',memory_blue:'WILL-O’-WISP’S MEMORY',memory_purple:'BASILISK’S MEMORY'})[room]||'THE PRISM';}
+function shadowChoice(key,s){if(!s)return null;if(!(key in shadows))shadows[key]=Math.random()<0.20;return (forceShadows||shadows[key])?[s[1],s[2]]:null;}
+function render(id){
+  if(id==='@back')id=lastNonHidden;
+  const s=scenes[id];if(!s)return;
+  const old=current&&scenes[current]&&scenes[current].room;
+  current=id;
+  if(id!=='hidden_bridge'){lastNonHidden=id;lastRoom=s.room;}
+  if(ROOM_START[s.room])visited.add(s.room);
+  if(id!=='hidden_bridge')checkpoints[s.room]=id;
+  $('scene-backdrop').dataset.room=s.room;
+  $('scene-backdrop').dataset.memory=s.room.startsWith('memory_')?'yes':'no';
+  $('coin-status').textContent='GUILD COINS: '+coins+' (SIMULATED)';
+  $('scene-location').textContent=s.location||roomName(s.room);
+  $('question-title').textContent=s.title;
+  $('question-description').textContent=s.text;
+  if(id==='guild_start'&&!coins)$('question-description').textContent+='\n\nGNOLL: “No coin, no clue. Come back when you’ve got something shiny.”';
+  if(id==='hidden_observe'&&!coins)$('question-description').textContent+='\n\nYou need 1 Guild coin to claim the Legendary companion.';
+  $('question-kicker').textContent='DECISION '+String(decision+1).padStart(2,'0');
+  $('progress-label').textContent=decision+' DECISIONS';
+  $('progress-fill').style.width=Math.min(95,decision*4)+'%';
+  for(const [room,actor] of Object.entries(actors)){
+    actor.hidden=room!==s.room && room!==s.room.replace('memory_','');
+    actor.classList.remove('enter');
+    if(!actor.hidden && (old!==s.room||id===ROOM_START[room]&&current===id&&decision===0)){
+      void actor.offsetWidth; actor.classList.add('enter');
+      actor.addEventListener('animationend',()=>actor.classList.remove('enter'),{once:true});
+    }
+  }
+  $('wisp-harp').hidden=!(s.room==='blue'||s.room==='memory_blue')||!s.harp;
+  const options=s.options.map(o=>[...o]);const extra=shadowChoice(id,s.shadow);if(extra)options.splice(s.shadow[0],0,extra);
+  if(id==='hidden_start'&&coinFound){const idx=options.findIndex(o=>o[1]==='@coin');if(idx>=0)options.splice(idx,1);}
+  if(id==='hidden_memories'){for(const option of options){if(memories.has(option[1]))option[0]='✓ '+option[0]+' (viewed)';}}
+  const answers=$('answers');answers.replaceChildren();
+  for(const [i,[label,next]] of options.entries()){
+    const b=document.createElement('button');b.className='answer-button answer-enter';b.style.animationDelay=(130+i*130)+'ms';
+    b.textContent=String.fromCharCode(65+i)+'. '+label;
+    if((next==='@hint'||next==='spectral_reward')&&coins<1){b.disabled=true;b.title='Requires 1 Guild coin';b.textContent+=' — need 1 coin';}
+    if(next==='@hint'&&(hintBought||firstTier==='LEGENDARY')){b.disabled=true;b.textContent+=hintBought?' — already purchased':' — highest tier';}
+    if(next==='hidden_observe'&&memories.size!==3){b.disabled=true;b.title='View all three memories first';b.textContent+=' — '+memories.size+'/3 memories';}
+    b.onclick=()=>choose(next);answers.append(b);
+  }
+  const routes=$('route-return');routes.replaceChildren();
+  if(id!=='hidden_bridge'){
+    const other=[...visited].filter(x=>x!==s.room && ROOM_START[x]);
+    if(other.length){
+      const info=document.createElement('p');info.textContent='RETURN THROUGH AN EXPLORED DOORWAY';routes.append(info);
+      for(const room of other){const b=document.createElement('button');b.type='button';b.textContent='↩ '+({red:'RED',blue:'BLUE',purple:'PURPLE',hidden:'OBSERVATION'})[room]+' CELL';b.onclick=()=>choose(checkpoints[room]||ROOM_START[room]);routes.append(b);}
+      routes.hidden=false;
+    } else routes.hidden=true;
+  }else routes.hidden=true;
+  $('ending-screen').classList.remove('active');$('screen-question').style.display='block';
+}
+function choose(next){
+  if(next==='hidden_observe'&&memories.size!==3)return;
+  if((next==='@hint'||next==='spectral_reward')&&coins<1)return;
+  if(next==='@coin'&&coinFound)return;
+  if(next==='@hint'&&(hintBought||firstTier==='LEGENDARY'))return;
+  decision++;
+  if(next==='@coin'){coins++;coinFound=true;render('hidden_coin');return;}
+  if(next==='@hint'){
+    hintBought=true;coins--;
+    const tiers=['NONE','BASIC','MEDIUM','GOOD','RARE','LEGENDARY'];
+    const hints={BASIC:'In the burning cell, the smallest treasure rests among the ashes.',MEDIUM:'In the blue cell, an act of kindness can become a bottle of tears.',GOOD:'Keep listening to the serpent; his fang is offered willingly.',RARE:'In the Observation Room, understanding every perspective reveals a tablet.',LEGENDARY:'Save one Guild coin for the mysterious slot after observing all three memories.'};
+    const idx=tiers.indexOf(firstTier), target=tiers[Math.min(Math.max(idx,0)+1,tiers.length-1)];
+    scenes.guild_hint.text=`You place one coin in the slot. CLINK.\n\nGNOLL: “Well, well. A paying customer.”\n\nHINT — ${target}: ${hints[target]}\n\n“That's all you get for one coin. Off you go!”`;
+    render('guild_hint');return;
+  }
+  if(current?.startsWith('memory_')&&next==='hidden_memories')memories.add(current);
+  if(next==='spectral_reward')coins--;
+  if(endings[next]){end(next);return;}
+  render(next);
+}
+function end(key){
+  $('coin-status').textContent='GUILD COINS: '+coins+' (SIMULATED)';
+  const [type,title,text,rewardPic]=endings[key];const pic=rewardPic||(type.startsWith('BAD')?'bad_death.png':null);
+  $('screen-question').style.display='none';$('ending-screen').classList.add('active');
+  $('end-type').textContent=type;$('end-title').textContent=title;$('end-text').textContent=text;
+  const img=$('end-image');img.hidden=!pic;
+  if(pic)img.src=REWARD_ASSETS[pic];
+}
+function reset(){decision=0;current=null;lastNonHidden='red_start';lastRoom='red';visited.clear();memories.clear();coins=Number($('test-coins').value)||0;coinFound=false;hintBought=false;Object.keys(checkpoints).forEach(k=>delete checkpoints[k]);Object.keys(shadows).forEach(k=>delete shadows[k]);render('prism_entry');}
+$('reset').onclick=reset;$('restart').onclick=reset;
+$('shadow-toggle').onchange=e=>{forceShadows=e.target.checked;if(!$('ending-screen').classList.contains('active'))render(current||'prism_entry');};
+$('tier-select').onchange=e=>{firstTier=e.target.value;if(!$('ending-screen').classList.contains('active'))render(current||'prism_entry');};reset();
+</script></body></html>

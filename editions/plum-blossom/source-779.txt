@@ -1,0 +1,6 @@
+#screen-question .answer-button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.preview-strip{flex-wrap:wrap}
+.preview-testing{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.preview-testing input{accent-color:#a58db5}
+.preview-testing select{font:9px 'Space Mono',monospace;background:#343d48;border:1px solid #686d70;color:#f4dbbb;padding:5px}
+@media(max-width:600px){.preview-strip{gap:9px}.preview-testing{font-size:8px}}
