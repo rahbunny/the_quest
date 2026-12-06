@@ -576,6 +576,41 @@ async function copyEmailSubscribers(){
  try{await navigator.clipboard.writeText(value);$('subscribers-status').textContent='Copied email list. Use BCC or an email platform.';}
  catch(err){$('subscribers-emails').focus();$('subscribers-emails').select();$('subscribers-status').textContent='Clipboard blocked. Select and copy the highlighted emails manually.';}
 }
+
+// Load the exact reviewed Plum story JSON without retyping dialogue or
+// overwriting another edition. This is DRAFT ONLY; Save Draft remains explicit.
+function installPlumDraftImporter(){
+  const picker=$('edition-picker');
+  if(!picker||document.getElementById('plum-draft-import'))return;
+  const label=document.createElement('label');
+  label.id='plum-draft-import';label.style.display='block';label.style.marginTop='8px';
+  label.textContent='Import approved Plum Blossom Prism story JSON (draft only)';
+  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
+  input.style.display='block';input.style.marginTop='5px';
+  label.append(input);picker.parentElement.append(label);
+  const update=()=>{label.hidden=edition!=='plum-blossom-02';};
+  picker.addEventListener('change',()=>setTimeout(update,0));update();
+  input.addEventListener('change',async()=>{
+    const file=input.files?.[0];input.value='';
+    if(!file)return;
+    if(edition!=='plum-blossom-02'){say('Select Plum Blossom Prism before importing',true);return;}
+    if(file.size>2*1024*1024){say('JSON file is too large',true);return;}
+    let parsed;
+    try{parsed=JSON.parse(await file.text());}
+    catch(error){say('Invalid JSON: '+error.message,true);return;}
+    if(parsed.edition_id!=='plum-blossom-02'||!parsed.nodes||Object.keys(parsed.nodes).length<20
+      ||!parsed.nodes[parsed.start_node]||parsed.plum_logic?.server_required!==true
+      ||parsed.plum_logic?.unpublished!==true){
+      say('Not an approved Plum Blossom Prism draft template',true);return;
+    }
+    if(!confirm('Replace the current UNPUBLISHED Plum Blossom Prism draft in the editor? Nothing will be saved or published until you click Save Draft.'))return;
+    config=clone(parsed);config.theme ||= {};config.theme.scenes ||= {};config.theme.characters ||= {};
+    config.theme.palette ||= clone(AUTUMN_PALETTE);
+    config.appearance ||=clone(DEFAULT_APPEARANCE);
+    ensureCopy();ensureCast();nodeKey=config.start_node;
+    mark();render();say('● Imported Plum draft into the editor. Review and Save Draft only; do NOT publish before server rules are installed.');
+  });
+}
 function bind(){on('maintenance-refresh','click',()=>refreshMaintenance());on('maintenance-toggle','click',()=>toggleMaintenance());on('load-subscribers','click',()=>loadEmailSubscribers());on('copy-subscribers','click',()=>copyEmailSubscribers());on('purge-test-edition','click',async()=>{
   const button=$('purge-test-edition');
   if(button.disabled)return;
@@ -594,5 +629,5 @@ for(const [id,key] of [['node-gnoll','show_gnoll'],['node-roar','gnoll_roar'],['
  const creature={show_gnoll:'gnoll',squirrel_eligible:'squirrel',show_puppies:'puppies'}[key];
  if(creature){p.characters ||= [];p.characters=p[key]?[...new Set([...p.characters,creature])]:p.characters.filter(x=>x!==creature);}
  renderSceneCast(p);mark();});on('add-choice','click',()=>{config.nodes[nodeKey].choices ||= [];config.nodes[nodeKey].choices.push({label:'New choice',target:'!perished',shadow:false});mark();renderNode();});on('add-node','click',()=>{const name=prompt('New scene ID (e.g. frozen_bridge):','new_scene');if(!name)return;const id=cleanId(name);if(!id||config.nodes[id])return alert('Invalid or existing scene ID.');config.nodes[id]={location:id.toUpperCase(),title:'New scene',description:'Write the next part of your story.',presentation:{background:'',traveler_motion:'thinking',show_gnoll:false,gnoll_roar:false,squirrel_eligible:false,show_puppies:false,characters:[]},choices:[{label:'Continue',target:'!perished',shadow:false}]};nodeKey=id;mark();renderNodePickers();renderNode();});on('remove-node','click',()=>{if(Object.keys(config.nodes).length<2)return alert('Keep at least one scene.');if(!confirm('Delete this scene? Check other choices for links to it.'))return;delete config.nodes[nodeKey];nodeKey=Object.keys(config.nodes)[0];if(!config.nodes[config.start_node])config.start_node=nodeKey;mark();renderNodePickers();renderNode();});dataField('map-label',v=>{config.map ||= {};config.map.label=v;});dataField('map-description',v=>{config.map ||= {};config.map.description=v;});dataField('map-locked',v=>{config.map ||= {};config.map.locked=v==='true';},'change');on('upload-art','click',()=>upload(false).catch(err=>$('upload-feedback').textContent=err.message));on('upload-character','click',()=>upload(true).catch(err=>$('upload-feedback').textContent=err.message));on('reload-guild','click',()=>{loadGuild();loadRunHistory();});on('preview-restart','click',()=>{sandboxReset();renderPreview(config.start_node);});on('preview-reset-wallet','click',()=>{sandboxReset();renderPreview(config.start_node);});on('preview-test-coins','change',sandboxReset);on('preview-test-tier','change',sandboxReset);on('preview-opening','click',renderPreviewOpening);on('preview-hub','click',()=>renderPreviewHub());on('review-draft','click',inspectDraft);on('preview-show-shadow','change',()=>renderPreview(config.start_node));window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});}
-bind();init();
+bind();installPlumDraftImporter();init();
 })();
