@@ -130,11 +130,47 @@ function deathSceneFields(entry){
   lengthLabel.append(length);panel.append(lengthLabel);
   return panel;
 }
+// Plum-specific Studio metadata. These fields are editable in draft, but
+// MUST be enforced by the runtime and Supabase before the edition is published.
+function plumRuleEditor(node,choice){
+  if(edition!=='plum-blossom-02')return null;
+  const panel=document.createElement('fieldset');
+  panel.className='choice plum-rule-editor';
+  const legend=document.createElement('legend');legend.textContent='Plum Blossom Prism · conditional logic (draft only)';
+  panel.append(legend);
+  const field=(text,input)=>{const l=document.createElement('label');l.textContent=text;l.append(input);panel.append(l);return input;};
+  const action=field('Special action',document.createElement('select'));
+  for(const [value,label] of [
+    ['','Ordinary choice'],['empty_escape','Nonfatal no-item escape'],
+    ['@coin','Pick up +1 story coin (once/edition)'],['@hint','Purchase Guild hint'],
+    ['tablet_reward','Claim RARE Stone Tablet'],['spectral_reward','Claim LEGENDARY companion (cost 1)'],
+    ['glass_observe_death','BAD — shattered glass']
+  ]){const opt=document.createElement('option');opt.value=value;opt.textContent=label;action.append(opt);}
+  action.value=choice.plum_action||'';
+  action.addEventListener('change',()=>{choice.plum_action=action.value;mark();});
+  const chance=field('Shadow appearance probability, %',document.createElement('input'));
+  chance.type='number';chance.min='0';chance.max='100';chance.step='1';
+  chance.value=Number.isFinite(Number(choice.shadow_chance))?Math.round(Number(choice.shadow_chance)*100):20;
+  chance.addEventListener('change',()=>{
+    const n=Math.max(0,Math.min(100,Number(chance.value)||0));
+    choice.shadow_chance=n/100;chance.value=n;mark();
+  });
+  const needs=field('Required memories (all must be viewed)',document.createElement('select'));
+  for(const [value,label] of [['','No prerequisite'],['all_three','Fire Sprite + Will-o’-Wisp + Basilisk']]){
+    const opt=document.createElement('option');opt.value=value;opt.textContent=label;needs.append(opt);
+  }
+  needs.value=choice.plum_requires||'';
+  needs.addEventListener('change',()=>{choice.plum_requires=needs.value;mark();});
+  const info=document.createElement('p');info.className='hint';
+  info.textContent='Draft settings only. Server validation is required before publishing. Empty-handed escape must NOT be !perished; coin pickup and hints use actions rather than ordinary endings.';
+  panel.append(info);
+  return panel;
+}
 function renderNode(){const node=config.nodes[nodeKey];if(!node)return;$('node-location').value=node.location||'';$('node-title').value=node.title||'';$('node-description').value=node.description||'';$('node-ending').value=node.ending||'';$('node-guild-merchant').checked=!!node.guild_encounter;const p=node.presentation||={};$('node-background').value=p.background||config.theme.scenes?.[nodeKey]||'';
 $('node-motion').value=p.traveler_motion||'thinking';
 $('node-gnoll').checked=!!p.show_gnoll;$('node-roar').checked=!!p.gnoll_roar;
 $('node-squirrel').checked=!!p.squirrel_eligible;$('node-puppies').checked=!!p.show_puppies;renderSceneCast(p);
-const list=$('choice-editor');list.innerHTML='';(node.choices||[]).forEach((choice,i)=>{const wrap=document.createElement('div');wrap.className='choice';const dests=[...Object.keys(config.nodes).map(key=>[key,config.nodes[key].title||key]),...endings.map(k=>['!'+k,k==='perished'?'BAD — Perished':k.toUpperCase()+' reward'])];wrap.innerHTML=`<div class="choice-head"><strong>Choice ${i+1}</strong><button class="danger small" data-remove="${i}">Remove</button></div><label>Answer text<input class="choice-text" value="${safe(choice.label)}" maxlength="240"></label><label>Next destination<select class="choice-target">${dests.map(([key,label])=>`<option value="${safe(key)}" ${choice.target===key?'selected':''}>${safe(label)} (${safe(key)})</option>`).join('')}</select></label><label class="inline"><input type="checkbox" class="choice-shadow" ${choice.shadow?'checked':''}> Hidden / shadow choice</label>`;wrap.querySelector('.choice-text').addEventListener('input',e=>{choice.label=e.target.value;mark();});wrap.querySelector('.choice-target').addEventListener('change',e=>{choice.target=e.target.value;deathPanel.hidden=choice.target!=='!perished';mark();});wrap.querySelector('.choice-shadow').addEventListener('change',e=>{choice.shadow=e.target.checked;mark();});const deathPanel=deathSceneFields(choice);deathPanel.hidden=choice.target!=='!perished';wrap.append(deathPanel);wrap.querySelector('[data-remove]').addEventListener('click',()=>{node.choices.splice(i,1);mark();renderNode();});list.append(wrap);});const immediate=deathSceneFields(node);immediate.hidden=node.ending!=='perished';immediate.id='node-death-editor';list.append(immediate);}
+const list=$('choice-editor');list.innerHTML='';(node.choices||[]).forEach((choice,i)=>{const wrap=document.createElement('div');wrap.className='choice';const dests=[...Object.keys(config.nodes).map(key=>[key,config.nodes[key].title||key]),...endings.map(k=>['!'+k,k==='perished'?'BAD — Perished':k.toUpperCase()+' reward'])];wrap.innerHTML=`<div class="choice-head"><strong>Choice ${i+1}</strong><button class="danger small" data-remove="${i}">Remove</button></div><label>Answer text<input class="choice-text" value="${safe(choice.label)}" maxlength="240"></label><label>Next destination<select class="choice-target">${dests.map(([key,label])=>`<option value="${safe(key)}" ${choice.target===key?'selected':''}>${safe(label)} (${safe(key)})</option>`).join('')}</select></label><label class="inline"><input type="checkbox" class="choice-shadow" ${choice.shadow?'checked':''}> Hidden / shadow choice</label>`;wrap.querySelector('.choice-text').addEventListener('input',e=>{choice.label=e.target.value;mark();});wrap.querySelector('.choice-target').addEventListener('change',e=>{choice.target=e.target.value;deathPanel.hidden=choice.target!=='!perished';mark();});wrap.querySelector('.choice-shadow').addEventListener('change',e=>{choice.shadow=e.target.checked;mark();});const deathPanel=deathSceneFields(choice);deathPanel.hidden=choice.target!=='!perished';wrap.append(deathPanel);const plumEditor=plumRuleEditor(node,choice);if(plumEditor)wrap.append(plumEditor);wrap.querySelector('[data-remove]').addEventListener('click',()=>{node.choices.splice(i,1);mark();renderNode();});list.append(wrap);});const immediate=deathSceneFields(node);immediate.hidden=node.ending!=='perished';immediate.id='node-death-editor';list.append(immediate);}
 function ensureCoins(){
   config.guild_coins ||= {};
   const c=config.guild_coins;
