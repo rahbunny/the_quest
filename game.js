@@ -366,6 +366,7 @@ function showNode(){
   showScreen('question');
   choiceInProgress=false; // Only the next visible scene can accept a decision.
   spawnRouteAmbience();
+  renderHiddenCoinChoice();
   renderGuildSceneChoices(node);
 }
 function spawnRouteAmbience(){
@@ -396,6 +397,29 @@ function spawnRouteAmbience(){
 }
 // The Guild is an ordinary story scene with its own artwork, text and exits.
 // The hint purchase is rendered as a choice on that scene, not a floating card.
+function renderHiddenCoinChoice(){
+  if(ACTIVE_STUDIO_CONFIG?.title!=='Plum Blossom Prism' || !/^hidden_start_m[0-7]$/.test(state.nodeId))return;
+  const sceneId=state.nodeId, host=$('answers');
+  const note=document.createElement('p');note.className='guild-scene-note';note.setAttribute('aria-live','polite');
+  note.textContent='A golden coin glints on the floor.';host.after(note);
+  const button=document.createElement('button');button.type='button';button.className='answer-button answer-enter';
+  button.textContent=`${String.fromCharCode(65+host.querySelectorAll('.answer-button').length)}. Pick up the coin`;
+  host.append(button);
+  button.addEventListener('click',async()=>{
+    if(choiceInProgress || finishInProgress || state.nodeId!==sceneId)return;
+    choiceInProgress=true;
+    const buttons=[...host.querySelectorAll('.answer-button')];buttons.forEach(b=>b.disabled=true);
+    note.textContent='Checking your coin pouch…';
+    let collected=false;
+    try{
+      const result=await window.adventureQuest.collectPathCoin(state.history);
+      collected=!!(result.awarded||result.already_collected);
+      note.textContent=result.awarded?`+1 Guild coin! Balance: ${result.balance}`:`You already collected this edition’s coin. Balance: ${result.balance}`;
+      button.textContent='Coin collected';
+    }catch(err){note.textContent='Could not collect coin: '+err.message;}
+    finally{if(note.isConnected && state.nodeId===sceneId){choiceInProgress=false;buttons.forEach(b=>b.disabled=false);button.disabled=collected;}}
+  });
+}
 async function renderGuildSceneChoices(node){
   const cfg=ACTIVE_STUDIO_CONFIG?.guild_coins;
   if(!node.guild_encounter || !cfg?.enabled)return;

@@ -12,6 +12,7 @@
   const previewGuildTier=['NONE','BASIC','MEDIUM','GOOD','RARE','LEGENDARY'].includes((previewParams.get('preview_tier')||'RARE').toUpperCase())?(previewParams.get('preview_tier')||'RARE').toUpperCase():'RARE';
   let previewCoins=previewStartingCoins;
   let previewPurchased=false;
+  let previewPathCoin=false;
   const previewNextTier={NONE:'BASIC',BASIC:'MEDIUM',MEDIUM:'GOOD',GOOD:'RARE',RARE:'LEGENDARY'};
   const api = {
     shadowEnabled:false, previewMode:false, begin, finish, claimPending, renderInventory, loadActiveEdition,
@@ -19,9 +20,9 @@
     selectReplayEdition: id => { replayEditionId=id; }, clearReplayEdition: () => { replayEditionId=null; },
     currentReplayEdition: () => replayEditionId, listReplayEditions,
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
-    coinBalance, buyGuildHint, currentRun: () => run,
+    coinBalance, buyGuildHint, collectPathCoin, currentRun: () => run,
     isReplayAttempt: () => !!(run?.isReplay || (api.previewMode && replayEditionId)),
-    hasReturnedToNewsletter: () => copied, resetPreviewWallet:()=>{previewCoins=previewStartingCoins;previewPurchased=false;window.refreshQuestCoinCounter?.({balance:previewCoins});}
+    hasReturnedToNewsletter: () => copied, resetPreviewWallet:()=>{previewCoins=previewStartingCoins;previewPurchased=false;previewPathCoin=false;window.refreshQuestCoinCounter?.({balance:previewCoins});}
   };
   window.adventureQuest=api;
   function getClient(){
@@ -85,10 +86,19 @@
     if(error)throw error;
     return data;
   }
-  async function collectPathCoin(p){
-    if(!p.live)return null;
-    const {data,error}=await getClient().rpc('quest_collect_path_coin',{p_run:p.run_id,p_secret:p.secret});
-    if(error){console.warn('Coin pickup pending; will retry on next inventory visit:',error.message);return null;}
+  async function collectPathCoin(choices){
+    if(!run?.live)throw new Error('Start a published adventure first.');
+    if(api.previewMode){
+      const awarded=!previewPathCoin;
+      if(awarded){previewCoins++;previewPathCoin=true;}
+      window.refreshQuestCoinCounter?.({balance:previewCoins});
+      return {awarded,already_collected:!awarded,balance:previewCoins};
+    }
+    const {data,error}=await getClient().rpc('quest_collect_plum_coin',{
+      p_run:run.id,p_secret:run.secret,p_choices:choices
+    });
+    if(error)throw error;
+    window.refreshQuestCoinCounter?.(data);
     return data;
   }
   function retryRemaining(){return Math.max(0,retryDeadline-Date.now());}
@@ -153,7 +163,7 @@
     if(new URLSearchParams(location.search).has('preview_edition')){
       await loadActiveEdition();
       if(!api.previewMode)throw new Error('Could not load private preview');
-      previewCoins=previewStartingCoins;previewPurchased=false;
+      previewCoins=previewStartingCoins;previewPurchased=false;previewPathCoin=false;
       window.refreshQuestCoinCounter?.({balance:previewCoins});
       run={id:'preview',secret:'preview',shadowEnabled:true,live:true,isReplay:false};
       api.shadowEnabled=true;return run;
