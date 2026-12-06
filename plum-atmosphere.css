@@ -14,6 +14,9 @@ body.plum-live-edition .game-scene .studio-creature[data-character=basilisk]{rig
 body.plum-live-edition .game-scene[data-plum-kind=blue] .traveler{left:22%!important;bottom:9%}
 body.plum-live-edition .game-scene[data-plum-kind=obs] .traveler{left:26%!important}
 body.plum-live-edition .game-scene[data-plum-kind=guild] .traveler{left:28%!important}
+
+body.plum-live-edition .game-scene[data-plum-memory=true] .traveler{opacity:.54!important;filter:saturate(.72) brightness(1.16)!important}
+body.plum-live-edition .game-scene[data-plum-memory=true] .traveler .traveler-sprite{opacity:.92!important}
 .plum-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;image-rendering:pixelated}
 .scene-home>.plum-fx{z-index:1}
 .plum-glows{position:absolute;inset:0;pointer-events:none;z-index:2}
