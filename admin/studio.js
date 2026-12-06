@@ -153,26 +153,11 @@ function restorePlumMerchant(){
   c.intro='The Guild offers one clue toward the next rank.';
   const hints={MEDIUM:'In the blue cell, an act of kindness can become a bottle of tears.',GOOD:'Keep listening to the serpent; his fang is offered willingly.',RARE:'In the Observation Room, understanding every perspective reveals a tablet.'};
   for(const [tier,hint] of Object.entries(hints))if(!String(c.hints[tier]||'').trim())c.hints[tier]=hint;
-  if(!config.nodes?.hidden_observe_m7?.choices?.some(c=>c.target==='!legendary'))c.hints.LEGENDARY='';
+  c.hints.LEGENDARY='';
   for(const [,node] of nodes){node.guild_encounter=true;node.description=(node.description||'').replace('The coin exchange is not open yet.','Information has its price, of course.');}
   render();mark();say('Guild merchant enabled in eight scenes. Save, preview, approve and publish. Legendary hints withheld until reward integration.');
 }
-function restorePlumLegendary(){
- if(config?.title!=='Plum Blossom Prism')return;
- const node=config.nodes?.hidden_observe_m7;
- const tablet=node?.choices?.find(c=>c.target==='!rare');
- const glass=node?.choices?.find(c=>c.target==='!perished');
- if(!tablet||!glass||!config.rewards?.legendary?.image||!config.outcomes?.legendary){say('Missing Observation choices or Legendary reward; no changes made.',true);return;}
- if(!confirm('Enable the one-coin Legendary slot? Run restore_legendary.sql before publishing. This replaces the Observation choices with tablet, coin slot and glass.'))return;
- node.choices=[tablet,{label:'Put a coin in the slot',target:'!legendary',shadow:false},glass];
- const line='A mysterious slot beside the tablet is just large enough for one Guild coin.';
- if(!(node.description||'').includes(line))node.description=(node.description||'')+'\n\n'+line;
- const c=ensureCoins();if(!String(c.hints.LEGENDARY||'').trim())c.hints.LEGENDARY='Save one Guild coin for the mysterious slot after observing all three memories.';
- render();mark();say('Legendary slot enabled. Save, preview, approve and publish.');
-}
 function renderCoins(){
- $('enable-plum-legendary').hidden=config.title!=='Plum Blossom Prism';
- $('enable-plum-legendary').onclick=restorePlumLegendary;
   $('enable-plum-merchant').hidden=config.title!=='Plum Blossom Prism';
   $('enable-plum-merchant').onclick=restorePlumMerchant;
   const c=ensureCoins();
@@ -399,13 +384,14 @@ async function loadRunHistory(){
  if(!runs.length)list.innerHTML='<tr><td colspan="6">No saved attempts found for this edition.</td></tr>';
 }
 async function loadGuild(){if(!edition)return;$('guild-list').innerHTML='<tr><td colspan="6">Loading…</td></tr>';const {data,error}=await db.rpc('quest_studio_guild',{p_edition_id:edition});if(error){$('guild-list').innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return;}const counts={};for(const row of data)counts[row.outcome]=(counts[row.outcome]||0)+1;$('guild-summary').textContent=`${data.length} winning players · `+tiers.map(t=>`${t.toUpperCase()}: ${counts[t]||0}`).join(' · ');const list=$('guild-list');list.innerHTML='';for(const player of data){const tr=document.createElement('tr');tr.innerHTML=`<td>${safe(player.username)}</td><td>${safe(player.outcome.toUpperCase())}</td><td>${player.duration_ms==null?'—':(player.duration_ms/1000).toFixed(1)+' s'}</td><td>${player.attempts}</td><td>${player.hidden?'Hidden':'Visible'}</td><td><button class="small ${player.hidden?'secondary':'danger'}">${player.hidden?'Restore':'Hide'}</button></td>`;tr.querySelector('button').addEventListener('click',async()=>{const reason=player.hidden?'':prompt('Moderation note (internal only):','Inappropriate username or suspicious entry');if(reason===null)return;const {error:e}=await db.from('quest_guild_moderation').upsert({edition_id:edition,player_id:player.player_id,hidden:!player.hidden,note:reason,updated_at:new Date().toISOString()},{onConflict:'edition_id,player_id'});if(e)alert(e.message);else loadGuild();});list.append(tr);}if(!data.length)list.innerHTML='<tr><td colspan="6">No successful attempts recorded for this edition yet.</td></tr>';}
+function studioPreviewPlace(el,a){const keys=['left','top','right','bottom','width','height','max-width','max-height','opacity','transform','object-position','object-fit','animation'];for(const key of keys)el.style.removeProperty(key);if(!a)return;const n=(v,d,min=0,max=100)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):d;const w=n(a.w,15,1),h=n(a.h,29,1);for(const [key,value] of Object.entries({left:n(a.x,20,0,100-w)+'%',top:n(a.y,60,0,100-h)+'%',right:'auto',bottom:'auto',width:w+'%',height:h+'%','max-width':'none','max-height':'none',opacity:String(n(a.opacity,100)/100),transform:'none','object-position':'center bottom','object-fit':'contain',animation:'none'}))el.style.setProperty(key,value,'important');}
 function previewImage(nodeKey){
  const node=config.nodes[nodeKey]||{},p=node.presentation||{};
  const backdrop=p.background||config.theme.scenes?.[nodeKey]||(edition==='autumn-01'&&AUTUMN_SCENES[nodeKey]?'assets/'+AUTUMN_SCENES[nodeKey]:'');
  const stage=$('preview-image');stage.style.backgroundImage=backdrop?`url("${assetSrc(backdrop).replace(/["\\]/g,'')}")`:'';
  stage.style.backgroundColor=config.theme.background||'#26383d';
  const traveler=config.cast?.traveler?.image||config.theme.characters?.traveler|| (edition==='autumn-01'?'assets/traveler-idle.png':null);
- const img=$('preview-character');img.hidden=!traveler;if(traveler)img.src=assetSrc(traveler);
+ const img=$('preview-character');img.hidden=!traveler;if(traveler)img.src=assetSrc(traveler);studioPreviewPlace(img,node._studioLayout?.traveler);
  for(const id of ['preview-gnoll','preview-squirrel','preview-puppies'])$(id).hidden=true;
  const previous=$('preview-cast');if(previous)previous.remove();
  const layer=document.createElement('div');layer.id='preview-cast';layer.className='preview-cast';stage.append(layer);
@@ -415,8 +401,10 @@ function previewImage(nodeKey){
    const art=document.createElement('img');art.src=assetSrc(character.image);
    art.alt=character.name||key;art.title=`${character.name||key}: ${Math.round(100*(character.chance??1))}% appearance chance`;
    art.className='preview-cast-character'+(character.behavior==='peek'?' preview-cast-small':'');
-   art.style.right=(12+i*19)+'%';layer.append(art);
+   studioPreviewPlace(art,node._studioLayout?.[key]);if(!node._studioLayout?.[key])art.style.right=(12+i*19)+'%';layer.append(art);
  });
+ if(/plum blossom prism/i.test(config.title||'')&&castKeys.includes('wisp')){const art=document.createElement('img');art.className='preview-cast-character';art.src=assetSrc('assets/plum-blossom-prism/characters/harp-prop.png');studioPreviewPlace(art,node._studioLayout?.harp||{x:66.8,y:78,w:4.2,h:8,opacity:100});layer.append(art);}
+ for(const a of Array.isArray(node._studioProps)?node._studioProps:[]){if(!a||typeof a.image!=='string'||!(/^(assets\/|https:\/\/)/.test(a.image)))continue;const art=document.createElement('img');art.className='preview-cast-character';art.src=assetSrc(a.image);art.alt='';studioPreviewPlace(art,a);art.style.zIndex=String(Math.max(0,Math.min(20,Number(a.z)||0)));layer.append(art);}
 }
 function previewClear(){
  $('preview-ending').innerHTML='';$('preview-choices').innerHTML='';
@@ -440,7 +428,7 @@ function renderPreview(key){
  previewImage(key);
  let choices=(node.choices||[]).filter(c=>!c.shadow||$('preview-show-shadow').checked);
  if(node.ending){if(node.ending==='perished' && node.deathScene && (node.deathScene.title||node.deathScene.text||node.deathScene.image))renderPreviewPersonalizedDeath(node.deathScene);else renderPreviewEnding(node.ending);return;}
- for(const c of choices){const b=document.createElement('button');b.textContent=c.label+(c.shadow?' ✦ Hidden route':'');b.addEventListener('click',()=>{if(config.title==='Plum Blossom Prism'&&key==='hidden_observe_m7'&&c.target==='!legendary'){if(sandboxBalance<1){alert('You need one Guild coin.');return;}sandboxBalance--;sandboxRefresh();}if(c.target==='!perished' && c.deathScene && (c.deathScene.title||c.deathScene.text||c.deathScene.image))renderPreviewPersonalizedDeath(c.deathScene);else if(c.target.startsWith('!'))renderPreviewEnding(c.target.slice(1));else renderPreview(c.target);});$('preview-choices').append(b);}
+ for(const c of choices){const b=document.createElement('button');b.textContent=c.label+(c.shadow?' ✦ Hidden route':'');b.addEventListener('click',()=>{if(c.target==='!perished' && c.deathScene && (c.deathScene.title||c.deathScene.text||c.deathScene.image))renderPreviewPersonalizedDeath(c.deathScene);else if(c.target.startsWith('!'))renderPreviewEnding(c.target.slice(1));else renderPreview(c.target);});$('preview-choices').append(b);}
  if(node.guild_encounter && config.guild_coins?.enabled){
    const price=Math.max(1,Number(config.guild_coins.price)||1);
    const tier=$('preview-test-tier')?.value||'RARE';
