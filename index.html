@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="dialogue-fonts.css?v=1" />
   <link rel="stylesheet" href="plum-atmosphere.css?v=7c" />
   <link rel="stylesheet" href="rotunda-art.css?v=1" />
+  <link rel="stylesheet" href="tutorial-art.css?v=1" />
 </head>
 <body>
   <main id="app" class="game-shell">
@@ -52,12 +53,10 @@
           <div id="tutorial-walkthrough" class="tutorial-walkthrough" aria-label="Animated tutorial steps">
             <div class="tutorial-motion-stage" aria-hidden="true">
               <div class="tutorial-motion-scene tutorial-motion-scene-path is-active" data-tutorial-scene="0">
-                <span class="tutorial-motion-moon"></span><span class="tutorial-motion-path"></span>
-                <span class="tutorial-motion-traveler"></span><span class="tutorial-motion-sign">↗</span>
+                <span class="pickup-actor"><i class="pickup-feet"></i><i class="pickup-body"></i></span><img class="pickup-pebble" src="assets/reward-basic.png" alt="">
               </div>
               <div class="tutorial-motion-scene tutorial-motion-scene-reward" data-tutorial-scene="1">
-                <span class="tutorial-motion-chest">◆</span><span class="tutorial-motion-spark spark-a">✦</span><span class="tutorial-motion-spark spark-b">✦</span>
-                <span class="tutorial-motion-coin">🪙</span>
+                <span class="single-coin"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#594026" d="M5 0h6v1h2v2h2v10h-2v2h-2v1H5v-1H3v-2H1V3h2V1h2z"/><path fill="#b77c35" d="M5 1h6v2h2v10h-2v2H5v-2H3V3h2z"/><path fill="#e7b85e" d="M5 2h5v1h2v9h-2v2H5v-2H4V4h1z"/><path fill="#fce0a0" d="M5 3h4v1H6v2H5z"/><path fill="#98612d" d="M8 5h1v6H7v-1h1z"/></svg></span>
               </div>
               <div class="tutorial-motion-scene tutorial-motion-scene-rotunda" data-tutorial-scene="2">
                 <span class="tutorial-motion-room room-a">SHARE</span><span class="tutorial-motion-room room-b">GUILD</span>

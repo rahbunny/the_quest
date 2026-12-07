@@ -1,0 +1,24 @@
+#home-tutorial.tutorial-sidecard{background:var(--panel);color:var(--ink);border-color:var(--line);box-shadow:0 0 0 4px var(--night),10px 12px 0 #0005}
+#home-tutorial h2,#home-tutorial .tutorial-copy,#home-tutorial .tutorial-footnote{color:var(--ink)}
+#home-tutorial .tutorial-kicker,#home-tutorial .tutorial-step-title{color:var(--gold)}
+#home-tutorial .tutorial-motion-stage{border-color:var(--line);background:var(--night);box-shadow:none}
+#home-tutorial .tutorial-step-arrow,#home-tutorial .tutorial-close,#tutorial-got-it,#tutorial-toggle{background:var(--panel);border:2px solid var(--line);color:var(--ink);box-shadow:none}
+#home-tutorial .tutorial-step-dots span{background:var(--line)}#home-tutorial .tutorial-step-dots span.is-active{background:var(--gold)}
+#home-tutorial .tutorial-motion-scene-path,#home-tutorial .tutorial-motion-scene-reward{background:var(--night)}
+#home-tutorial .tutorial-motion-scene-rotunda{background:radial-gradient(circle,var(--panel),var(--night) 75%)}
+#home-tutorial .tutorial-motion-room{background:var(--panel);color:var(--ink);border-color:var(--line);box-shadow:2px 4px var(--night)}
+.pickup-actor{position:absolute;left:calc(50% - 44px);bottom:10px;width:58px;height:76px;image-rendering:pixelated}
+.pickup-actor i{position:absolute;inset:0;background:var(--quest-cloak-sprite,url('assets/traveler-dark-blue-idle.png')) center / contain no-repeat;image-rendering:pixelated}
+.pickup-feet{clip-path:inset(66% 0 0 0)}.pickup-body{clip-path:inset(0 0 33% 0);transform-origin:50% 67%;animation:pickup-bend 5s steps(8,end) infinite}
+.pickup-pebble{position:absolute;left:calc(50% + 12px);bottom:8px;width:24px;height:24px;object-fit:contain;image-rendering:pixelated;animation:pickup-lift 5s steps(10,end) infinite}
+@keyframes pickup-bend{0%,18%,68%,100%{transform:rotate(0)}35%,45%{transform:rotate(48deg) translate(3px,6px)}}
+@keyframes pickup-lift{0%,44%{transform:translate(0,0);opacity:1}68%,90%{transform:translate(-5px,-32px);opacity:1}96%{transform:translate(-5px,-32px);opacity:0}100%{transform:translate(0,0);opacity:0}}
+.single-coin{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);animation:coin-hover 2.5s steps(12,end) infinite;filter:drop-shadow(0 0 6px #d6ad6644)}.single-coin svg{width:100%;height:100%;image-rendering:pixelated}.single-coin svg{animation:quest-coin-shimmer 2.5s steps(6,end) infinite}
+@keyframes quest-coin-shimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35) drop-shadow(0 0 3px #fce0a0)}}
+@keyframes coin-hover{0%,100%{transform:translate(-50%,-42%)}50%{transform:translate(-50%,-62%)}}@keyframes coin-glint{0%,30%,70%,100%{opacity:0}45%{opacity:.7}55%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.pickup-body,.pickup-pebble,.single-coin,.single-coin svg{animation:none!important}}
+
+
+#home-tutorial .tutorial-motion-room{background:var(--line);background:color-mix(in srgb,var(--gold) 35%,var(--panel));border-color:var(--gold);color:var(--ink)}
+#tutorial-toggle.tutorial-toggle{background:var(--panel);color:var(--ink);border-color:var(--line)}
+#home-tutorial .tutorial-step-arrow:focus-visible,#home-tutorial button:focus-visible{outline-color:var(--gold)}
