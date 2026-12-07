@@ -31,3 +31,25 @@
 .quest-map-art>img{aspect-ratio:auto;max-height:none}
 .quest-map-art .quest-map-decoration{pointer-events:none;z-index:1}
 @media(max-width:650px){.quest-map-art .map-region button{padding:6px 7px!important}}
+
+/* Owned-only shelves, no fixed-width scroll area. */
+.hub-forest.rotunda-active .shelf-scroll{min-width:0;overflow:visible}
+.hub-forest.rotunda-active .shelf-grid{min-width:0;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,72px),1fr));gap:5px}
+.hub-forest.rotunda-active .shelf-grid .inventory-tile{min-width:0;overflow-wrap:anywhere}
+@media(max-width:650px){
+.hub-forest.rotunda-active #hub-modal[data-panel=character] .character-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+.hub-forest.rotunda-active .character-left{display:grid;grid-template-columns:1fr;min-width:0}
+.hub-forest.rotunda-active .character-left .rotunda-cloak-options{display:flex;flex-wrap:wrap;gap:4px}
+.hub-forest.rotunda-active .character-left .rotunda-character-stage{min-height:120px}
+.hub-forest.rotunda-active .shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.hub-forest.rotunda-active .shelf-grid .inventory-tile{min-height:70px;padding:4px 2px;font-size:10px}
+.hub-forest.rotunda-active .shelf-grid .inventory-tile img{width:36px;height:36px;object-fit:contain}
+.hub-forest.rotunda-active .shelf-grid .inventory-tier{font-size:7px;overflow-wrap:anywhere}
+.hub-forest.rotunda-active .shelf-title{margin-top:6px;padding-bottom:3px}
+.hub-forest.rotunda-active .rotunda-equipment{display:flex;flex-wrap:wrap;gap:5px;min-width:0;max-width:100%;overflow:visible}
+.hub-forest.rotunda-active .rotunda-equipment-choice{min-width:0;max-width:100%;padding:5px;font-size:10px;overflow-wrap:anywhere;white-space:normal}
+.hub-forest.rotunda-active .rotunda-equipment-choice img{width:32px;height:32px;object-fit:contain}
+.hub-forest.rotunda-active #quest-all-inventory .inventory-grid{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;gap:4px}
+.hub-forest.rotunda-active #quest-all-inventory .inventory-grid .inventory-tile{min-width:0;padding:4px;min-height:70px;overflow-wrap:anywhere}
+.hub-forest.rotunda-active #quest-all-inventory .inventory-grid img{width:36px;height:36px;object-fit:contain}
+}

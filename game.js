@@ -628,9 +628,12 @@ function questShareText(item, tier, tries){
 async function questShareFirstWinAttempts(){
   // Read the original win from the same Guild RPC used by the public leaderboard.
   // Never substitute decisions, replay-count or a made-up number for attempts.
-  if(window.adventureQuest?.previewMode || !state.user)return null;
+  if(window.adventureQuest?.previewMode)return null;
   try{
     const client=window.getAdventureClient?.();if(!client)return null;
+    // Private account-specific count, independent of leaderboard rank or moderation.
+    const direct=await client.rpc('quest_my_first_win_attempts',{p_edition_id:ACTIVE_EDITION_ID});
+    if(!direct.error){const n=Number(direct.data);return Number.isSafeInteger(n)&&n>0?n:null;}
     const known=['BASIC','MEDIUM','GOOD','RARE','LEGENDARY'];
     const tier=known.includes(EDITION.outcomes[state.outcome]?.tier)?EDITION.outcomes[state.outcome].tier:'BASIC';
     const lookup=async guild=>client.rpc('quest_public_guild',{p_edition_id:ACTIVE_EDITION_ID,p_tier:guild,p_limit:100});
@@ -755,13 +758,16 @@ function showHubPanel(panel){
     const feedback=body.querySelector('#quest-share-feedback');
     const update=()=>{const message=questShareText(item,out.tier,officialTries);copy.textContent=message;return message;};
     update();
+    const shareButtons=[body.querySelector('#quest-native-share'),body.querySelector('#quest-save-card')];
+    shareButtons.forEach(b=>b.disabled=true);
     questShareFirstWinAttempts().then(value=>{
       if($('hub-modal')?.dataset.panel!=='share' || !info.isConnected)return;
       officialTries=value;
       info.textContent=value?`Official first-win result: ${value} ${value===1?'try':'tries'}`:
-        (window.adventureQuest?.previewMode?'Preview: attempts are not saved':'Attempt count unavailable — omitted from share text');
+        (window.adventureQuest?.previewMode?'Preview: attempts are not saved':'');
+      info.hidden=!value&&!window.adventureQuest?.previewMode;
       update();
-    });
+    }).finally(()=>shareButtons.forEach(b=>b.disabled=false));
     body.querySelector('#quest-native-share').addEventListener('click',async()=>{
       try{await questShareNative(update(),item,out.tier,officialTries,art);feedback.textContent='Share menu opened.';}
       catch(err){feedback.textContent=err.name==='AbortError'?'Sharing canceled.':err.message;}
@@ -1142,7 +1148,7 @@ function renderEquippedCompanions(){
  }
 }
 async function renderQuestCharacter(body){
- body.innerHTML=`<p>Choose your Traveler’s cloak, then equip one saved collectible to accompany you through every scene.</p><div class="rotunda-character-stage"><div class="rotunda-character-avatar" role="img" aria-label="Your selected hooded Traveler"></div><div class="rotunda-character-item" aria-hidden="true"></div></div><h3>Cloak color</h3><div id="quest-cloak-options" class="rotunda-cloak-options"></div><h3>Equip an item</h3><div id="quest-equip-items" class="rotunda-equipment">Loading your inventory…</div><h3>Pets <span class="rotunda-lock-label">🔒</span></h3><div id="quest-equip-pets" class="rotunda-equipment"><p class="mini-meta">Pets unlock when you collect the Puppies.</p></div><p class="mini-meta" id="quest-loadout-status" role="status" aria-live="polite"></p><h3>All saved collectibles</h3><div id="quest-all-inventory"></div>`;
+ body.innerHTML=`<p>Choose your Traveler’s cloak, then equip one saved collectible to accompany you through every scene.</p><div class="rotunda-character-stage"><div class="rotunda-character-avatar" role="img" aria-label="Your selected hooded Traveler"></div><div class="rotunda-character-item" aria-hidden="true"></div></div><h3>Cloak color</h3><div id="quest-cloak-options" class="rotunda-cloak-options"></div><h3>Equip an item</h3><div id="quest-equip-items" class="rotunda-equipment">Loading your inventory…</div><h3>Pets <span class="rotunda-lock-label">🔒</span></h3><div id="quest-equip-pets" class="rotunda-equipment"><p class="mini-meta">Pets are locked for now, but can be found within the forest… if you’re lucky.</p></div><p class="mini-meta" id="quest-loadout-status" role="status" aria-live="polite"></p><h3>All saved collectibles</h3><div id="quest-all-inventory"></div>`;
  const cloakBox=body.querySelector('#quest-cloak-options');
  const drawCloaks=()=>{
   cloakBox.innerHTML='';
@@ -1169,7 +1175,7 @@ async function renderQuestCharacter(body){
    const pets=collectibles.filter(x=>/pupp/i.test(x.title||''));
    const petLock=body.querySelector('.rotunda-lock-label');if(petLock)petLock.textContent=pets.length?'🔓':'🔒';
    drawQuestEquipment(body.querySelector('#quest-equip-items'),items,'equipped_item_id','No collectibles saved yet.');
-   drawQuestEquipment(body.querySelector('#quest-equip-pets'),pets,'equipped_pet_id','🔒 Pets are locked until you collect the Puppies.');
+   drawQuestEquipment(body.querySelector('#quest-equip-pets'),pets,'equipped_pet_id','🔒 Pets are locked for now, but can be found within the forest… if you’re lucky.');
    const collection=body.querySelector('#quest-all-inventory');
    collection.innerHTML='<div class="inventory-grid">'+(collectibles.map(x=>`<div class="inventory-tile unlocked"><span class="inventory-tier">${escapeHtml(x.tier)}</span><img src="${escapeHtml(artUrl(x.image_path))}" alt="${escapeHtml(x.title)}"><span class="inventory-label">${escapeHtml(x.title)}</span></div>`).join('')||'<p>Nothing collected yet.</p>')+'</div>';
    lookupQuestEquippedArt().catch(()=>{});
