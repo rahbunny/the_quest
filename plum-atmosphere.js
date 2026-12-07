@@ -37,10 +37,7 @@
  function drawBlossom(ctx,x,y,s,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle='rgba(235,171,202,.88)';for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);ctx.beginPath();ctx.ellipse(0,-s*.55,s*.36,s*.58,0,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.fillStyle='rgba(214,127,176,.58)';ctx.beginPath();ctx.ellipse(0,0,s*.25,s*.25,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(246,231,188,.9)';ctx.fillRect(0,0,1,1);ctx.restore();}
 
  function drawPixel(ctx,x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));}
- function drawMemoryFire(ctx,w,h,t){const baseX=w*.73,baseY=h*.54;const flick=Math.sin(t*.006)*1.5;const flames=[[ -18,-12,6,12,'rgba(255,111,73,.82)'],[ 0,-22,7,15,'rgba(255,166,73,.78)'],[ 19,-10,6,12,'rgba(255,111,73,.82)'],[-2,8,6,10,'rgba(255,140,70,.68)']];
-  for(const f of flames){const [dx,dy,fw,fh,col]=f;drawPixel(ctx,baseX+dx,baseY+dy+flick,fw,fh,col);drawPixel(ctx,baseX+dx+2,baseY+dy-4+flick,fw-2,fh-4,'rgba(255,216,126,.55)');}}
  function drawMemoryWispCritters(ctx,w,h,t){const pts=[[.67,.49,1.3,.8],[.79,.46,1,.5],[.83,.57,1.1,-.6],[.7,.61,.9,-.7]];for(const [px,py,s,ph] of pts){const bob=Math.sin(t*.003+ph)*1.5;const x=w*px,y=h*py+bob;drawPixel(ctx,x,y,3*s,3*s,'rgba(166,215,255,.85)');drawPixel(ctx,x+1*s,y-1,1,1,'rgba(238,249,255,.95)');drawPixel(ctx,x+4*s,y+1*s,1,1,'rgba(117,181,245,.9)');}}
- function drawMemoryPrism(ctx,w,h,t){const cx=w*.74, cy=h*.52;const pulse=(Math.sin(t*.0035)+1)/2;ctx.save();ctx.strokeStyle=`rgba(199,181,255,${0.35+pulse*.18})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-18,cy+24);ctx.lineTo(cx,cy-24);ctx.lineTo(cx+25,cy+18);ctx.lineTo(cx-18,cy+24);ctx.stroke();ctx.strokeStyle='rgba(124,206,255,.45)';ctx.beginPath();ctx.moveTo(cx-3,cy-4);ctx.lineTo(cx+20,cy+14);ctx.stroke();ctx.restore();}
  let last=0;
  function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;const plum=document.body.classList.contains('plum-live-edition');if(plum)setup(document.querySelector('.scene-home'),'outdoor');
   for(const [host,e] of effects){if(!plum||reduced.matches||document.hidden||!host.closest('.screen')?.classList.contains('active'))continue;
@@ -52,7 +49,7 @@
    e.clouds=e.clouds.filter(f=>f.x<1.1);
    for(const p of e.blossoms){p.y+=dt*p.v;p.phase+=dt*1.02;p.rot+=dt*p.spin;p.x+=Math.sin(p.phase)*p.drift*dt*8;drawBlossom(ctx,Math.round(p.x*w),Math.round(p.y*h),p.size,Math.sin(p.phase)*.18+p.rot*.06);}
    e.blossoms=e.blossoms.filter(p=>p.y<1.08&&p.x>-.08&&p.x<1.08);
-   if(e.memory){if(e.memoryCast==='fire')drawMemoryFire(ctx,w,h,t);else if(e.memoryCast==='wisp')drawMemoryWispCritters(ctx,w,h,t);else if(e.memoryCast==='basilisk')drawMemoryPrism(ctx,w,h,t);}
+   if(e.memory && e.memoryCast==='wisp')drawMemoryWispCritters(ctx,w,h,t);
   }requestAnimationFrame(frame);
  }
  window.plumAtmosphere={scene};requestAnimationFrame(frame);
