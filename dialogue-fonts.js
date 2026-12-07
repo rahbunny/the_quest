@@ -35,6 +35,8 @@
     text=String(text??'');
     el.classList.toggle('plum-dialogue',!!isPlum);
     if(!isPlum){el.textContent=text;return;}
+    // Keep speaker breaks, but remove empty spacer lines from the dialogue display.
+    text=text.replace(/\r\n?/g,'\n').replace(/\n[ \t]*(?:\n[ \t]*)+/g,'\n');
     const fragment=document.createDocumentFragment();
     for(const p of parts(text,String(id||''))) {
       const span=document.createElement('span');span.className='plum-voice-'+p.voice;span.textContent=p.text;fragment.append(span);

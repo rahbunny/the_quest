@@ -1,0 +1,39 @@
+/* Compact decision presentation for Plum Blossom. Existing theme, images,
+   actor coordinates, cutscenes, rewards and other editions are untouched. */
+body.plum-live-edition #screen-question .question-panel {
+  padding: 12px clamp(14px, 3vw, 28px) 14px !important;
+  flex: 0 0 auto !important;
+  min-height: 0;
+}
+body.plum-live-edition #screen-question .progress-track {height:4px;margin:0 0 6px}
+body.plum-live-edition #screen-question #question-kicker {font-size:9px;line-height:1.4;margin:4px 0;letter-spacing:.8px}
+body.plum-live-edition #screen-question #question-title {font-size:clamp(13px,1.8vw,19px);line-height:1.4;margin:6px 0 7px}
+body.plum-live-edition #screen-question #question-description.plum-dialogue {
+  font-size:clamp(17px,1.7vw,19px);line-height:1.28;margin:5px 0 8px;
+  max-width:none;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+body.plum-live-edition #screen-question #question-description.plum-dialogue :is(.plum-voice-fire,.plum-voice-wisp){font-size:1.04em}
+body.plum-live-edition #screen-question #question-description.plum-dialogue .plum-voice-unknown{font-size:.94em}
+body.plum-live-edition #screen-question .answers{gap:6px;margin-top:7px}
+body.plum-live-edition #screen-question .answer-button{min-height:44px;padding:8px 12px;line-height:1.35;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+body.plum-live-edition #screen-question .hint{font-size:8px;line-height:1.35;margin:7px 0 0;letter-spacing:.5px}
+body.plum-live-edition #screen-question.active{min-height:0!important;flex:0 0 auto!important}
+/* Keep the stage's established 1672:941 ratio, with no sprite resizing or stretching.
+   Desktop scenes are centered and width-limited to leave room for the controls. */
+@media(min-width:651px){
+ body.plum-live-edition #screen-question .game-scene,
+ body.plum-live-edition #screen-question .question-panel{
+  width:min(100%,760px,max(420px,calc((100vh - 400px) * 1.777)))!important;
+  width:min(100%,760px,max(420px,calc((100svh - 400px) * 1.777)))!important;
+  align-self:center;
+ }
+}
+@media(max-width:650px){
+ body.plum-live-edition #screen-question .question-panel{padding:8px 10px 10px!important}
+ body.plum-live-edition #screen-question #question-title{font-size:clamp(12px,3.45vw,15px);line-height:1.35;margin:5px 0 6px}
+ body.plum-live-edition #screen-question #question-description.plum-dialogue{font-size:15.5px;line-height:1.28;margin:4px 0 7px}
+ body.plum-live-edition #screen-question .answer-button{font-size:11px;min-height:44px;padding:7px 9px;line-height:1.3}
+ body.plum-live-edition #screen-question .answers{margin-top:6px;gap:5px}
+ body.plum-live-edition #screen-question .hint{margin:6px 0 0;font-size:8px}
+ body.plum-live-edition #screen-question .scene-caption{font-size:8px;letter-spacing:.4px}
+}
