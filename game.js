@@ -500,7 +500,17 @@ async function finish(outcome){
   }
   state.outcome=outcome; state.restoredCompletion=false; state.completedAt=Date.now();
   if(outcome==='perished'){
-    // Show the per-choice story first, then the established shake / black-out.
+    const plumDeath=/plum blossom prism/i.test(ACTIVE_STUDIO_CONFIG?.title||EDITION.title||'');
+    if(plumDeath){
+      // Failed Plum runs show exactly one death scene, never the prize reveal.
+      clearTimeout(state.fateTimer); clearTimeout(state.accountPromptTimer);
+      const death=state.pendingDeathScene;
+      if(death && (death.title||death.text||death.image)) await playCustomDeathScene(death);
+      else await playPerishScene(); // Safe fallback for an unconfigured fatal choice.
+      openHub(); // Existing hub selects Share / Retry for perished runs.
+      return;
+    }
+    // Preserve the original sequence in other editions.
     await playCustomDeathScene(state.pendingDeathScene);
     await playPerishScene();
   }
