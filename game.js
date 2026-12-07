@@ -307,6 +307,35 @@ async function startGame(){
   state.shadowRouteAvailable = window.adventureQuest.shadowEnabled;
   showNode();
 }
+// Plum Blossom: colored doors are single-use within an attempt.
+// Derive visits from the existing server-submitted history; never add fake decisions.
+function plumDoorColor(nodeId){
+  const m=/^(red|blue|purple)_(?:start|exit|weather|ask|true|solo|grab|why|hear|listen|truth)(?:_m[0-7])?$/.exec(String(nodeId||''));
+  return m?m[1]:null;
+}
+function plumClosedDoor(answer){
+  if(!/plum blossom prism/i.test(ACTIVE_STUDIO_CONFIG?.title||EDITION.title||''))return false;
+  const target=plumDoorColor(answer?.next);
+  if(!target || target===plumDoorColor(state.nodeId))return false;
+  return state.history.some(step=>plumDoorColor(step.node)===target);
+}
+function plumVisibleChoices(node){
+  const choices=[...(node.answers||[])];
+  if(state.shadowRouteAvailable){if(Array.isArray(node.shadowAnswers))choices.push(...node.shadowAnswers);else if(node.shadowAnswer)choices.push(node.shadowAnswer);}
+  return choices;
+}
+function plumDoorBlocked(answer){
+  // Older immutable release snapshots may have no alternative exit from blue_solo.
+  // Keep their original connection usable rather than strand an in-progress/replay run.
+  return plumClosedDoor(answer)&&plumVisibleChoices(EDITION.nodes[state.nodeId]).some(a=>!plumClosedDoor(a));
+}
+function showPlumDoorNotice(){
+  const answers=$('answers');if(!answers)return;
+  let note=document.getElementById('plum-door-notice');
+  if(!note){note=document.createElement('p');note.id='plum-door-notice';note.setAttribute('role','status');note.setAttribute('aria-live','polite');
+    note.style.cssText='margin:8px 0;padding:9px 12px;border:1px solid currentColor;font-size:0.85em;line-height:1.5;text-align:center;';answers.appendChild(note);}
+  note.textContent='“Doors do not open twice for the same Traveler.”';
+}
 function showNode(){
   window.questSceneLayout?.reset();
   ensureTravelerSprite();
@@ -358,14 +387,18 @@ function showNode(){
 
   document.querySelectorAll('.guild-scene-note').forEach(el=>el.remove());
   const answers=$('answers'); answers.innerHTML='';
-  const choices=[...node.answers];
-  if(state.shadowRouteAvailable){if(Array.isArray(node.shadowAnswers))choices.push(...node.shadowAnswers);else if(node.shadowAnswer)choices.push(node.shadowAnswer);}
+  const choices=plumVisibleChoices(node);
   choices.forEach((answer,i)=>{
     const button=document.createElement('button');
     button.className='answer-button answer-enter';
     button.style.animationDelay=`${220 + i*180}ms`;
     button.style.animationDuration='700ms';
     button.textContent=`${String.fromCharCode(65+i)}. ${answer.label}`;
+    if(plumDoorBlocked(answer)){
+      button.textContent+=' · CLOSED';
+      button.style.opacity='0.72';
+      button.title='This door has already been visited. Select to read why it is closed.';
+    }
     button.addEventListener('click',()=>chooseAnswer(answer));
     answers.appendChild(button);
   });
@@ -473,6 +506,7 @@ async function renderGuildSceneChoices(node){
 }
 function chooseAnswer(answer){
   if(choiceInProgress || finishInProgress) return;
+  if(plumDoorBlocked(answer)){showPlumDoorNotice();return;}
   choiceInProgress=true;
   // Disable choices immediately, before the two-second lantern animation.
   document.querySelectorAll('#answers .answer-button').forEach(button=>{ button.disabled=true; });
