@@ -1,0 +1,69 @@
+/* The Quest: responsive presentation only. No story/reward mechanics changed. */
+.hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-copy{
+  background:#d9c9e1!important;border-color:#9a83ac!important;color:#35243e!important;
+}
+.hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-edition,
+.hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-card strong{color:#e1cde9!important}
+.hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-card{background:#241b2eeb!important;border-color:#796581!important;color:#f0e5f4!important}
+/* Cache-busted corrected panorama is set by mobile-polish.js. */
+@media(max-width:650px){
+ #screen-question{min-height:0!important;flex:0 0 auto!important}
+ #screen-question .question-panel{padding:12px 13px 15px!important;flex:0 0 auto!important}
+ #screen-question .progress-track{height:4px;margin-bottom:10px}
+ #screen-question #question-kicker{font-size:9px;margin:7px 0;letter-spacing:1px}
+ #screen-question #question-title{font-size:clamp(12px,3.6vw,16px);line-height:1.55;margin:8px 0}
+ #screen-question #question-description{font-size:12px;line-height:1.55;margin:8px 0 12px}
+ #screen-question #question-description.plum-dialogue{font-size:17px;line-height:1.38}
+ #screen-question .answers{gap:7px;margin-top:12px}
+ #screen-question .answer-button{min-height:44px;padding:10px 11px;font-size:11px;line-height:1.5}
+ #screen-question .hint{margin:12px 0 0;font-size:8px;line-height:1.5}
+ #screen-question .scene-caption{top:8px;left:8px;right:8px;letter-spacing:.5px;font-size:8px;gap:6px}
+ .hub-forest.rotunda-active{min-height:0!important}
+ .hub-forest.rotunda-active .panorama-track{top:48px;height:auto;align-items:flex-start}
+ .hub-forest.rotunda-active .panorama-track img{height:auto!important;width:100%!important;object-fit:contain!important}
+ .hub-forest.rotunda-active .panorama:after{background:linear-gradient(180deg,transparent 0%,#211a2940 25%,#211a29b0 68%,#211a29 100%)}
+ .hub-forest.rotunda-active .hub-header{padding:8px 7px;gap:7px;flex-wrap:wrap;font-size:8px}
+ .hub-forest.rotunda-active .hub-header-actions{gap:5px;flex-wrap:wrap}
+ .hub-forest.rotunda-active .hub-header-actions button{min-height:36px;padding:6px 7px;font-size:8px}
+ .hub-forest.rotunda-active .hub-modal{width:calc(100% - 58px)!important;max-width:100%!important;min-height:0!important;margin:12px auto 20px!important;padding:10px!important;border-width:2px!important;box-shadow:none!important;overflow:visible!important}
+ .hub-forest.rotunda-active .hub-modal-top{padding-bottom:8px;gap:6px}
+ .hub-forest.rotunda-active .hub-modal-top h2{font-size:12px;line-height:1.6;letter-spacing:0;margin:3px 0}
+ .hub-forest.rotunda-active #hub-modal-body{padding:10px 0 5px;font-size:11px;line-height:1.6;min-width:0;overflow-wrap:anywhere}
+ .hub-forest.rotunda-active #hub-modal-body p{margin-top:8px;margin-bottom:8px}
+ .hub-forest.rotunda-active .rotunda-controls{margin-top:12px;padding-top:10px;gap:0}
+ .hub-forest.rotunda-active .rotunda-controls>#rotunda-prev,
+ .hub-forest.rotunda-active .rotunda-controls>#rotunda-next{position:fixed;top:50%;transform:translateY(-50%);width:36px;height:52px;z-index:15;border:1px solid #a48ab7!important;background:#30243cf2!important;color:#f4e9fa!important;border-radius:4px!important;font:32px/1 monospace;box-shadow:0 3px 8px #100b17aa;touch-action:manipulation;padding:0}
+ .hub-forest.rotunda-active #rotunda-prev{left:max(2px,env(safe-area-inset-left))}
+ .hub-forest.rotunda-active #rotunda-next{right:max(2px,env(safe-area-inset-right))}
+ .hub-forest.rotunda-active .rotunda-progress{gap:8px}
+ .hub-forest.rotunda-active .rotunda-progress .rotunda-dot{width:36px;height:36px;font-size:15px}
+ .hub-forest.rotunda-active .rotunda-swipe-label{font-size:8px;letter-spacing:.6px;margin:8px 0 0}
+ .hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-card{margin:10px auto;padding:12px 8px;gap:6px}
+ .hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-art{height:92px;width:110px;object-fit:contain}
+ .hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-edition{font-size:11px;line-height:1.6}
+ .hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-card strong{font-size:10px}
+ .hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-copy{padding:9px;font-size:11px;line-height:1.5}
+ .hub-forest.rotunda-active .quest-share-options{gap:6px;margin:10px 0}
+ .hub-forest.rotunda-active .quest-share-options button,.hub-forest.rotunda-active .share-button-row>a{min-height:44px;padding:9px 7px;font-size:8px;line-height:1.5}
+ .hub-forest.rotunda-active .share-button-row{margin-top:9px;gap:7px}
+ .hub-forest.rotunda-active .retry-panel{padding:10px;gap:7px}
+ .hub-forest.rotunda-active .guild-member-grid{max-width:100%;overflow-x:auto}
+ .hub-forest.rotunda-active .guild-member-row{min-width:0!important;gap:4px;padding:7px 5px;font-size:10px}
+ .hub-forest.rotunda-active .guild-member-row>*{min-width:0;overflow-wrap:anywhere}
+ .hub-forest.rotunda-active .guild-tier-button{padding:7px 5px;font-size:9px;min-height:36px}
+ .hub-forest.rotunda-active .guild-your-standing{padding:10px;margin:8px 0}
+ .hub-forest.rotunda-active .character-layout{grid-template-columns:minmax(80px,.62fr) minmax(0,1fr);gap:6px}
+ .hub-forest.rotunda-active .character-left .rotunda-cloak-choice{padding:5px;font-size:9px;gap:4px;min-height:34px}
+ .hub-forest.rotunda-active .character-left .rotunda-cloak-swatch{width:15px;height:15px;flex:none}
+ .hub-forest.rotunda-active .shelf-scroll{min-width:0;overscroll-behavior-x:contain}
+ .hub-forest.rotunda-active .quest-map-art .map-region button{min-height:36px;padding:5px!important;font-size:7px}
+ .hub-forest.rotunda-active .quest-map-art .map-region>strong{font-size:7px;padding:3px}
+}
+/* Respect the existing renderer's hidden retry state, even with legacy flex overrides. */
+.hub-forest.rotunda-active #retry-panel[style*="display: none"],
+.hub-forest.rotunda-active #retry-panel[style*="display:none"]{display:none!important}
+@media(max-width:650px){
+ .hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-no-item{font-size:38px;line-height:1.2}
+ .hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-card{min-height:0!important}
+ .hub-forest.rotunda-active #hub-modal[data-panel=share] .quest-share-card .mini-meta{font-size:10px;line-height:1.5}
+}
