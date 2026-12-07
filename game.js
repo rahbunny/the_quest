@@ -172,14 +172,16 @@ function applyLiveEdition(payload){
  const buttons={share:'share_button',character:'inventory_button',guild:'guild_button',map:'map_button'};
  for(const [panel,key] of Object.entries(buttons)){const b=document.querySelector(`[data-hub-panel="${panel}"]`);if(b)b.textContent=uiCopy('hub',key,b.textContent);}
  const resultBtn=$('hub-open-menu');if(resultBtn)resultBtn.textContent=uiCopy('hub','result_button',resultBtn.textContent);
- const hubTitle=document.querySelector('.hub-header span');if(hubTitle)hubTitle.textContent=`${data.season?.toUpperCase()||'QUEST'} · ${data.title}`;
+ const isPlumEdition=/plum blossom prism/i.test(data.title||'')||data.id==='plum-02'||ACTIVE_EDITION_ID==='plum-02';
+ const displaySeason=isPlumEdition?'DECEMBER':(data.season||'EDITION').toUpperCase();
+ const hubTitle=document.querySelector('.hub-header span');if(hubTitle)hubTitle.textContent=`${isPlumEdition?'DECEMBER':(data.season?.toUpperCase()||'QUEST')} · ${data.title}`;
  const label=document.querySelector('.edition-label');
  if(label){
   // Preserve #auth-header: auth.js uses it when a player signs in or starts anonymously.
   const seasonLabel=label.firstChild;
   const seasonText=$('season-label');if(seasonText)seasonText.textContent=/plum blossom prism/i.test(data.title||'')?'PLUM BLOSSOM':(data.season||'EDITION').toUpperCase();
   if(seasonLabel && seasonLabel.nodeType===Node.TEXT_NODE){
-   seasonLabel.textContent=`${data.season?.toUpperCase()||'EDITION'} `;
+   seasonLabel.textContent=`${displaySeason} `;
   }
  }
 
