@@ -1,0 +1,663 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quest Studio — Concise dialogue update</title><style>
+*{box-sizing:border-box}body{max-width:1000px;margin:0 auto;padding:18px;background:#201a2a;color:#f1e7f4;font:16px/1.55 system-ui,sans-serif}h1{font-size:26px;line-height:1.2}h2{font-size:20px}h3{font-size:15px;overflow-wrap:anywhere}h4{margin:0;color:#d8bee9;font-size:13px}button,a,input{font:inherit}button{background:#554167;color:#fff;border:1px solid #a28ab8;border-radius:6px;padding:10px 14px;cursor:pointer;margin:4px 4px 4px 0}button:disabled{opacity:.5;cursor:default}a{color:#e4c6fc}input:not([type=checkbox]){display:block;width:100%;padding:9px;margin:3px 0 12px;background:#30243d;border:1px solid #8b729f;color:white;border-radius:4px}#login{max-width:450px}#status,#warnings{white-space:pre-wrap;padding:12px;background:#31263e;border:1px solid #756285;border-radius:6px}.error{color:#ffd2ce;border-color:#d38e96!important}#warnings{color:#e6d2bd}details{margin:10px 0;padding:10px;border:1px solid #6e5b7e;border-radius:6px}summary{cursor:pointer;font-weight:600}article{border-top:1px solid #6e5b7e;padding:10px 0}article p{white-space:pre-wrap;margin:5px 0;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.compare>div{background:#2d2338;border-radius:6px;padding:10px;min-width:0}label{display:block}label input[type=checkbox]{margin-right:8px;accent-color:#bca0d5}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #e4c6fc;outline-offset:3px}[hidden]{display:none!important}@media(max-width:600px){body{padding:12px}.compare{grid-template-columns:1fr}}
+</style></head><body><p><a href="./">← Back to Studio 2.0</a></p><h1>Plum Blossom Prism — concise dialogue update</h1><p>Apply the approved shorter dialogue to the current saved draft without changing paths, artwork, rewards, coin rules, palette or personalized death scenes. This tool never publishes an edition.</p><p>Close other Studio tabs or save any unsaved work before proceeding. Reopen Studio after saving here.</p><section id="login" hidden><form id="loginForm"><label>Email<input id="email" type="email" required autocomplete="username"></label><label>Password<input id="password" type="password" required autocomplete="current-password"></label><button id="loginButton" type="submit">Sign in to Quest Studio</button></form></section><button id="load">Load / reload saved draft</button><p id="status" role="status" aria-live="polite">Checking administrator session…</p><section id="workspace" hidden><h2 id="editionName"></h2><p id="summary"></p><p id="warnings"></p><button id="backup">Download original draft backup</button><button id="save">Save approved dialogue to draft</button><p>Exact matches are selected automatically. Changed descriptions are left alone unless you explicitly select them. Missing descriptions are skipped.</p><div id="review"></div></section><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="../supabase-config.js"></script><script>
+const CHANGES = [
+  {
+    "group": "nodes",
+    "key": "prism_entry",
+    "title": "The Prism Prison",
+    "before": "You touch the mysterious cube in the moonlit plum blossom forest. The world folds inward.\n\nUNKNOWN VOICE: “Traveler, you have entered a prison.”\n\n“Within these walls dwell creatures whose powers once threatened the world beyond.”\n\n“They are bound here for a reason.”\n\n“Beware what you take from this place. Even the smallest treasure may fracture the illusion that holds them.”\n\n“And should the prison break…”\n\nThree paths glow ahead. A faint fourth passage may appear.",
+    "after": "You touch the cube. The forest folds inward.\n\nUNKNOWN VOICE: “Traveler, this is a prison for dangerous creatures. Even a small treasure could break its illusion.”\n\nThree paths glow ahead. A faint fourth may appear."
+  },
+  {
+    "group": "nodes",
+    "key": "red_start",
+    "title": "The Burning Cell",
+    "before": "The red path grows hotter with every step. Ash drifts through the air. Ahead stands a wooden door with a metal ring glowing red from the heat.\n\nFire Sprite: “Another visitor? Wonderful. Just wonderful.”\n\n“Have you come to stare? To laugh? Or perhaps to tell me I deserve to be here?”\n\n“Well? SPEAK!”",
+    "after": "A scorching door opens through drifting ash.\n\nFire Sprite: “Another visitor? Come to laugh, or tell me I belong here? SPEAK!”"
+  },
+  {
+    "group": "nodes",
+    "key": "blue_start",
+    "title": "The Weeping Melody",
+    "before": "The blue path is quiet. Pale flowers line the ground, and a cold mist curls around your ankles.\n\nAhead stands a frosted glass door. Tiny musical notes drift through the cracks. You hear a soft, delicate melody. As you approach, the door opens.\n\nInside floats a small blue flame. She holds a tiny harp, plucking its strings with an almost absentminded expression.\n\nWill-o’-Wisp: “Oh! A visitor?”\n\n“It’s been so long since someone came to see me.”\n\n“Would you like to hear a song?”",
+    "after": "A melody drifts through a frosted door. A little blue flame holds a harp.\n\nWill-o’-Wisp: “A visitor! It’s been so long. Would you like to hear a song?”"
+  },
+  {
+    "group": "nodes",
+    "key": "purple_start",
+    "title": "The Scratched Onyx Door",
+    "before": "The purple path is unnaturally still. Dark leaves scatter across the stone beneath your feet.\n\nAt the end of the passage stands an enormous black onyx door. Deep claw marks run across its surface.\n\nUnknown Voice: “Another one. How many more will wander into this wretched place?”\n\nA massive serpent lies coiled among broken pillars, his face concealed by smoke and a black blindfold.\n\nBasilisk: “Do not come any closer, Traveler. Some things are best left unseen.”\n\n“You’ve come seeking answers, haven’t you?”\n\n“I was the one who imprisoned them. The little blue flame. The furious Fire Sprite. I trapped them both.”",
+    "after": "Claw marks scar an onyx door. A blindfolded serpent coils in the smoke.\n\nBasilisk: “Come no closer. Seeking answers? I imprisoned the Wisp and the Fire Sprite myself.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_start_m0",
+    "title": "Every Truth Casts a Shadow",
+    "before": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+    "after": "Three colored chambers hang within the glass, linked by threads of light. A wooden arch leads to the Guild Hall.\n\n“Every truth casts a shadow.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_start_m1",
+    "title": "Every Truth Casts a Shadow",
+    "before": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+    "after": "Three colored chambers hang within the glass, linked by threads of light. A wooden arch leads to the Guild Hall.\n\n“Every truth casts a shadow.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_start_m2",
+    "title": "Every Truth Casts a Shadow",
+    "before": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+    "after": "Three colored chambers hang within the glass, linked by threads of light. A wooden arch leads to the Guild Hall.\n\n“Every truth casts a shadow.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_start_m4",
+    "title": "Every Truth Casts a Shadow",
+    "before": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+    "after": "Three colored chambers hang within the glass, linked by threads of light. A wooden arch leads to the Guild Hall.\n\n“Every truth casts a shadow.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_start_m3",
+    "title": "Every Truth Casts a Shadow",
+    "before": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+    "after": "Three colored chambers hang within the glass, linked by threads of light. A wooden arch leads to the Guild Hall.\n\n“Every truth casts a shadow.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_start_m5",
+    "title": "Every Truth Casts a Shadow",
+    "before": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+    "after": "Three colored chambers hang within the glass, linked by threads of light. A wooden arch leads to the Guild Hall.\n\n“Every truth casts a shadow.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_start_m6",
+    "title": "Every Truth Casts a Shadow",
+    "before": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+    "after": "Three colored chambers hang within the glass, linked by threads of light. A wooden arch leads to the Guild Hall.\n\n“Every truth casts a shadow.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_start_m7",
+    "title": "Every Truth Casts a Shadow",
+    "before": "You step into the faint white passage. The colored walls fade to translucent glass. For the first time, the air is neither hot nor cold.\n\nThree chambers hang within the prism: one red, one blue, and one purple. Threads of light connect them.\n\n“Three prisoners. Three stories. Yet all three chambers are part of the same prison.”\n\nA wooden archway leads to the Guild Hall.\n\nOn the wall: “Every truth casts a shadow.”",
+    "after": "Three colored chambers hang within the glass, linked by threads of light. A wooden arch leads to the Guild Hall.\n\n“Every truth casts a shadow.”"
+  },
+  {
+    "group": "nodes",
+    "key": "red_weather",
+    "title": "Weather It Out",
+    "before": "You remain still as the Fire Sprite rages.\n\nFire Sprite: “Are you deaf? I said SPEAK!”\n\nFlames swirl around your feet. The heat is almost unbearable.\n\n“Why aren’t you running?”\n\nBeneath the furious flames, his hands are trembling.",
+    "after": "Fire Sprite: “SPEAK! Why aren’t you running?”\n\nFlames surround your feet, but his hands tremble."
+  },
+  {
+    "group": "nodes",
+    "key": "red_ask",
+    "title": "Ask What’s Wrong",
+    "before": "Traveler: “Why are you so angry?”\n\nThe Fire Sprite freezes.\n\nFire Sprite: “Why am I angry?”\n\nHe lets out a bitter laugh.\n\n“Sit down, Traveler. This may take a while.”",
+    "after": "Traveler: “Why are you so angry?”\n\nFire Sprite: “Why? Sit down, Traveler.”"
+  },
+  {
+    "group": "nodes",
+    "key": "blue_grab",
+    "title": "Grab the Harp",
+    "before": "Without warning, you reach forward and snatch the harp from her hands.\n\nWill-o’-Wisp: “Hey!”\n\n“That’s mine...”\n\nHer small blue flame shrinks. “Why would you take it?”\n\nTiny blue tears fall from her eyes and drift toward the floor. The room grows colder. You feel an unfamiliar tightness in your chest.",
+    "after": "You snatch the harp.\n\nWill-o’-Wisp: “That’s mine… Why?”\n\nHer tears fall. The room chills, and your chest tightens."
+  },
+  {
+    "group": "nodes",
+    "key": "blue_why",
+    "title": "Ask Why She Sings",
+    "before": "Traveler: “Why do you sing?”\n\nThe Will-o’-Wisp stops playing.\n\nWill-o’-Wisp: “Why?”\n\nShe thinks for a moment. “Well... what else is there to do?”",
+    "after": "Traveler: “Why do you sing?”\n\nWill-o’-Wisp: “What else is there to do?”"
+  },
+  {
+    "group": "nodes",
+    "key": "purple_listen",
+    "title": "Listen to the Basilisk",
+    "before": "You remain where you are. The Basilisk raises his head slightly.\n\n“Most travelers run the moment they see me. And those who stay usually decide I’m a monster before I’ve finished speaking.”\n\n“But you wish to listen? Very well.”\n\n“Yes. I trapped them. I sealed the doors myself. Neither the little blue flame nor the Fire Sprite chose to be here.”\n\n“I made that choice for them. And I would make it again.”",
+    "after": "Basilisk: “Most call me a monster before I speak. Neither prisoner chose to be here. I chose for them, and I would again.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_connections_m0",
+    "title": "Three Connected Rooms",
+    "before": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+    "after": "The Sprite’s flames shake the blue chamber; the Wisp’s song sends sparks through the red. The Basilisk stills the threads.\n\nThree images appear on a stone tablet."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_connections_m1",
+    "title": "Three Connected Rooms",
+    "before": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+    "after": "The Sprite’s flames shake the blue chamber; the Wisp’s song sends sparks through the red. The Basilisk stills the threads.\n\nThree images appear on a stone tablet."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_connections_m2",
+    "title": "Three Connected Rooms",
+    "before": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+    "after": "The Sprite’s flames shake the blue chamber; the Wisp’s song sends sparks through the red. The Basilisk stills the threads.\n\nThree images appear on a stone tablet."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_connections_m4",
+    "title": "Three Connected Rooms",
+    "before": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+    "after": "The Sprite’s flames shake the blue chamber; the Wisp’s song sends sparks through the red. The Basilisk stills the threads.\n\nThree images appear on a stone tablet."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_connections_m3",
+    "title": "Three Connected Rooms",
+    "before": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+    "after": "The Sprite’s flames shake the blue chamber; the Wisp’s song sends sparks through the red. The Basilisk stills the threads.\n\nThree images appear on a stone tablet."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_connections_m5",
+    "title": "Three Connected Rooms",
+    "before": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+    "after": "The Sprite’s flames shake the blue chamber; the Wisp’s song sends sparks through the red. The Basilisk stills the threads.\n\nThree images appear on a stone tablet."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_connections_m6",
+    "title": "Three Connected Rooms",
+    "before": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+    "after": "The Sprite’s flames shake the blue chamber; the Wisp’s song sends sparks through the red. The Basilisk stills the threads.\n\nThree images appear on a stone tablet."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_connections_m7",
+    "title": "Three Connected Rooms",
+    "before": "You approach the translucent wall.\n\nThe Fire Sprite rages against his confinement. The Will-o’-Wisp plucks her harp. The Basilisk rests in silence.\n\nWhen the Sprite’s flames grow stronger, the blue chamber trembles. When the Wisp sings, sparks ripple through the red chamber. The Basilisk shifts his coils and the threads grow still.\n\n“Perhaps these chambers were never meant to be understood separately.”\n\nThree faint images appear on a stone tablet.",
+    "after": "The Sprite’s flames shake the blue chamber; the Wisp’s song sends sparks through the red. The Basilisk stills the threads.\n\nThree images appear on a stone tablet."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_start_m0",
+    "title": "The Guild Hall",
+    "before": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+    "after": "An elderly Gnoll looks up from his scrolls.\n\nGNOLL: “Everyone wants answers, few want to listen. Information has its price, of course.”"
+  },
+  {
+    "group": "nodes",
+    "key": "guild_start_m1",
+    "title": "The Guild Hall",
+    "before": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+    "after": "An elderly Gnoll looks up from his scrolls.\n\nGNOLL: “Everyone wants answers, few want to listen. Information has its price, of course.”"
+  },
+  {
+    "group": "nodes",
+    "key": "guild_start_m2",
+    "title": "The Guild Hall",
+    "before": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+    "after": "An elderly Gnoll looks up from his scrolls.\n\nGNOLL: “Everyone wants answers, few want to listen. Information has its price, of course.”"
+  },
+  {
+    "group": "nodes",
+    "key": "guild_start_m4",
+    "title": "The Guild Hall",
+    "before": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+    "after": "An elderly Gnoll looks up from his scrolls.\n\nGNOLL: “Everyone wants answers, few want to listen. Information has its price, of course.”"
+  },
+  {
+    "group": "nodes",
+    "key": "guild_start_m3",
+    "title": "The Guild Hall",
+    "before": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+    "after": "An elderly Gnoll looks up from his scrolls.\n\nGNOLL: “Everyone wants answers, few want to listen. Information has its price, of course.”"
+  },
+  {
+    "group": "nodes",
+    "key": "guild_start_m5",
+    "title": "The Guild Hall",
+    "before": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+    "after": "An elderly Gnoll looks up from his scrolls.\n\nGNOLL: “Everyone wants answers, few want to listen. Information has its price, of course.”"
+  },
+  {
+    "group": "nodes",
+    "key": "guild_start_m6",
+    "title": "The Guild Hall",
+    "before": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+    "after": "An elderly Gnoll looks up from his scrolls.\n\nGNOLL: “Everyone wants answers, few want to listen. Information has its price, of course.”"
+  },
+  {
+    "group": "nodes",
+    "key": "guild_start_m7",
+    "title": "The Guild Hall",
+    "before": "You step through a wooden archway into a cozy room lit by warm lanterns. An elderly green Gnoll in a burgundy cloak looks up from his scrolls.\n\nGNOLL: “Ah. Another traveler with questions.”\n\n“Funny how everyone wants answers, but few want to listen.”\n\nHe taps a little coin slot. “The coin exchange is not open yet.”",
+    "after": "An elderly Gnoll looks up from his scrolls.\n\nGNOLL: “Everyone wants answers, few want to listen. Information has its price, of course.”"
+  },
+  {
+    "group": "nodes",
+    "key": "red_true",
+    "title": "See His True Nature",
+    "before": "The flames settle slightly.\n\nFire Sprite: “…You really aren’t afraid of me?”\n\nHe turns away.",
+    "after": "The flames settle.\n\nFire Sprite: “…You really aren’t afraid of me?”"
+  },
+  {
+    "group": "nodes",
+    "key": "red_exit",
+    "title": "Two Doors and a Strange Object",
+    "before": "Beyond the Fire Sprite, two doors emerge: one glowing blue, the other purple. A faint passage occasionally flickers between them.\n\nSomething dark catches your eye near the ground.",
+    "after": "Blue and purple doors emerge. A faint passage sometimes flickers between them. Something dark lies on the ground."
+  },
+  {
+    "group": "nodes",
+    "key": "red_solo",
+    "title": "The Fire Sprite’s Soliloquy",
+    "before": "The Fire Sprite’s flames shrink to a dull orange.\n\n“I wasn’t always like this.”\n\n“Once, I burned freely beneath the open sky. I could wander wherever the wind took me.”\n\n“Then came that little blue light. The Will-o’-Wisp.”\n\n“She sang and danced as though nothing in the world could hurt her.”\n\n“And then one day, that monstrous serpent appeared. He imprisoned us inside this cursed prism. All of us.”\n\n“I know she had something to do with it. She must have.”\n\n“Everyone thinks I’m dangerous because I burn. But no one ever asks why I do.”",
+    "after": "Fire Sprite: “I once burned freely. Then came the little Wisp, singing and dancing. That serpent trapped us both. She must have had something to do with it.”\n\n“Everyone fears my fire. Nobody asks why I burn.”"
+  },
+  {
+    "group": "nodes",
+    "key": "blue_hear",
+    "title": "Hear Her Story",
+    "before": "The Will-o’-Wisp wipes her eyes.\n\nWill-o’-Wisp: “You really want to know?”\n\nShe glances toward her harp.\n\n“Most visitors don’t stay long enough to ask.”\n\nHer flame grows a little brighter. “All right. I’ll tell you.”",
+    "after": "Will-o’-Wisp: “You really want to know? Nobody stays long enough to ask.”\n\nHer flame brightens."
+  },
+  {
+    "group": "nodes",
+    "key": "blue_solo",
+    "title": "The Will-o’-Wisp’s Soliloquy",
+    "before": "“There’s not much to see in here.”\n\n“I’ve heard there are trees outside. And rivers. And stars that don’t disappear when you touch them.”\n\n“But I’ve never seen any of them.”\n\n“Sometimes I dream about a forest full of flowers. I don’t know if it’s real. So I sing about it instead.”\n\nShe plucks a single string.\n\n“I don’t even remember how I got here.”\n\n“Do you think I did something bad?”\n\nBeyond the glass, a doorway glows red. For a moment, another passage shimmers in the mist.",
+    "after": "Will-o’-Wisp: “I dream of trees, rivers, stars and a forest full of flowers. I sing about them instead.”\n\n“I don’t remember how I got here. Did I do something bad?”\n\nA doorway glows beyond the glass; a faint passage may shimmer."
+  },
+  {
+    "group": "nodes",
+    "key": "purple_truth",
+    "title": "Keep Listening — The Truth",
+    "before": "The Basilisk waits for an accusation. None comes.\n\n“Then perhaps you are ready to hear the rest.”\n\n“The little Will-o’-Wisp possesses a power she cannot control. She does not mean to harm anyone. I believe that. But intent does not always matter.”\n\n“Her songs can draw the breath from living things. Her sorrow can drain the warmth from an entire room.”\n\n“And the Fire Sprite... His anger feeds the very flames he commands.”\n\n“Alone, they are dangerous. Together, their powers could consume the world beyond these walls.”\n\n“I tried to warn them. The Fire Sprite called me a tyrant. The little flame did not understand. So I built this prison.”\n\n“The spell would not hold unless someone remained to guard it. So I stayed. I bound myself to the very prison I created.”\n\n“Perhaps that makes me a monster. Perhaps it makes me a coward. But the world outside still turns. And that is enough.”\n\nA narrow seam of white light appears behind him. He reveals a chipped fang.\n\n“Take what you came for, if you must. But choose carefully.”",
+    "after": "Basilisk: “Her songs steal breath; her sorrow steals warmth. His anger feeds his fire. Together, they could destroy the world outside.”\n\n“They ignored my warnings. I built this prison and stayed to keep its spell intact. Call me a monster, but the world still turns.”\n\nHe reveals a chipped fang. “Choose carefully.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_memories_m0",
+    "title": "The Tablet’s Memories",
+    "before": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 0/3.",
+    "after": "UNKNOWN VOICE: “See what each prisoner could not.”\n\nChoose a memory. View all three in any order; progress is saved here.\nMemories viewed: 0/3."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_exit_m0",
+    "title": "Exit the Guild",
+    "before": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+    "after": "GNOLL: “Suit yourself.”\n\nYou return to the white chamber. The tablet awaits."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_exit_m1",
+    "title": "Exit the Guild",
+    "before": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+    "after": "GNOLL: “Suit yourself.”\n\nYou return to the white chamber. The tablet awaits."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_exit_m2",
+    "title": "Exit the Guild",
+    "before": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+    "after": "GNOLL: “Suit yourself.”\n\nYou return to the white chamber. The tablet awaits."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_exit_m4",
+    "title": "Exit the Guild",
+    "before": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+    "after": "GNOLL: “Suit yourself.”\n\nYou return to the white chamber. The tablet awaits."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_exit_m3",
+    "title": "Exit the Guild",
+    "before": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+    "after": "GNOLL: “Suit yourself.”\n\nYou return to the white chamber. The tablet awaits."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_exit_m5",
+    "title": "Exit the Guild",
+    "before": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+    "after": "GNOLL: “Suit yourself.”\n\nYou return to the white chamber. The tablet awaits."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_exit_m6",
+    "title": "Exit the Guild",
+    "before": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+    "after": "GNOLL: “Suit yourself.”\n\nYou return to the white chamber. The tablet awaits."
+  },
+  {
+    "group": "nodes",
+    "key": "guild_exit_m7",
+    "title": "Exit the Guild",
+    "before": "GNOLL: “Suit yourself. Don’t say I never offered.”\n\nYou step back into the white chamber. There, the stone tablet awaits your questions.",
+    "after": "GNOLL: “Suit yourself.”\n\nYou return to the white chamber. The tablet awaits."
+  },
+  {
+    "group": "nodes",
+    "key": "memory_fire_m0",
+    "title": "Memory — Fire Sprite",
+    "before": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+    "after": "FIRE SPRITE: “I could light the whole forest!”\n\nWISP: “Beautiful! Make them bigger!”\n\nHer song swells his flames. Branches blacken.\n\nFIRE SPRITE: “Wait… enough!”\n\nUNKNOWN VOICE: “He remembered lost freedom, not the anger that made his fire uncontrollable.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_fire_m1",
+    "title": "Memory — Fire Sprite",
+    "before": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+    "after": "FIRE SPRITE: “I could light the whole forest!”\n\nWISP: “Beautiful! Make them bigger!”\n\nHer song swells his flames. Branches blacken.\n\nFIRE SPRITE: “Wait… enough!”\n\nUNKNOWN VOICE: “He remembered lost freedom, not the anger that made his fire uncontrollable.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_fire_m2",
+    "title": "Memory — Fire Sprite",
+    "before": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+    "after": "FIRE SPRITE: “I could light the whole forest!”\n\nWISP: “Beautiful! Make them bigger!”\n\nHer song swells his flames. Branches blacken.\n\nFIRE SPRITE: “Wait… enough!”\n\nUNKNOWN VOICE: “He remembered lost freedom, not the anger that made his fire uncontrollable.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_fire_m4",
+    "title": "Memory — Fire Sprite",
+    "before": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+    "after": "FIRE SPRITE: “I could light the whole forest!”\n\nWISP: “Beautiful! Make them bigger!”\n\nHer song swells his flames. Branches blacken.\n\nFIRE SPRITE: “Wait… enough!”\n\nUNKNOWN VOICE: “He remembered lost freedom, not the anger that made his fire uncontrollable.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_fire_m3",
+    "title": "Memory — Fire Sprite",
+    "before": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+    "after": "FIRE SPRITE: “I could light the whole forest!”\n\nWISP: “Beautiful! Make them bigger!”\n\nHer song swells his flames. Branches blacken.\n\nFIRE SPRITE: “Wait… enough!”\n\nUNKNOWN VOICE: “He remembered lost freedom, not the anger that made his fire uncontrollable.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_fire_m5",
+    "title": "Memory — Fire Sprite",
+    "before": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+    "after": "FIRE SPRITE: “I could light the whole forest!”\n\nWISP: “Beautiful! Make them bigger!”\n\nHer song swells his flames. Branches blacken.\n\nFIRE SPRITE: “Wait… enough!”\n\nUNKNOWN VOICE: “He remembered lost freedom, not the anger that made his fire uncontrollable.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_fire_m6",
+    "title": "Memory — Fire Sprite",
+    "before": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+    "after": "FIRE SPRITE: “I could light the whole forest!”\n\nWISP: “Beautiful! Make them bigger!”\n\nHer song swells his flames. Branches blacken.\n\nFIRE SPRITE: “Wait… enough!”\n\nUNKNOWN VOICE: “He remembered lost freedom, not the anger that made his fire uncontrollable.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_fire_m7",
+    "title": "Memory — Fire Sprite",
+    "before": "You touch the flame on the tablet. The room dissolves into a forest from long ago.\n\nThe Fire Sprite laughs as he sends sparks into the night sky.\n\nFIRE SPRITE: “I could light up the whole forest if I wanted!”\n\nThe Wisp watches in fascination. “That’s beautiful! Can you make them bigger?”\n\n“Bigger? Of course I can!” His flames rise. The Wisp hums and the sparks swell with her song.\n\n“See? Nothing can stop us!” But branches blacken and the flames spread out of control.\n\n“Wait... That’s enough.”\n\nUNKNOWN VOICE: “He remembered freedom and the serpent who took it. But he did not remember the moment his anger made the fire impossible to contain.”",
+    "after": "FIRE SPRITE: “I could light the whole forest!”\n\nWISP: “Beautiful! Make them bigger!”\n\nHer song swells his flames. Branches blacken.\n\nFIRE SPRITE: “Wait… enough!”\n\nUNKNOWN VOICE: “He remembered lost freedom, not the anger that made his fire uncontrollable.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_basilisk_m0",
+    "title": "Memory — Basilisk",
+    "before": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+    "after": "Fire and freezing mist spread toward a village.\n\nBASILISK: “Stop! Both of you!”\n\nNeither hears. He forms a glass prism around them, but it cracks.\n\n“A lock needs a keeper.”\n\nHe enters; the crack closes.\n\nUNKNOWN VOICE: “He took their freedom, and sacrificed his own.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_basilisk_m1",
+    "title": "Memory — Basilisk",
+    "before": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+    "after": "Fire and freezing mist spread toward a village.\n\nBASILISK: “Stop! Both of you!”\n\nNeither hears. He forms a glass prism around them, but it cracks.\n\n“A lock needs a keeper.”\n\nHe enters; the crack closes.\n\nUNKNOWN VOICE: “He took their freedom, and sacrificed his own.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_basilisk_m2",
+    "title": "Memory — Basilisk",
+    "before": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+    "after": "Fire and freezing mist spread toward a village.\n\nBASILISK: “Stop! Both of you!”\n\nNeither hears. He forms a glass prism around them, but it cracks.\n\n“A lock needs a keeper.”\n\nHe enters; the crack closes.\n\nUNKNOWN VOICE: “He took their freedom, and sacrificed his own.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_basilisk_m4",
+    "title": "Memory — Basilisk",
+    "before": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+    "after": "Fire and freezing mist spread toward a village.\n\nBASILISK: “Stop! Both of you!”\n\nNeither hears. He forms a glass prism around them, but it cracks.\n\n“A lock needs a keeper.”\n\nHe enters; the crack closes.\n\nUNKNOWN VOICE: “He took their freedom, and sacrificed his own.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_basilisk_m3",
+    "title": "Memory — Basilisk",
+    "before": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+    "after": "Fire and freezing mist spread toward a village.\n\nBASILISK: “Stop! Both of you!”\n\nNeither hears. He forms a glass prism around them, but it cracks.\n\n“A lock needs a keeper.”\n\nHe enters; the crack closes.\n\nUNKNOWN VOICE: “He took their freedom, and sacrificed his own.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_basilisk_m5",
+    "title": "Memory — Basilisk",
+    "before": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+    "after": "Fire and freezing mist spread toward a village.\n\nBASILISK: “Stop! Both of you!”\n\nNeither hears. He forms a glass prism around them, but it cracks.\n\n“A lock needs a keeper.”\n\nHe enters; the crack closes.\n\nUNKNOWN VOICE: “He took their freedom, and sacrificed his own.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_basilisk_m6",
+    "title": "Memory — Basilisk",
+    "before": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+    "after": "Fire and freezing mist spread toward a village.\n\nBASILISK: “Stop! Both of you!”\n\nNeither hears. He forms a glass prism around them, but it cracks.\n\n“A lock needs a keeper.”\n\nHe enters; the crack closes.\n\nUNKNOWN VOICE: “He took their freedom, and sacrificed his own.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_basilisk_m7",
+    "title": "Memory — Basilisk",
+    "before": "You touch the serpent symbol. The memory opens on a forest under a red-and-blue sky.\n\nThe Basilisk watches flames and freezing mist spread toward the distant village.\n\nBASILISK: “Enough! Stop! Both of you!”\n\nNeither creature hears. The Fire Sprite cannot pull back his flames; the Wisp cries without understanding why.\n\n“If this continues, there will be nothing left.”\n\nThe Basilisk raises his head. Glass grows around the burning forest. A gleaming prism takes shape, enclosing three separate chambers.\n\nHe starts to turn away, but a crack forms in the cube.\n\n“A lock needs a keeper.”\n\nHe returns to the prism, imprisoning himself. The crack vanishes.\n\nUNKNOWN VOICE: “He was not innocent of taking their freedom. But he gave up his own to protect those outside.”",
+    "after": "Fire and freezing mist spread toward a village.\n\nBASILISK: “Stop! Both of you!”\n\nNeither hears. He forms a glass prism around them, but it cracks.\n\n“A lock needs a keeper.”\n\nHe enters; the crack closes.\n\nUNKNOWN VOICE: “He took their freedom, and sacrificed his own.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_wisp_m0",
+    "title": "Memory — Will-o’-Wisp",
+    "before": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+    "after": "The Wisp plays. Forest creatures fall asleep, their breathing slowing.\n\nWISP: “Why won’t you wake up?”\n\nHer tears spread freezing mist; nearby flames swell. The sky flashes white.\n\nUNKNOWN VOICE: “She remembered loneliness, never knowing her song harmed others or her fear fed the fire.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_wisp_m1",
+    "title": "Memory — Will-o’-Wisp",
+    "before": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+    "after": "The Wisp plays. Forest creatures fall asleep, their breathing slowing.\n\nWISP: “Why won’t you wake up?”\n\nHer tears spread freezing mist; nearby flames swell. The sky flashes white.\n\nUNKNOWN VOICE: “She remembered loneliness, never knowing her song harmed others or her fear fed the fire.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_wisp_m2",
+    "title": "Memory — Will-o’-Wisp",
+    "before": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+    "after": "The Wisp plays. Forest creatures fall asleep, their breathing slowing.\n\nWISP: “Why won’t you wake up?”\n\nHer tears spread freezing mist; nearby flames swell. The sky flashes white.\n\nUNKNOWN VOICE: “She remembered loneliness, never knowing her song harmed others or her fear fed the fire.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_wisp_m4",
+    "title": "Memory — Will-o’-Wisp",
+    "before": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+    "after": "The Wisp plays. Forest creatures fall asleep, their breathing slowing.\n\nWISP: “Why won’t you wake up?”\n\nHer tears spread freezing mist; nearby flames swell. The sky flashes white.\n\nUNKNOWN VOICE: “She remembered loneliness, never knowing her song harmed others or her fear fed the fire.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_wisp_m3",
+    "title": "Memory — Will-o’-Wisp",
+    "before": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+    "after": "The Wisp plays. Forest creatures fall asleep, their breathing slowing.\n\nWISP: “Why won’t you wake up?”\n\nHer tears spread freezing mist; nearby flames swell. The sky flashes white.\n\nUNKNOWN VOICE: “She remembered loneliness, never knowing her song harmed others or her fear fed the fire.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_wisp_m5",
+    "title": "Memory — Will-o’-Wisp",
+    "before": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+    "after": "The Wisp plays. Forest creatures fall asleep, their breathing slowing.\n\nWISP: “Why won’t you wake up?”\n\nHer tears spread freezing mist; nearby flames swell. The sky flashes white.\n\nUNKNOWN VOICE: “She remembered loneliness, never knowing her song harmed others or her fear fed the fire.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_wisp_m6",
+    "title": "Memory — Will-o’-Wisp",
+    "before": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+    "after": "The Wisp plays. Forest creatures fall asleep, their breathing slowing.\n\nWISP: “Why won’t you wake up?”\n\nHer tears spread freezing mist; nearby flames swell. The sky flashes white.\n\nUNKNOWN VOICE: “She remembered loneliness, never knowing her song harmed others or her fear fed the fire.”"
+  },
+  {
+    "group": "nodes",
+    "key": "memory_wisp_m7",
+    "title": "Memory — Will-o’-Wisp",
+    "before": "You touch the little blue light. The forest appears, covered in silver mist.\n\nThe Wisp plays her harp as small creatures gather around.\n\nWISP: “Do you like it? I knew you’d like it.”\n\nOne by one, the creatures fall into an unnatural sleep, their breathing slowing.\n\n“Hello? Why won’t you wake up?” Her flame trembles and she cries. Cold mist spreads through the trees.\n\nIn the distance the Sprite’s flames rise. Mist and fire meet; the sky flashes white.\n\nUNKNOWN VOICE: “She remembered only the loneliness that followed. She never understood why the others fell silent. Nor how her fear strengthened the flames nearby.”",
+    "after": "The Wisp plays. Forest creatures fall asleep, their breathing slowing.\n\nWISP: “Why won’t you wake up?”\n\nHer tears spread freezing mist; nearby flames swell. The sky flashes white.\n\nUNKNOWN VOICE: “She remembered loneliness, never knowing her song harmed others or her fear fed the fire.”"
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_memories_m1",
+    "title": "The Tablet’s Memories",
+    "before": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 1/3.",
+    "after": "UNKNOWN VOICE: “See what each prisoner could not.”\n\nChoose a memory. Progress is saved here.\nMemories viewed: 1/3."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_memories_m2",
+    "title": "The Tablet’s Memories",
+    "before": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 1/3.",
+    "after": "UNKNOWN VOICE: “See what each prisoner could not.”\n\nChoose a memory. Progress is saved here.\nMemories viewed: 1/3."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_memories_m4",
+    "title": "The Tablet’s Memories",
+    "before": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 1/3.",
+    "after": "UNKNOWN VOICE: “See what each prisoner could not.”\n\nChoose a memory. Progress is saved here.\nMemories viewed: 1/3."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_memories_m3",
+    "title": "The Tablet’s Memories",
+    "before": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 2/3.",
+    "after": "UNKNOWN VOICE: “See what each prisoner could not.”\n\nChoose a memory. Progress is saved here.\nMemories viewed: 2/3."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_memories_m5",
+    "title": "The Tablet’s Memories",
+    "before": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 2/3.",
+    "after": "UNKNOWN VOICE: “See what each prisoner could not.”\n\nChoose a memory. Progress is saved here.\nMemories viewed: 2/3."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_memories_m6",
+    "title": "The Tablet’s Memories",
+    "before": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 2/3.",
+    "after": "UNKNOWN VOICE: “See what each prisoner could not.”\n\nChoose a memory. Progress is saved here.\nMemories viewed: 2/3."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_memories_m7",
+    "title": "The Tablet’s Memories",
+    "before": "A pale stone tablet hangs between three glass walls. Across its surface shimmer the symbols of a flame, a coiled serpent, and a little blue light.\n\nUNKNOWN VOICE: “To understand this prison, you must see what each prisoner could not.”\n\n“Choose a memory.”\n\nView all three in any order. Each memory remains completed when you return.\n\nMemories viewed: 3/3.",
+    "after": "UNKNOWN VOICE: “You have seen all three perspectives.”\n\nMemories viewed: 3/3."
+  },
+  {
+    "group": "nodes",
+    "key": "hidden_observe_m7",
+    "title": "Observe — The Whole Truth",
+    "before": "All three symbols on the tablet glow.\n\nYou remember the Sprite’s laughter, the Wisp’s song, and the Basilisk’s warning.\n\nUNKNOWN VOICE: “Anger. Fear. Sacrifice. Each remembered a different truth, but only together do they reveal what happened.”\n\nThe walls turn transparent. A small stone tablet lies on the floor. Farther along, a thin fracture runs through the wall.",
+    "after": "The three symbols glow.\n\nUNKNOWN VOICE: “Anger. Fear. Sacrifice. Together, their truths reveal what happened.”\n\nA tablet lies beneath a coin slot. A fracture marks the glass."
+  },
+  {
+    "group": "outcomes",
+    "key": "perished",
+    "title": "You have perished",
+    "before": "The prism has claimed another traveler. Return to the newsletter before trying again.",
+    "after": "The prism has claimed another Traveler. Return to the newsletter to try again."
+  },
+  {
+    "group": "outcomes",
+    "key": "basic",
+    "title": "Not Every Treasure Needs to Shine",
+    "before": "You ignore both doors and examine the ground. A small piece of coal lies among the ashes.\n\nYou pick it up. CRACK. The entire prism shatters, and you find yourself beneath the plum blossoms with a Coal Chunk in your palm.",
+    "after": "You lift a Coal Chunk from the ashes. CRACK! You return beneath the plum blossoms, coal in hand."
+  },
+  {
+    "group": "outcomes",
+    "key": "medium",
+    "title": "Even Sorrow Can Leave Something Beautiful",
+    "before": "You lower the harp and gently wipe the Will-o’-Wisp’s tears. Cold droplets gather into a small bottle nearby.\n\n“You can keep those, if you’d like. I have plenty.”\n\nYou take the bottle. The glass room shatters, and you return to the plum blossom forest with Fairy Tears.",
+    "after": "You wipe the Wisp’s tears. They gather in a bottle.\n\n“You can keep those. I have plenty.”\n\nThe glass shatters. You return with Fairy Tears."
+  },
+  {
+    "group": "outcomes",
+    "key": "good",
+    "title": "Not All Monsters Are What They Seem",
+    "before": "The Basilisk lowers his head, keeping his eyes concealed. With a slow movement, he breaks away the chipped fang.\n\n“A piece of a monster. Or perhaps something else. That depends on how you choose to see it.”\n\nYou take the fang. The prism fractures, and you return to the forest.",
+    "after": "The Basilisk offers his chipped fang.\n\n“A piece of a monster—or something else. It depends how you see it.”\n\nThe prism fractures. You return with the fang."
+  },
+  {
+    "group": "outcomes",
+    "key": "rare",
+    "title": "Every Perspective Matters",
+    "before": "You lift the old slab from the floor. Three figures are carved into it: a flame, a serpent, and a blue light.\n\nCRACK. The Observation Room splits into shards. You find yourself under the plum blossoms, the tablet safe in your hands.\n\n“Some truths can only be understood when every perspective is seen.”",
+    "after": "You lift the tablet, carved with a flame, serpent and blue light. The room shatters.\n\n“Some truths need every perspective.”\n\nYou return with the tablet."
+  },
+  {
+    "group": "outcomes",
+    "key": "legendary",
+    "title": "Some Lights Are Meant to Be Shared",
+    "before": "You spend one Guild coin at the mysterious slot. A tiny, translucent echo of the real Wisp separates from her blue flame.\n\nWISP: “Oh! She’s going somewhere! Will you tell her what the outside world is like?”\n\nThe harmless ghost floats to your shoulder, and the prism dissolves into light. The real Wisp, Sprite and Basilisk stay imprisoned.\n\nYou have earned a spectral companion.",
+    "after": "You spend one Guild coin. A harmless echo of the Wisp floats to your shoulder.\n\nWISP: “Tell her what the outside world is like!”\n\nThe prism dissolves. The three prisoners remain inside; you return with a spectral companion."
+  }
+];
+'use strict';
+// Only approved descriptions are changed. The server's current draft is the base.
+const $=id=>document.getElementById(id);
+const supa=window.ADVENTURE_SUPABASE_CONFIG;
+const db=supa&&window.supabase?.createClient(supa.url,supa.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const isPlum=c=>c?.title?.trim().toLowerCase()==='plum blossom prism'&&c?.nodes;
+let loaded=null,busy=false;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function canonical(o){if(Array.isArray(o))return '['+o.map(canonical).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canonical(o[k])).join(',')+'}';return JSON.stringify(o)}
+const norm=s=>typeof s==='string'?s.replace(/\r\n?/g,'\n').trim():s;
+function classify(c,entry){const obj=c?.[entry.group]?.[entry.key];if(!obj||typeof obj.description!=='string')return 'missing';if(norm(obj.description)===norm(entry.after))return 'already';if(norm(obj.description)===norm(entry.before))return 'matched';return 'conflict'}
+function apply(c,entries,chosen){const result=clone(c);for(const e of entries){const k=e.group+':'+e.key;const status=classify(c,e);if(status==='matched'||(status==='conflict'&&chosen.has(k)))result[e.group][e.key].description=e.after;}return result}
+function omitDescriptions(c){const copy=clone(c);for(const e of CHANGES){const item=copy[e.group]?.[e.key];if(item)delete item.description;}return copy;}
+function notify(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
+async function authorize(){if(!db)throw Error('Supabase is unavailable. Open this tool from the deployed GitHub Pages site.');const {data,error}=await db.auth.getUser();if(error||!data?.user)return false;const r=await db.rpc('is_quest_admin');if(r.error)throw r.error;return r.data===true;}
+async function liveRead(){const r=await db.rpc('quest_get_live_edition');if(r.error)throw r.error;return r.data}
+async function fetchDraft(id){const r=await db.from('quest_studio_editions').select('draft_config').eq('edition_id',id).maybeSingle();if(r.error)throw r.error;const c=r.data?.draft_config;if(!isPlum(c))throw Error('The saved draft is missing or is not Plum Blossom Prism. Initialize or load the correct edition in Studio first.');return c;}
+function lock(v){busy=v;for(const id of ['load','save','backup','loginButton'])$(id).disabled=v||((id==='save'||id==='backup')&&!loaded)}
+function guard(f){return async(...args)=>{if(busy)return;lock(true);try{await f(...args)}catch(e){notify(e?.message||String(e),true)}finally{lock(false)}}}
+function make(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function addText(parent,heading,text){const d=make('div');d.append(make('h4',heading),make('p',text??'—'));parent.append(d)}
+function render(){const {draft,live,edition}=loaded;const stats={matched:0,already:0,conflict:0,missing:0};const groups={};for(const e of CHANGES){const status=classify(draft,e);stats[status]++;(groups[status]??=[]).push(e)}
+ $('editionName').textContent=`${draft.title} · ${edition} · current public release ${live.release_version??'unknown'}`;
+ $('summary').textContent=`${stats.matched} ready to shorten · ${stats.already} already updated · ${stats.conflict} changed since review · ${stats.missing} missing`;
+ const warnings=[];if(canonical(omitDescriptions(draft))!==canonical(omitDescriptions(live.config)))warnings.push('The saved draft differs from the current live release outside the reviewed descriptions. This tool preserves those differences. Review them in Studio before publishing: publication may include earlier unpublished edits.');
+ if(stats.conflict)warnings.push('Changed descriptions are not selected by default. Compare the current wording with the approved draft, and explicitly select only the descriptions you want to replace.');
+ if(stats.missing)warnings.push('Missing scenes/endings will not be created or replaced.');
+ $('warnings').textContent=warnings.join('\n\n')||'No unrelated draft changes detected against the active public release.';
+ const root=$('review');root.replaceChildren();
+ for(const status of ['conflict','missing','matched','already']){if(!groups[status]?.length)continue;const section=make('details');section.open=status==='conflict'||status==='missing';section.append(make('summary',`${({conflict:'Needs your review',missing:'Missing — skipped',matched:'Approved replacements',already:'Already shortened'})[status]} (${groups[status].length})`));
+ for(const e of groups[status]){const item=make('article');const key=e.group+':'+e.key;item.append(make('h3',e.title+' · '+e.key));const current=draft[e.group]?.[e.key]?.description;
+ if(status==='conflict'){const label=make('label');const check=make('input');check.type='checkbox';check.dataset.entry=key;label.append(check,document.createTextNode(' Replace this changed description with the approved wording'));item.append(label);}
+ if(status==='missing'){item.append(make('p','No matching description in the current draft. It will be left alone.'));}
+ else {const cols=make('div');cols.className='compare';addText(cols,'Current saved draft',current);addText(cols,'Approved shorter dialogue',e.after);item.append(cols);if(status==='conflict'){const extra=make('details');extra.append(make('summary','Original review wording'),make('p',e.before));item.append(extra)}}section.append(item);}root.append(section);}
+ $('workspace').hidden=false;lock(false);
+}
+async function load(){loaded=null;$('workspace').hidden=true;if(!await authorize()){$('login').hidden=false;notify('Sign in with your existing Quest administrator account.');return;}$('login').hidden=true;
+ const live=await liveRead();if(!isPlum(live?.config)||!live.edition_id)throw Error('Plum Blossom Prism is not the active public release. No draft changes were made.');const draft=await fetchDraft(live.edition_id);
+ loaded={edition:live.edition_id,live,draft};render();notify('Draft loaded. Nothing has been changed or published.');}
+function downloadBackup(c,edition){const a=make('a');const url=URL.createObjectURL(new Blob([JSON.stringify({edition_id:edition,config:c,kind:'pre-concise-draft-backup'},null,2)],{type:'application/json'}));a.href=url;a.download='quest-'+edition+'-before-concise-dialogue.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+$('backup').onclick=guard(async()=>{if(loaded)downloadBackup(loaded.draft,loaded.edition)});
+$('load').onclick=guard(load);
+$('loginForm').onsubmit=guard(async e=>{e.preventDefault();if(!db)throw Error('Supabase unavailable.');const r=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('password').value='';if(r.error)throw r.error;await load()});
+$('save').onclick=guard(async()=>{if(!loaded)return;if(!await authorize())throw Error('Administrator session expired. Reload and sign in.');const {draft,edition}=loaded;
+ const selected=new Set([...$('review').querySelectorAll('input[data-entry]:checked')].map(x=>x.dataset.entry));const next=apply(draft,CHANGES,selected);const changed=CHANGES.filter(e=>draft[e.group]?.[e.key]?.description!==next[e.group]?.[e.key]?.description).length;
+ if(!changed){notify('There are no selected changes to save.');return;}
+ if(canonical(omitDescriptions(draft))!==canonical(omitDescriptions(next)))throw Error('Unexpected non-dialogue change. Save stopped.');
+ if(!confirm(`Save ${changed} shortened descriptions to the Plum Blossom draft? A backup will be downloaded. Nothing will be published yet.`))return;
+ const fresh=await fetchDraft(edition);if(canonical(fresh)!==canonical(draft))throw Error('The server draft changed since loading. Nothing was saved. Reload the draft and review again.');
+ downloadBackup(fresh,edition);
+ const r=await db.rpc('quest_studio_save_draft',{p_edition_id:edition,p_draft_config:next,p_approve:false});if(r.error)throw r.error;
+ const verified=await fetchDraft(edition);if(canonical(verified)!==canonical(next)){loaded=null;$('workspace').hidden=true;throw Error('Save returned, but the server draft differs from the submitted draft. Do not publish yet. Check Studio and the downloaded backup.');}
+ loaded.draft=verified;render();notify(`Saved and verified ${changed} descriptions. No public changes yet. Reload Studio, preview the draft, then approve and publish it.`);});
+guard(load)();
+
+</script></body></html>
