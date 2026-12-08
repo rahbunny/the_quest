@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="quest-edition-loading">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#171b22" />
-  <title>The Autumn Castle — Adventure v1.4</title>
+  <title>The Quest</title>
   <link rel="stylesheet" href="styles.css?v=plum-candidate-20261206" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,8 +16,21 @@
   <link rel="stylesheet" href="mobile-polish.css?v=1" />
   <link rel="stylesheet" href="compact-gameplay.css?v=20261207" />
   <link rel="stylesheet" href="edition-theme.css?v=adaptive1" />
+  <style>
+    html.quest-edition-loading {background:#171b22;color:#f5e9cf}
+    html.quest-edition-loading #app,html.quest-edition-loading #home-tutorial,html.quest-edition-loading #tutorial-toggle,html.quest-edition-loading #tutorial-backdrop {visibility:hidden!important}
+    #quest-edition-loading {display:none}
+    html.quest-edition-loading #quest-edition-loading {display:grid;position:fixed;inset:0;place-content:center;text-align:center;background:#171b22;color:#f5e9cf;font:16px monospace;padding:24px;z-index:1000}
+    #quest-edition-loading button {margin:16px auto 0;padding:10px 18px;color:inherit;background:#333b45;border:1px solid #888;cursor:pointer}
+    #quest-edition-loading button[hidden]{display:none}
+    html.quest-edition-loading #quest-maintenance-screen {z-index:1001!important}
+    #question-description,#question-description span {white-space:pre-wrap!important}
+    .hub-forest.reward-reveal-active {background:var(--night,#171b22)!important;background-image:none!important}
+    .hub-forest.reward-reveal-active::before,.hub-forest.reward-reveal-active::after,.hub-forest.reward-reveal-active .panorama,.hub-forest.reward-reveal-active .hub-mist {display:none!important}
+  </style>
 </head>
 <body>
+  <div id="quest-edition-loading" role="status"><span id="quest-loading-message">✦ THE QUEST<br><br>Preparing your adventure…</span><button id="quest-loading-retry" type="button" hidden>Refresh</button></div>
   <main id="app" class="game-shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">✦</span><span>MONTHLY ADVENTURE</span></div>
@@ -166,14 +179,41 @@
     <div class="home-map-heading"><h2 id="home-map-title">WORLD MAP</h2><button id="home-map-close" class="secondary-button" type="button" aria-label="Close world map">✕</button></div>
     <div id="home-map-content"></div>
   </dialog>
-  <script src="dialogue-fonts.js?v=compact-20261207"></script>
+  <script src="dialogue-fonts.js?v=studio-spacing-2"></script>
   <script src="plum-atmosphere.js?v=visual-tools-1"></script>
   <script src="studio-layout.js?v=visual-tools-1"></script>
   <script src="edition-theme.js?v=adaptive1"></script>
-  <script src="game.js?v=adaptive1"></script>
+  <script src="game.js?v=ending-cleanup-2"></script>
   <script src="studio-rotunda.js?v=adaptive1"></script>
   <script src="rotunda-art.js?v=adaptive1"></script>
   <script src="mobile-polish.js?v=adaptive1"></script>
+  <script>
+  (()=>{
+    const api=window.adventureQuest, root=document.documentElement;
+    const fail=()=>{document.getElementById('quest-loading-message').textContent='The adventure could not load. Please refresh to try again.';document.getElementById('quest-loading-retry').hidden=false;};
+    document.getElementById('quest-loading-retry').onclick=()=>location.reload();
+    if(!api?.loadActiveEdition){fail();return;}
+    const load=api.loadActiveEdition.bind(api);let initial;
+    const timeout=setTimeout(fail,20000);
+    async function prepare(){
+      const edition=await load();
+      // No published edition is not a safe reason to show the old Autumn fallback.
+      if(!edition?.config?.nodes)throw Error('Published edition unavailable');
+      const config=edition.config;
+      const art=config.theme?.scenes?.[config.start_node]||config.nodes[config.start_node]?.presentation?.background;
+      if(art){const img=new Image();img.src=art;await Promise.race([img.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);}
+      clearTimeout(timeout);
+      root.classList.remove('quest-edition-loading');
+      document.dispatchEvent(new Event('quest-edition-ready'));
+      return edition;
+    }
+    api.loadActiveEdition=function(...args){
+      if(!root.classList.contains('quest-edition-loading'))return load(...args);
+      if(!initial)initial=prepare().catch(err=>{clearTimeout(timeout);fail();throw err;});
+      return initial;
+    };
+  })();
+  </script>
   <script src="auth.js?v=retry-cloaks-20261205"></script>
    
 <script>
@@ -253,12 +293,12 @@
     // Start closed, then appear after 2 seconds.
     panel.classList.add('tutorial-hidden');
 
-    setTimeout(() => {
+    function scheduleTutorial(){setTimeout(() => {
       const home = document.getElementById('screen-home');
-      if (home && home.classList.contains('active')) {
-        openTutorial();
-      }
-    }, 2000);
+      if (home && home.classList.contains('active')) openTutorial();
+    }, 2000);}
+    if(document.documentElement.classList.contains('quest-edition-loading')) document.addEventListener('quest-edition-ready',scheduleTutorial,{once:true});
+    else scheduleTutorial();
 
     close.addEventListener('click', closeTutorial);
     gotIt.addEventListener('click', closeTutorial);

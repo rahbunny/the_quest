@@ -546,22 +546,16 @@ async function finish(outcome){
     await playCustomDeathScene(state.pendingDeathScene);
     await playPerishScene();
   }
-  // A short interlude BEFORE the 5-second prize reveal.
-  showScreen('hub');
+  // No generic fate interlude. Successful runs retain the reward reveal.
+  clearTimeout(state.fateTimer); clearTimeout(state.accountPromptTimer);
+  $('fate-cutscene').classList.add('hidden');
+  if(outcome==='perished'){openHub();return;}
   $('hub-main').classList.add('hidden');
   $('hub-modal').classList.add('hidden');
-  $('fate-cutscene').classList.remove('hidden');
-  clearTimeout(state.fateTimer); clearTimeout(state.accountPromptTimer);
-  state.fateTimer=setTimeout(()=>{
-    $('fate-cutscene').classList.add('hidden');
-    showRewardPreview();
-    // After the reward reveal, automatically open the next destination:
-    // successful runs go to Guild assignment; perished runs go to Share.
-    state.accountPromptTimer=setTimeout(()=>{
-      openHub();
-      showHubPanel(outcome==='perished'?'share':'guild');
-    },5000);
-  },2700);
+  document.querySelector('.hub-forest')?.classList.add('reward-reveal-active');
+  showRewardPreview();
+  showScreen('hub');
+  state.accountPromptTimer=setTimeout(()=>openHub(),5000);
 }
 function showRewardPreview(){
   const out=EDITION.outcomes[state.outcome];
@@ -584,6 +578,7 @@ function showAccount(){
 }
 // Authentication form handling is implemented in auth.js.
 function openHub(){
+  document.querySelector('.hub-forest')?.classList.remove('reward-reveal-active');
   const out=EDITION.outcomes[state.outcome];
   $('hub-main').classList.remove('hidden');
   $('hub-modal').classList.remove('hidden');
