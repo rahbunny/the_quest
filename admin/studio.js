@@ -36,7 +36,7 @@ function ensureCast(){
   ];
  }
 }
-const PALETTE_LABELS={ink:'Main text',muted:'Muted text',panel:'Question panel',gold:'Gold highlight',moss:'Moss green',line:'Borders',night:'Night backdrop',rust:'Rust / buttons'};
+const PALETTE_LABELS={night:'Page and Rotunda background',panel:'Cards and dialogue panels',ink:'Main text',muted:'Secondary text',rust:'Primary buttons',moss:'Secondary buttons',gold:'Highlights and rewards',line:'Borders and dividers'};
 function assetSrc(path){if(!path)return '';const value=String(path);return value.startsWith('assets/')?'../'+value:value;}
 function enrichMissing(target,defaults){let changed=false;if(!target||typeof target!=='object')return false;for(const [key,value] of Object.entries(defaults)){if(target[key]===undefined||target[key]===null){target[key]=clone(value);changed=true;}else if(value&&typeof value==='object'&&!Array.isArray(value)&&typeof target[key]==='object'&&!Array.isArray(target[key]))changed=enrichMissing(target[key],value)||changed;}return changed;}
 async function autumnDefaults(){const response=await fetch('autumn-template.json',{cache:'no-store'});if(!response.ok)throw Error('Autumn template could not be loaded');return response.json();}
@@ -243,7 +243,9 @@ function removeCastCharacter(){
  mark();renderCast();renderNode();
 }
 function renderPalette(){const container=$('palette-editor');container.innerHTML='';config.theme.palette ||= clone(AUTUMN_PALETTE);
-for(const [key,label] of Object.entries(PALETTE_LABELS)){const field=document.createElement('label');field.textContent=label;const input=document.createElement('input');input.type='color';input.value=/^#[0-9a-fA-F]{6}$/.test(config.theme.palette[key])?config.theme.palette[key]:AUTUMN_PALETTE[key];input.addEventListener('input',()=>{config.theme.palette[key]=input.value;mark();});field.append(input);container.append(field);}}
+const sample=document.createElement('div');sample.style.cssText='grid-column:1/-1;padding:14px;border:2px solid;display:grid;gap:8px';
+function preview(){const p=window.QuestTheme.resolve(config,edition),r=window.QuestTheme.readable;sample.style.background=p.night;sample.style.color=r(p.ink,p.night);sample.style.borderColor=p.line;sample.innerHTML='';for(const title of ['Decision scene','Rotunda · Share / Guild / Items / Map']){const card=document.createElement('div');card.style.cssText='padding:12px;border:1px solid '+p.line+';background:'+p.panel+';color:'+r(p.ink,p.panel);const h=document.createElement('strong');h.textContent=title;h.style.color=r(p.gold,p.panel);card.append(h);const text=document.createElement('p');text.textContent='A new adventure awaits.';text.style.color=r(p.muted,p.panel);card.append(text);for(const [label,k] of [['Continue','rust'],['Explore','moss']]){const btn=document.createElement('span');btn.textContent=label;btn.style.cssText='display:inline-block;margin:3px;padding:8px;border:1px solid '+p.line+';background:'+p[k]+';color:'+r(p.ink,p[k]);card.append(btn)}sample.append(card)}}
+for(const [key,label] of Object.entries(PALETTE_LABELS)){const field=document.createElement('label');field.textContent=label;const input=document.createElement('input');input.type='color';input.value=window.QuestTheme.resolve(config,edition)[key];input.addEventListener('input',()=>{config.theme.palette[key]=input.value;mark();preview();});field.append(input);container.append(field);}container.append(sample);preview();}
 function renderAppearance(){config.appearance ||= clone(DEFAULT_APPEARANCE);$('squirrel-chance').value=Math.round((config.appearance.squirrel_chance??0.55)*100);$('shadow-chance').value=Math.round((config.appearance.shadow_fight_chance??0.1)*100);}
 
 function renderRotundaBackgrounds(){
