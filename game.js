@@ -303,6 +303,8 @@ async function startGame(){
   choiceInProgress=false; finishInProgress=false;
   state.nodeId=ACTIVE_STUDIO_CONFIG?.start_node||'start'; state.decisions=0; state.startedAt=Date.now(); state.completedAt=0; state.outcome=null; state.history=[]; state.pendingDeathScene=null; state.restoredCompletion=false;
   state.shadowRouteAvailable = window.adventureQuest.shadowEnabled;
+  window.QuestAnalytics?.start(ACTIVE_EDITION_ID,window.adventureQuest.currentRelease?.(),window.adventureQuest.isReplayAttempt());
+  if(window.adventureQuest.currentRun?.()?.retryAfterNewsletter)window.QuestAnalytics?.action('newsletter_retry');
   showNode();
 }
 // Plum Blossom: colored doors are single-use within an attempt.
@@ -402,6 +404,7 @@ function showNode(){
   });
   if(node.ending){state.pendingDeathScene=node.ending==='perished'?(node.deathScene||null):null;finish(node.ending);return;}
   showScreen('question');
+  window.QuestAnalytics?.scene(state.nodeId,choices.filter(a=>!plumDoorBlocked(a)).map(a=>({label:a.label,target:a.ending?'!'+a.ending:a.next})));
   choiceInProgress=false; // Only the next visible scene can accept a decision.
   if(!document.body.classList.contains('plum-live-edition')) spawnRouteAmbience();
   renderHiddenCoinChoice();
@@ -451,6 +454,7 @@ function renderHiddenCoinChoice(){
     let collected=false;
     try{
       const result=await window.adventureQuest.collectPathCoin(state.history);
+      if(result.awarded)window.QuestAnalytics?.action('coin_collected');
       collected=!!(result.awarded||result.already_collected);
       note.textContent=result.awarded?`+1 Guild coin! Balance: ${result.balance}`:`You already collected this edition’s coin. Balance: ${result.balance}`;
       button.textContent='Coin collected';
@@ -490,6 +494,7 @@ async function renderGuildSceneChoices(node){
       choiceInProgress=true;const buttons=[...host.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);note.textContent='The Guild keeper considers your request…';
       try{
         const result=await window.adventureQuest.buyGuildHint(state.history);
+        if(!result.already_purchased)window.QuestAnalytics?.action('hint_bought');
         if(state.nodeId!==sceneId)return;
         note.textContent=`${result.target_tier||'NEXT TIER'} HINT: ${result.hint||'No hint is available.'}`;
         buy.textContent='Hint revealed';
@@ -504,10 +509,11 @@ async function renderGuildSceneChoices(node){
 }
 function chooseAnswer(answer){
   if(choiceInProgress || finishInProgress) return;
-  if(plumDoorBlocked(answer)){showPlumDoorNotice();return;}
+  if(plumDoorBlocked(answer)){window.QuestAnalytics?.blocked(state.nodeId,answer.label,answer.next);showPlumDoorNotice();return;}
   choiceInProgress=true;
   // Disable choices immediately, before the two-second lantern animation.
   document.querySelectorAll('#answers .answer-button').forEach(button=>{ button.disabled=true; });
+  window.QuestAnalytics?.choice(state.nodeId,answer.label,answer.ending?'!'+answer.ending:answer.next);
   state.history.push({node:state.nodeId,choice:answer.label}); state.decisions++;
   if(answer.ending){state.pendingDeathScene=answer.ending==='perished'?(answer.deathScene||null):null;finish(answer.ending);return;}
   if(!answer.next || !EDITION.nodes[answer.next]){finish('perished');return;}
@@ -522,6 +528,7 @@ async function finish(outcome){
     const verified=await window.adventureQuest.finish(state.history);
     if(verified!==outcome) throw new Error('Server-verified outcome did not match the story.');
   }catch(err){
+    window.QuestAnalytics?.rejected(state.nodeId,state.history.at(-1)?.choice,outcome==='legendary' && String(err.message).includes('PLUM_SLOT_NO_COIN'));
     if(outcome==='legendary' && String(err.message).includes('PLUM_SLOT_NO_COIN')){state.history.pop();state.decisions--;finishInProgress=false;choiceInProgress=false;showNode();alert('You need one Guild coin to use the slot. You can still choose the tablet or shatter the glass.');return;}
     console.error('[The Quest] Path verification rejected; no reward was saved.', {
       reason:err.message,
@@ -530,6 +537,7 @@ async function finish(outcome){
     alert('Your result could not be verified and saved yet: '+err.message+'\n\nPlease return to the home screen and start a fresh attempt. No reward was saved.');
     return;
   }
+  window.QuestAnalytics?.finish(outcome,state.history.at(-1));
   state.outcome=outcome; state.restoredCompletion=false; state.completedAt=Date.now();
   if(outcome==='perished'){
     const plumDeath=/plum blossom prism/i.test(ACTIVE_STUDIO_CONFIG?.title||EDITION.title||'');
@@ -705,6 +713,7 @@ function showHubPanel(panel){
   const out=EDITION.outcomes[state.outcome];
   $('hub-modal').classList.remove('hidden');
   $('hub-modal').dataset.panel=panel;
+  window.QuestAnalytics?.hub(ACTIVE_EDITION_ID,window.adventureQuest?.currentRelease?.(),window.adventureQuest?.isReplayAttempt?.(),panel);
   updateRotundaRoom(panel);
   const heading={reward:uiCopy('hub','result_heading','QUEST COMPLETE'),share:'SHARE / RETRY',inventory:uiCopy('inventory','heading','YOUR INVENTORY'),character:'CHARACTER & INVENTORY',guild:uiCopy('guild','heading','THE GUILD HALL'),map:uiCopy('map','heading','WORLD MAP')};
   $('hub-modal-heading').textContent=heading[panel]||'QUEST COMPLETE';
@@ -757,8 +766,9 @@ function showHubPanel(panel){
       update();
     }).finally(()=>shareButtons.forEach(b=>b.disabled=false));
     body.querySelector('#quest-native-share').addEventListener('click',async()=>{
-      try{await questShareNative(update(),item,out.tier,officialTries,art);feedback.textContent='Share menu opened.';}
-      catch(err){feedback.textContent=err.name==='AbortError'?'Sharing canceled.':err.message;}
+      window.QuestAnalytics?.action('share_click');
+      try{await questShareNative(update(),item,out.tier,officialTries,art);window.QuestAnalytics?.action('share_resolved');feedback.textContent='Share menu opened.';}
+      catch(err){window.QuestAnalytics?.action(err.name==='AbortError'?'share_cancel':'share_error');feedback.textContent=err.name==='AbortError'?'Sharing canceled.':err.message;}
     });
     body.querySelector('#quest-save-card').addEventListener('click',async()=>{
       try{
@@ -766,6 +776,7 @@ function showHubPanel(panel){
         const url=URL.createObjectURL(blob);
         const link=document.createElement('a');link.href=url;link.download='the-quest-reward.png';document.body.append(link);link.click();link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),1200);
+        window.QuestAnalytics?.action('image_download');
         feedback.textContent='Reward image prepared.';
       }catch(err){feedback.textContent='Image could not be saved: '+err.message;}
     });
@@ -793,7 +804,7 @@ function showHubPanel(panel){
         intro.textContent=alreadyWon
           ?'You already earned an item in this edition. Replay immediately—no cooldown.'
           :'Visit the newsletter and come back after 2 minutes to try again.';
-        if(!alreadyWon)window.adventureQuest?.refreshRetryUI();
+        if(!alreadyWon){window.adventureQuest?.refreshRetryUI();if(!window.adventureQuest?.hasReturnedToNewsletter())window.QuestAnalytics?.action('newsletter_offer');}
       };
       retryButton.addEventListener('click',async()=>{
         if(mode!=='first'||retryButton.dataset.busy==='true')return;
@@ -802,7 +813,10 @@ function showHubPanel(panel){
           retryButton.dataset.busy='true';retryButton.disabled=true;
           retryButton.textContent='OPENING NEWSLETTER…';errorText.textContent='';
           try{
+            window.QuestAnalytics?.action('newsletter_click');
             await api.newsletterReturn();
+            window.QuestAnalytics?.action('newsletter_unlock');
+            await window.QuestAnalytics?.beforeExit();
             window.location.assign('https://gtmsa.substack.com/?utm_campaign=pub&utm_medium=web');
           }catch(err){
             errorText.textContent='Could not unlock retry yet: '+(err.message||String(err));
@@ -971,12 +985,14 @@ async function loadPublicGuild(container, tier, limit=GUILD_PAGE_SIZE){
       loadPublicGuild(container,selected,requestedLimit+GUILD_PAGE_SIZE);
     });
     container.querySelector('#guild-share-rank')?.addEventListener('click',async()=>{
+      window.QuestAnalytics?.action('rank_share_click');
       const feedback=container.querySelector('#guild-share-feedback');
       const url=location.origin+location.pathname;
       // Only share public information, never email addresses or account IDs.
       const shareText=`I'm #${ownRank} in the ${ownTier} Guild in The Autumn Castle! Join The Quest: ${url}`;
       try{
         await navigator.clipboard.writeText(shareText);
+        window.QuestAnalytics?.action('rank_copy');
         feedback.textContent='Your Guild rank and adventure link were copied!';
       }catch(err){
         // A text field fallback lets the player copy manually when clipboard APIs are blocked.

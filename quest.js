@@ -21,7 +21,7 @@
     selectReplayEdition: id => { replayEditionId=id; }, clearReplayEdition: () => { replayEditionId=null; },
     currentReplayEdition: () => replayEditionId, listReplayEditions,
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
-    coinBalance, buyGuildHint, collectPathCoin, cachedGuildHint:()=>lastHint?.run===run&&lastHint?lastHint.result:null, currentRun: () => run,
+    coinBalance, buyGuildHint, collectPathCoin, cachedGuildHint:()=>lastHint?.run===run&&lastHint?lastHint.result:null, currentRun: () => run, currentRelease: () => live?.release_version ?? null,
     isReplayAttempt: () => !!(run?.isReplay || (api.previewMode && replayEditionId)),
     hasReturnedToNewsletter: () => copied, resetPreviewWallet:()=>{lastHint=null;previewCoins=previewStartingCoins;previewPurchased=false;previewPathCoin=false;window.refreshQuestCoinCounter?.({balance:previewCoins});}
   };
@@ -198,7 +198,7 @@
     const {data,error}=await getClient().rpc(live?'quest_begin_live':'start_guest_quest');
     if(error)throw error;
     if(live && data.config){live={...live,config:data.config,release_version:data.release_version};window.applyLiveEdition?.(live);}
-    run={id:data.run_id,secret:data.run_secret,shadowEnabled:!!data.shadow_enabled,live:!!live,isReplay:false};
+    run={id:data.run_id,secret:data.run_secret,shadowEnabled:!!data.shadow_enabled,live:!!live,isReplay:false,retryAfterNewsletter:status?.last_outcome==='perished'&&!!status?.link_copied};
     api.shadowEnabled=run.shadowEnabled;
     return run;
   }
