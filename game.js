@@ -739,12 +739,6 @@ function showHubPanel(panel){
         <button type="button" class="secondary-button" id="quest-save-card">SAVE REWARD IMAGE</button>
       </div>
       <p id="quest-share-feedback" class="mini-meta" role="status" aria-live="polite"></p>
-      <div class="share-button-row">
-        <a class="secondary-button newsletter-return-button" id="newsletter-return-link"
-           href="https://gtmsa.substack.com/?utm_campaign=pub&utm_medium=web">
-          TAKE ME BACK TO NEWSLETTER
-        </a>
-      </div>
       <p id="copy-share-status" class="mini-meta" aria-live="polite"></p>
     `;
     const info=body.querySelector('#quest-share-tries');
@@ -787,7 +781,7 @@ function showHubPanel(panel){
       const retryPanel=body.querySelector('#retry-panel');
       const replayActions=body.querySelector('#quest-replay-actions');
       const intro=body.querySelector('#quest-retry-intro');
-      const newsletter=body.querySelector('#newsletter-return-link');
+      const retryButton=body.querySelector('#retry-button');
       const errorText=body.querySelector('#copy-share-status');
       let mode=null;
       const chooseMode=alreadyWon=>{
@@ -796,27 +790,28 @@ function showHubPanel(panel){
         retryPanel.style.display=alreadyWon?'none':'flex';
         replayActions.style.display=alreadyWon?'block':'none';
         // Newsletter isn't a prerequisite for a replay after the first win.
-        newsletter.style.display=alreadyWon?'none':'';
         intro.textContent=alreadyWon
           ?'You already earned an item in this edition. Replay immediately—no cooldown.'
           :'Visit the newsletter and come back after 2 minutes to try again.';
         if(!alreadyWon)window.adventureQuest?.refreshRetryUI();
       };
-      newsletter.addEventListener('click',async event=>{
-        if(mode!=='first'){event.preventDefault();return;}
-        event.preventDefault();
-        const link=event.currentTarget;
-        link.style.pointerEvents='none';
-        try{
-          await window.adventureQuest.newsletterReturn();
-          window.location.assign(link.href);
-        }catch(err){
-          errorText.textContent='Could not unlock retry yet: '+err.message;
-          link.style.pointerEvents='';
+      retryButton.addEventListener('click',async()=>{
+        if(mode!=='first'||retryButton.dataset.busy==='true')return;
+        const api=window.adventureQuest;
+        if(!api.hasReturnedToNewsletter()){
+          retryButton.dataset.busy='true';retryButton.disabled=true;
+          retryButton.textContent='OPENING NEWSLETTER…';errorText.textContent='';
+          try{
+            await api.newsletterReturn();
+            window.location.assign('https://gtmsa.substack.com/?utm_campaign=pub&utm_medium=web');
+          }catch(err){
+            errorText.textContent='Could not unlock retry yet: '+(err.message||String(err));
+          }finally{
+            delete retryButton.dataset.busy;api.refreshRetryUI();
+          }
+          return;
         }
-      });
-      body.querySelector('#retry-button').addEventListener('click',()=>{
-        if(mode!=='first' || window.adventureQuest.retryRemaining()>0 || !window.adventureQuest.hasReturnedToNewsletter())return;
+        if(api.retryRemaining()>0)return;
         $('hub-modal').classList.add('hidden');
         showScreen('home');
         transition(startGame);

@@ -53,3 +53,12 @@
 .hub-forest.rotunda-active #quest-all-inventory .inventory-grid .inventory-tile{min-width:0;padding:4px;min-height:70px;overflow-wrap:anywhere}
 .hub-forest.rotunda-active #quest-all-inventory .inventory-grid img{width:36px;height:36px;object-fit:contain}
 }
+
+/* Room artwork fills the viewport without distorting pixels. Map remains fully visible. */
+.hub-forest.rotunda-active .quest-custom-room-art{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;background-color:var(--night);image-rendering:pixelated}
+.hub-forest.rotunda-active .quest-custom-room-art[hidden]{display:none!important}
+@media(max-width:650px){
+ .hub-forest.rotunda-active .quest-custom-room-art{bottom:auto;height:100%;max-height:100vh;max-height:100svh;background-position:center top;background-size:cover}
+ .hub-forest.rotunda-active .panorama{background-color:var(--night)!important}
+ .hub-forest.rotunda-active .quest-map-art>img{object-fit:contain;width:100%;height:auto}
+}

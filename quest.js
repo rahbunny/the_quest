@@ -299,7 +299,8 @@
     let seconds=Math.ceil(retryRemaining()/1000);
     clock.textContent=copied?
       `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`:'02:00';
-    btn.disabled=!copied||retryRemaining()>0;
+    if(btn.dataset.busy==='true'){btn.disabled=true;return;}
+    btn.disabled=copied&&retryRemaining()>0;
     btn.textContent=!copied?'VISIT NEWSLETTER TO UNLOCK':seconds?'WAIT TO RETRY':'TRY AGAIN';
     const p=panel.querySelector('p');
     if(p)p.textContent=!copied?'Visit the newsletter using the button to begin the two-minute cooldown.':
