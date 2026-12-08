@@ -185,11 +185,7 @@ function applyLiveEdition(payload){
   }
  }
 
- const palette=data.theme?.palette||{};
- const cssVars={ink:'--ink',muted:'--muted',night:'--night',panel:'--panel',rust:'--rust',gold:'--gold',moss:'--moss',line:'--line'};
- for(const [key,cssKey] of Object.entries(cssVars)){
-  if(/^#[0-9a-f]{6}$/i.test(palette[key]||''))document.documentElement.style.setProperty(cssKey,palette[key]);
- }
+ window.QuestTheme?.apply(data,ACTIVE_EDITION_ID);
  const characters=data.cast||{};const traveler=characters.traveler?.image||data.theme?.characters?.traveler;
  if(traveler){document.documentElement.style.setProperty('--studio-traveler',`url("${artUrl(traveler)}")`);
    if(traveler!=='assets/traveler-idle.png'){const actor=$('traveler');if(actor)actor.classList.add('studio-custom-traveler');
@@ -650,13 +646,14 @@ function questDrawShareCard(item,tier,tries,imageUrl){
   return new Promise(async(resolve,reject)=>{
     try{
       const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1050;
+      const p=window.QuestTheme.resolve(ACTIVE_STUDIO_CONFIG||{},ACTIVE_EDITION_ID);const read=window.QuestTheme.readable;
       const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas not supported');
-      ctx.fillStyle='#1d2632';ctx.fillRect(0,0,900,1050);
-      ctx.strokeStyle='#bf9462';ctx.lineWidth=8;ctx.strokeRect(24,24,852,1002);
-      ctx.textAlign='center';ctx.fillStyle='#e7bf87';ctx.font='bold 38px sans-serif';
+      ctx.fillStyle=p.night;ctx.fillRect(0,0,900,1050);
+      ctx.strokeStyle=p.line;ctx.lineWidth=8;ctx.strokeRect(24,24,852,1002);
+      ctx.textAlign='center';ctx.fillStyle=read(p.gold,p.night);ctx.font='bold 38px sans-serif';
       ctx.fillText('THE QUEST',450,110);
       const title=String(EDITION.title||'The Quest');
-      ctx.font='bold 40px sans-serif';ctx.fillStyle='#fff1d6';
+      ctx.font='bold 40px sans-serif';ctx.fillStyle=read(p.ink,p.night);
       const words=title.split(/\s+/);let line='',lines=[];
       for(const word of words){const test=(line?line+' ':'')+word;
         if(ctx.measureText(test).width>780&&line){lines.push(line);line=word;}else line=test;}
@@ -671,15 +668,15 @@ function questDrawShareCard(item,tier,tries,imageUrl){
           img.src=imageUrl;
         });
       }
-      ctx.fillStyle='#303c49';ctx.fillRect(190,340,520,425);
+      ctx.fillStyle=p.panel;ctx.fillRect(190,340,520,425);
       if(imageReady){const scale=Math.min(480/img.width,385/img.height);
         const w=img.width*scale,h=img.height*scale;
         ctx.imageSmoothingEnabled=false;ctx.drawImage(img,450-w/2,552-h/2,w,h);
       }else{
-        ctx.fillStyle='#e7bf87';ctx.font='bold 110px sans-serif';ctx.fillText(tier==='BAD'?'☠':'✦',450,580);
+        ctx.fillStyle=read(p.gold,p.panel);ctx.font='bold 110px sans-serif';ctx.fillText(tier==='BAD'?'☠':'✦',450,580);
       }
-      ctx.fillStyle='#e7bf87';ctx.font='bold 42px sans-serif';ctx.fillText(tier+' TIER',450,815);
-      ctx.fillStyle='#fff1d6';ctx.font='bold 33px sans-serif';
+      ctx.fillStyle=read(p.gold,p.night);ctx.font='bold 42px sans-serif';ctx.fillText(tier+' TIER',450,815);
+      ctx.fillStyle=read(p.ink,p.night);ctx.font='bold 33px sans-serif';
       const short=String(item).length>38?String(item).slice(0,35)+'…':item;
       ctx.fillText(short,450,875);
       ctx.font='29px sans-serif';
@@ -1059,7 +1056,7 @@ function updateRotundaRoom(panel){
  nav.innerHTML='';
  ROTUNDA_ROOMS.forEach((r,i)=>{
   const b=document.createElement('button');b.type='button';b.className='rotunda-dot'+(r===room?' active':'');
-  b.textContent=['✉','♜','♟','🗺'][i];b.setAttribute('aria-label',r==='character'?'Character and inventory':r);
+  b.textContent=['Share','Guild','Items','Map'][i];b.setAttribute('aria-label',r==='character'?'Character and inventory':r);
   b.setAttribute('aria-current',r===room?'page':'false');b.addEventListener('click',()=>showHubPanel(r));nav.appendChild(b);
  });
 }

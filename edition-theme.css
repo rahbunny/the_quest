@@ -1,0 +1,33 @@
+/* Final UI palette overrides. Artwork and semantic character colors remain intact. */
+body,.screen{background-color:var(--night);color:var(--qt-night-ink)}
+#screen-question .question-panel{background:var(--panel)!important;border-color:var(--line)!important;color:var(--qt-panel-ink)}
+#screen-question #question-title,#screen-question .question-description:not(.plum-dialogue){color:var(--qt-panel-ink)}
+#screen-question .hint,#screen-question .question-description .dialogue-narrator{color:var(--qt-panel-muted)}
+#screen-question .answer-button{background:var(--panel)!important;color:var(--qt-panel-ink)!important;border-color:var(--line)!important}
+#screen-question .answer-button:hover,#screen-question .answer-button:focus-visible{background:var(--moss)!important;color:var(--qt-secondary-ink)!important;border-color:var(--gold)!important}
+.primary-button,.hub-actions button{background:var(--rust)!important;color:var(--qt-primary-ink)!important;border-color:var(--line)!important;box-shadow:0 4px var(--night)!important}
+.secondary-button,.hub-small-button{background:var(--moss)!important;color:var(--qt-secondary-ink)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active,.hub-forest.rotunda-active[data-room=map],.hub-forest.rotunda-active .panorama{background:var(--night)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active .panorama:after{background:linear-gradient(180deg,transparent 15%,transparent 45%,var(--night) 100%)!important}
+.hub-forest.rotunda-active .hub-modal{background:color-mix(in srgb,var(--panel) 94%,transparent)!important;color:var(--qt-panel-ink)!important;border-color:var(--line)!important;box-shadow:0 4px 12px #0005}
+.hub-forest.rotunda-active .hub-modal[data-panel=map]{background:transparent!important;border-color:transparent!important;box-shadow:none}
+.hub-forest.rotunda-active .hub-header,.hub-forest.rotunda-active .hub-actions{background:var(--night)!important;color:var(--qt-night-ink)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active .hub-modal :is(.guild-your-standing,.guild-member-header,.guild-member-row.your-guild,.retry-panel,.inventory-tile,.guild-member-grid,.rotunda-character-stage,.guild-share-fallback,.guild-tier-button,.rotunda-cloak-choice,.rotunda-equipment-choice){background:var(--panel)!important;color:var(--qt-panel-ink)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active .hub-modal :is(.guild-member-row,.guild-member-header,.guild-your-standing,.guild-your-standing p,.guild-name small,.guild-empty,.inventory-label){color:var(--qt-panel-ink)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active .hub-modal :is(.mini-meta,.rotunda-swipe-label,.map-region small){color:var(--qt-panel-muted)!important}
+.hub-forest.rotunda-active .hub-modal :is(.retry-panel strong,.inventory-tier,.shelf-title){color:var(--qt-highlight-ink)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active .hub-modal .primary-button{background:var(--rust)!important;color:var(--qt-primary-ink)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active .hub-modal .secondary-button,.hub-forest.rotunda-active .hub-small-button,.hub-forest.rotunda-active .rotunda-controls>button,.hub-forest.rotunda-active .rotunda-dot,.hub-forest.rotunda-active .rotunda-controls>#rotunda-prev,.hub-forest.rotunda-active .rotunda-controls>#rotunda-next,#hub-close{background:var(--moss)!important;color:var(--qt-secondary-ink)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active .hub-modal .selected,.hub-forest.rotunda-active .rotunda-dot.active{background:var(--rust)!important;color:var(--qt-primary-ink)!important;border-color:var(--gold)!important;outline-color:var(--gold)!important;box-shadow:none!important}
+.hub-forest.rotunda-active #hub-modal[data-panel=share] :is(.quest-share-copy,.quest-share-card){background:var(--panel)!important;color:var(--qt-panel-ink)!important;border-color:var(--line)!important}
+.hub-forest.rotunda-active #hub-modal[data-panel=share] :is(.quest-share-edition,.quest-share-card strong){color:var(--qt-highlight-ink)!important}
+.hub-forest.rotunda-active :is(.hub-modal-top,.rotunda-controls,.shelf-title){border-color:var(--line)!important}
+.quest-map-art :is(.map-region>strong,.quest-map-locked,.quest-map-availability){background:var(--panel)!important;color:var(--qt-panel-ink)!important;border-color:var(--line)!important;text-shadow:none!important}
+.quest-map-art .map-region button{background:var(--rust)!important;color:var(--qt-primary-ink)!important;border-color:var(--line)!important}
+#home-tutorial.tutorial-sidecard{background:var(--panel);color:var(--qt-panel-ink);border-color:var(--line)}
+#home-tutorial :is(h2,.tutorial-copy,.tutorial-footnote){color:var(--qt-panel-ink)}
+#home-tutorial :is(.tutorial-kicker,.tutorial-step-title){color:var(--qt-highlight-ink)}
+#home-tutorial .tutorial-motion-room{background:var(--moss);color:var(--qt-secondary-ink);border-color:var(--line)}
+.rotunda-progress{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.rotunda-progress .rotunda-dot{width:auto!important;min-width:0;height:36px;padding:0 7px!important;font:10px 'Space Mono',monospace!important;border-radius:4px;transform:none!important}
+@media(max-width:650px){.rotunda-progress .rotunda-dot{font-size:9px!important;padding:0 5px!important;min-height:36px}}
