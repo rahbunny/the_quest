@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quest Studio — Prism entryway upgrade</title><style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1000px;padding:22px;background:#211c2b;color:#e9e0ee;font:15px/1.6 system-ui,sans-serif}h1{font-size:27px;line-height:1.25}h2{font-size:20px}h3{font-size:16px}a{color:#d8bde9}button,input{font:inherit}button{cursor:pointer;border:1px solid #9282a5;border-radius:6px;padding:10px 14px;background:#574367;color:#fff;margin:4px 6px 4px 0}button:disabled{opacity:.45;cursor:default}input:not([type=checkbox]){width:100%;padding:9px;background:#30263b;color:white;border:1px solid #82708e;border-radius:4px;margin:4px 0 12px}label{display:block}#login{max-width:420px}section,.panel,details{background:#2b2336;padding:14px;border:1px solid #5c4d69;border-radius:8px;margin:14px 0}#status{white-space:pre-wrap;padding:12px;border:1px solid #79668b;border-radius:6px}#status.error{color:#ffd0ca;border-color:#b86e75}.muted{color:#c6b8cf}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #52455f;vertical-align:top}th{color:#d4bfdf}.pass{color:#bde2bc}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:6px 0}summary{cursor:pointer;font-weight:600}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px}.comparison>div{min-width:0;padding:8px;border:1px solid #554763;border-radius:5px}ul{padding-left:22px}#simulation button{display:block;width:100%;text-align:left}#simStatus{white-space:pre-wrap}#simStory{white-space:pre-wrap}#simImage{width:100%;max-height:320px;object-fit:contain;image-rendering:pixelated;background:#19151e;display:block}#simImage[hidden]{display:none}code{overflow-wrap:anywhere}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #d8bde9;outline-offset:3px}[hidden]{display:none!important}@media(max-width:650px){body{padding:12px}.comparison{grid-template-columns:1fr}table{font-size:12px}td,th{padding:5px}}
+</style></head><body><p><a href="visual-studio.html">← Visual Studio V2</a> · <a href="gameplay-stats.html">Analytics</a> · <a href="../admin/">Studio V1</a></p><h1>Prism Prison — entryway migration</h1><p>Build the three-door progression from your current saved Plum Blossom draft. The six room orders are encoded in the actual published graph, not simulated client-side shortcuts. No public release is changed by this page.</p><p class="muted">Save or close other Studio tabs first. Your current draft and active live release are backed up before the migration is saved.</p><section id="login" hidden><form id="loginForm"><label>Email<input type="email" id="email" required autocomplete="username"></label><label>Password<input id="password" type="password" required autocomplete="current-password"></label><button id="loginButton" type="submit">Sign in with your Studio account</button></form></section><button id="load">Load current saved draft</button><p id="status" role="status" aria-live="polite">Checking administrator session…</p><section id="workspace" hidden><h2 id="summary"></h2><p id="warnings"></p><p id="probability"></p><table><thead><tr><th>Room order</th><th>Coal</th><th>Legendary route</th></tr></thead><tbody id="tests"></tbody></table><p class="muted">Graph tests use the current draft. They do not grant real items or test the live coin ledger.</p><details open><summary>Routing changes to review</summary><ul id="removed"></ul><div id="diff"></div></details><details><summary>All eight entryway states</summary><div id="hubs"></div></details><section id="simulation"><h2>Draft pathway test</h2><p class="muted">Walk through the proposed draft with either shadow roll. This is a local graph test, not the full animated game; no account rewards are affected.</p><label><input type="checkbox" id="shadow"> Simulate a successful shadow roll</label><button id="reset">Restart route test</button><p id="simStatus" class="muted"></p><img id="simImage" alt="Existing scene background" hidden><h3 id="simTitle"></h3><p id="simStory"></p><div id="simChoices"></div></section><button id="backup">Download original draft backup</button><button id="export">Download proposed draft JSON</button><label><input type="checkbox" id="confirmReview"> I reviewed the entryway, replaced exits and any unrelated unpublished edits.</label><button id="save" disabled>Save entryway migration to draft</button><p id="after" hidden><a id="fullPreview" href="../" target="_blank" rel="noopener">Open actual full game preview</a> · <a href="visual-studio.html">Return to Studio V2</a>. Reload the saved draft before approving and publishing.</p></section><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="../supabase-config.js"></script><script>
+/* Quest Plum hub migration: only transforms a reviewed draft. No runtime or SQL changes. */
+const clone = x => JSON.parse(JSON.stringify(x));
+const canonical = x => Array.isArray(x)?'['+x.map(canonical).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+const rooms=['red','blue','purple'];
+const bit={red:1,blue:2,purple:4};
+const roomOf=k=>rooms.find(r=>String(k).startsWith(r+'_'));
+const hub=m=>'prism_entry_m'+m;
+const variant=(k,m)=>k+'_m'+m;
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+const choice=(label,target,shadow=false)=>({label,target,shadow});
+const endings=['perished','basic','medium','good','rare','legendary'];
+function validateGraph(c){
+ const nodes=c.nodes;check(nodes[c.start_node],'Missing start node');
+ for(const [k,n] of Object.entries(nodes)){
+  check(n.title?.trim(),`Missing title: ${k}`);
+  check(n.ending||n.choices?.length,`No choices: ${k}`);
+  const labels=new Set();
+  for(const a of n.choices||[]){check(a.label?.trim()&&!labels.has(a.label),`Missing/duplicate label: ${k}`);labels.add(a.label);check(typeof a.target==='string'&&(a.target.startsWith('!')?endings.includes(a.target.slice(1)):!!nodes[a.target]),`Broken link ${k} → ${a.target}`);}
+ }
+}
+function buildHub(input){
+ const c=clone(input);check(c.title?.trim().toLowerCase()==='plum blossom prism','Wrong edition');
+ check(c.start_node==='prism_entry','Expected original Prism entry. If already migrated or customized, stop and review.');
+ validateGraph(c);
+ const n=c.nodes, original=input.nodes;
+ const baseKeys=Object.keys(n).filter(roomOf);
+ check(baseKeys.every(k=>!/_m[0-7]$/.test(k)), 'Existing colored variants found; migration stopped to avoid overwriting custom state logic.');
+ const exits={red:'red_exit',blue:'blue_solo',purple:'purple_truth'};
+ for(const r of rooms){check(n[r+'_start']&&n[exits[r]],`Missing ${r} room start/exit`);}
+ check(n.hidden_start_m0&&n.hidden_observe_m7?.choices?.some(a=>a.target==='!legendary'),'Missing existing Legendary coin-slot pathway; restore it before migrating.');
+ check(c.rewards?.basic?.name&&/coal/i.test(c.rewards.basic.name),'Basic reward is not Coal; check the current draft.');
+ check(Number.isFinite(Number(c.appearance?.shadow_fight_chance))&&Number(c.appearance.shadow_fight_chance)>=0&&Number(c.appearance.shadow_fight_chance)<=1,'Invalid shadow probability.');
+ const entry=clone(n.prism_entry);const originalEntries={};
+ for(const r of rooms){const a=entry.choices.find(a=>a.target===r+'_start');check(a&&!a.shadow,`Missing regular entrance to ${r}`);originalEntries[r]=a;}
+ for(const a of entry.choices)check(rooms.some(r=>a.target===r+'_start')||(/^hidden_start_m0$/.test(a.target)&&a.shadow),`Unexpected opening choice: ${a.label}. Review before migrating.`);
+ const notes=[];const removed=[];
+ const themeScenes=c.theme?.scenes;
+ // Protect unrelated custom pathways; never silently discard unknown exits.
+ for(const [k,s] of Object.entries(original)){
+  if(k==='prism_entry'||baseKeys.includes(k))continue;
+  for(const a of s.choices||[])check(a.target!=='prism_entry'&&!baseKeys.includes(a.target),`Custom link from ${k} to ${a.target}; manual review required.`);
+ }
+ function stripRoutingText(s,k){
+  if(k==='red_exit')return 'The flames recede. The way back to the entryway is clear.';
+  if(k==='blue_solo')return s.replace(/\n\s*Beyond the glass, a doorway glows red[^\n]*/i,'').replace(/\n\s*A doorway glows beyond the glass[^\n]*/i,'');
+  if(k==='purple_truth')return s.replace(/A narrow seam of white light appears behind him\.\s*/i,'');
+  return s;
+ }
+ for(const k of baseKeys){
+  const r=roomOf(k),b=bit[r],src=original[k];
+  check(!src.ending,`Unexpected room ending node ${k}; review manually.`);
+  const atExit=k===exits[r];
+  for(const a of src.choices||[]){
+   const t=a.target;
+   if(!t.startsWith('!')&&roomOf(t)===r)continue;
+   if(t.startsWith('!')&&t!=='!basic'&&t!=='!rare'&&t!=='!legendary')continue;
+   check(atExit&&(t==='!basic'&&r==='red'||t==='hidden_start_m0'||t==='prism_entry'||roomOf(t)&&roomOf(t)!==r),`Unexpected route at ${k}: ${a.label} → ${t}. Manual review required.`);
+   removed.push(`${k}: ${a.label} → ${t}`);
+  }
+  for(let m=0;m<8;m++){
+   if(m&b)continue;
+   const id=variant(k,m);check(!n[id],`Scene collision: ${id}`);
+   const dst=clone(src);
+   dst.description=stripRoutingText(src.description||'',k);
+   dst.choices=(src.choices||[]).filter(a=>!atExit||a.target.startsWith('!')&&a.target!=='!basic'||roomOf(a.target)===r).map(a=>{
+    const v=clone(a);if(roomOf(v.target)===r)v.target=variant(v.target,m);return v;
+   });
+   if(atExit)dst.choices.push(choice('Return to the entryway',hub(m|b)));
+   if(k==='red_exit')dst.title='The Way Back';
+   n[id]=dst;
+   if(themeScenes&&Object.prototype.hasOwnProperty.call(themeScenes,k))themeScenes[id]=clone(themeScenes[k]);
+  }
+ }
+ // Keep a distinct copy for every completed-room mask. Master Scene tools already
+ // understand the _m0 ... _m7 naming convention. No client-side fake decisions.
+ for(let m=0;m<8;m++){
+  const id=hub(m);check(!n[id],`Scene collision: ${id}`);
+  const dst=clone(entry);dst.title='The Prism Prison Entryway';
+  if(m===0){
+   const originalText=entry.description||'';
+   const trimmed=originalText.replace(/\n\s*Three paths glow ahead\.[^\n]*/i,'');
+   dst.description=trimmed+'\n\nThree colored doors stand before you. An adventurer cannot enter the same door twice.';
+  }else if(m===7){dst.description='The prison grows quiet. Something rests upon the ground.';}
+  else dst.description='You return to the entryway. The door behind you seals shut.\n\nAn adventurer cannot enter the same door twice.';
+  dst.choices=[];
+  if(m===7){dst.choices.push(choice('Investigate the ground','!basic'),choice('Follow the faint white passage','hidden_start_m0',true));}
+  else for(const r of rooms){if(!(m&bit[r])){const a=clone(originalEntries[r]);a.target=variant(r+'_start',m);dst.choices.push(a);}}
+  n[id]=dst;if(themeScenes&&Object.prototype.hasOwnProperty.call(themeScenes,'prism_entry'))themeScenes[id]=clone(themeScenes.prism_entry);
+ }
+ for(const k of [...baseKeys,'prism_entry']){delete n[k];if(themeScenes)delete themeScenes[k];}
+ c.start_node=hub(0);
+ notes.push('Original entryway artwork/layout reused; no new or regenerated artwork. Change it in Studio if desired.');
+ notes.push('Coal moved from the Red exit to the final entryway. Medium and Good room endings and personalized deaths remain intact.');
+ notes.push('Existing hidden / Guild / tablet-memory scenes and coin-slot wording left unchanged.');
+ validateGraph(c);
+ for(const [k,v] of Object.entries(original))if(k!=='prism_entry'&&!baseKeys.includes(k))check(canonical(v)===canonical(n[k]),`Unrelated scene changed: ${k}`);
+ for(const k of Object.keys(input))if(!['nodes','theme','start_node'].includes(k))check(canonical(input[k])===canonical(c[k]),`Unexpected config change: ${k}`);
+ for(const k of Object.keys(input.theme||{}))if(k!=='scenes')check(canonical(input.theme[k])===canonical(c.theme[k]),`Unexpected theme change: ${k}`);
+ const tests=auditHub(c);return {config:c,removed,notes,tests};
+}
+function auditHub(c){
+ const n=c.nodes;
+ const permutations=rooms.flatMap(a=>rooms.filter(b=>b!==a).map(b=>[a,b,rooms.find(x=>x!==a&&x!==b)]));
+ const pathTo=(start,end,shadow,allow)=>{
+  const todo=[[start,[]]],seen=new Set();while(todo.length){const [k,path]=todo.shift();if(k===end)return path;if(seen.has(k)||!n[k])continue;seen.add(k);for(const a of n[k].choices||[]){if((a.shadow&&!shadow)||!allow(a.target))continue;todo.push([a.target,[...path,{node:k,choice:a.label}]]);}}return null;
+ };
+ function verify(path,shadow){let k=c.start_node,result=null;check(path.length<=60,'Path exceeds server decision limit');for(let i=0;i<path.length;i++){const s=path[i];check(k===s.node&&!result,'Invalid scene order or choice after ending');const a=n[k].choices.find(a=>a.label===s.choice);check(a&&(!a.shadow||shadow),'Choice unavailable');if(a.target.startsWith('!'))result=a.target.slice(1);else{k=a.target;result=n[k]?.ending||null;}}check(result,'No ending');return result;}
+ // Exhaustive traversal of the finite graph before hidden entry, recording actual completed mask.
+ // This detects shortcuts, repeat entries, premature coal, hidden availability bypasses.
+ for(const shadow of [false,true]){
+  const q=[[c.start_node,0]],seen=new Set();while(q.length){const [k,m]=q.shift(),key=k+'|'+m;if(seen.has(key))continue;seen.add(key);
+   if(k.startsWith('hidden_')){check(k==='hidden_start_m0'&&m===7&&shadow,'Early or unrolled hidden entry');continue;}
+   check(!k.startsWith('!'),'Internal audit error');const scene=n[k];check(scene,'Missing scene '+k);
+   if(k.startsWith('prism_entry_m'))check(k===hub(m),'Incorrect hub completion mask');
+   for(const a of scene.choices||[]){if(a.shadow&&!shadow)continue;const t=a.target;
+    if(t.startsWith('!')){if(t==='!basic')check(k===hub(7)&&m===7,'Early coal');check(t!=='!legendary'&&t!=='!rare','Hidden reward outside hidden area');continue;}
+    const from=roomOf(k),to=roomOf(t);let next=m;
+    if(to&&from!==to)check(!from&&!(m&bit[to]),'Repeated or directly chained colored room');
+    if(from&&t.startsWith('prism_entry_m'))next=m|bit[from];
+    q.push([t,next]);
+   }
+  }
+ }
+ // Tablet-memory sequence remains required after the shadow passage opens.
+ // Track completed tablet memories along every reachable hidden/Guild path.
+ const todo=[['hidden_start_m0',0]],seen=new Set();
+ while(todo.length){const [k,m]=todo.shift(),key=k+'|'+m;if(seen.has(key))continue;seen.add(key);check(n[k],`Missing hidden node ${k}`);
+  check(/^(hidden_|memory_|guild_)/.test(k),'Hidden route unexpectedly exits into another scene: '+k);
+  if(k==='hidden_observe_m7')check(m===7,'Observation reachable without all tablet memories');
+  check(!['legendary','rare'].includes(n[k].ending),'Unexpected direct hidden reward scene '+k);
+  for(const a of n[k].choices||[]){let next=m;const match=/^memory_(fire|basilisk|wisp)_m[0-7]$/.exec(k);if(match)next|={fire:1,basilisk:2,wisp:4}[match[1]];
+   if(a.target.startsWith('!')){if(['!legendary','!rare'].includes(a.target))check(k==='hidden_observe_m7'&&m===7,'Hidden reward bypass');continue;}
+   todo.push([a.target,next]);
+  }
+ }
+ const rows=[];
+ for(const order of permutations){let m=0,path=[];for(const r of order){const a=n[hub(m)].choices.find(a=>a.target===variant(r+'_start',m));check(a,'Missing door '+r);path.push({node:hub(m),choice:a.label});const next=m|bit[r];const p=pathTo(a.target,hub(next),false,t=>roomOf(t)===r||t===hub(next));check(p,'No surviving route through '+r);path.push(...p);m=next;}
+  const coal=n[hub(7)].choices.find(a=>a.target==='!basic'),hidden=n[hub(7)].choices.find(a=>a.target==='hidden_start_m0');check(coal&&!coal.shadow&&hidden?.shadow===true,'Wrong final options');
+  const coalPath=[...path,{node:hub(7),choice:coal.label}];check(verify(coalPath,false)==='basic'&&verify(coalPath,true)==='basic','Coal verification failed');
+  const obs=pathTo('hidden_start_m0','hidden_observe_m7',true,t=>!t.startsWith('!'));check(obs,'No tablet memory route to Observation');
+  const slot=n.hidden_observe_m7.choices.find(a=>a.target==='!legendary');const legendary=[...path,{node:hub(7),choice:hidden.label},...obs,{node:'hidden_observe_m7',choice:slot.label}];check(verify(legendary,true)==='legendary','Legendary path validation failed');let rejected=false;try{verify(legendary,false)}catch{rejected=true}check(rejected,'Unrolled Legendary path accepted');
+  rows.push({order:order.join(' → '),coal:'Pass (both rolls)',legendary:'Pass (enabled only)',coalDecisions:coalPath.length,legendaryDecisions:legendary.length});
+ }
+ return rows;
+}
+if(typeof module!=='undefined')module.exports={buildHub,auditHub,canonical};
+
+const $=id=>document.getElementById(id);
+const cfg=window.ADVENTURE_SUPABASE_CONFIG;
+const db=cfg&&window.supabase?.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let loaded=null,busy=false,saved=false,simKey=null,simHistory=[],simEnded=false;
+function notice(s,error=false){$('status').textContent=s;$('status').classList.toggle('error',error)}
+function make(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function sync(){for(const id of ['load','loginButton'])$(id).disabled=busy;for(const id of ['backup','export'])$(id).disabled=busy||!loaded;$('save').disabled=busy||!loaded||saved||!$('confirmReview').checked;}
+function guarded(fn){return async(...a)=>{if(busy)return;busy=true;sync();try{await fn(...a)}catch(e){notice(e?.message||String(e),true)}finally{busy=false;sync()}}}
+async function authorize(){check(db,'Supabase configuration not found. Open this page from your deployed Quest website.');const u=await db.auth.getUser();if(u.error||!u.data?.user)return false;const r=await db.rpc('is_quest_admin');if(r.error)throw r.error;return r.data===true;}
+async function liveRead(){const r=await db.rpc('quest_get_live_edition');if(r.error)throw r.error;return r.data;}
+async function draftRead(edition){const r=await db.from('quest_studio_editions').select('draft_config').eq('edition_id',edition).maybeSingle();if(r.error)throw r.error;check(r.data?.draft_config?.nodes,'Saved draft not found. Initialize it in Studio V1.');return r.data.draft_config;}
+function download(name,config){const a=make('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function backup(){download('quest-'+loaded.edition+'-before-entryway.json',{edition_id:loaded.edition,config:loaded.draft,release_version:loaded.live.release_version,kind:'draft-backup'});}
+function render(){const {draft,live,result}=loaded;const c=result.config;$('summary').textContent=Object.keys(draft.nodes).length+' original scenes → '+Object.keys(c.nodes).length+' state-specific scenes';$('probability').textContent='Studio shadow probability retained: '+Math.round(c.appearance.shadow_fight_chance*100)+'%. The final hub always offers Coal.';
+ $('warnings').textContent=(canonical(draft)!==canonical(live.config)?'The current draft differs from the public release. Those other unpublished changes are retained; review them before publishing. ':'Draft matches the active public release before migration. ')+result.notes.join(' ');
+ $('tests').replaceChildren();for(const t of result.tests){const tr=make('tr');tr.append(make('td',t.order),make('td',t.coal),make('td',t.legendary));tr.children[1].className=tr.children[2].className='pass';$('tests').append(tr);}
+ $('removed').replaceChildren();for(const a of result.removed)$('removed').append(make('li',a));$('removed').append(make('li','Original opening shadow choice removed; shadow entrance moved to final entryway only.'));
+ $('diff').replaceChildren();for(const k of ['prism_entry','red_exit','blue_solo','purple_truth']){const a=draft.nodes[k],b=c.nodes[k+'_m0'];const block=make('div');block.className='comparison';for(const [heading,n] of [['Current '+k,a],['Proposed '+k+'_m0',b]]){const d=make('div');d.append(make('h3',heading),make('pre',n.description),make('p','Choices: '+n.choices.map(x=>x.label+' → '+x.target).join(' | ')));block.append(d)}$('diff').append(block);}
+ $('hubs').replaceChildren();for(let m=0;m<8;m++){const n=c.nodes[hub(m)];const done=rooms.filter(r=>m&bit[r]).join(', ')||'none';$('hubs').append(make('h3',hub(m)+' · completed: '+done),make('pre',n.description));const ul=make('ul');for(const a of n.choices)ul.append(make('li',a.label+' → '+a.target+(a.shadow?' (shadow only)':'')));$('hubs').append(ul);}
+ $('confirmReview').checked=false;$('workspace').hidden=false;$('after').hidden=true;resetSim();sync();}
+function resetSim(){if(!loaded)return;simKey=loaded.result.config.start_node;simHistory=[];simEnded=false;renderSim()}
+function renderSim(){const c=loaded.result.config,n=c.nodes[simKey];$('simChoices').replaceChildren();$('simImage').hidden=true;if(simEnded)return;check(n,'Missing simulated scene');$('simTitle').textContent=n.title;$('simStory').textContent=n.description||'';$('simStatus').textContent=simKey+' · '+simHistory.length+' decisions · shadow '+($('shadow').checked?'enabled':'disabled');const asset=n.presentation?.background||c.theme?.scenes?.[simKey];if(typeof asset==='string'&&/^(assets\/|https:\/\/)/.test(asset)){$('simImage').src=asset.startsWith('assets/')?'../'+asset:asset;$('simImage').hidden=false;}$('simImage').onerror=()=>{$('simImage').hidden=true};for(const a of n.choices||[]){if(a.shadow&&!$('shadow').checked)continue;const b=make('button',a.label);b.onclick=()=>{simHistory.push({node:simKey,choice:a.label});if(a.target.startsWith('!')){simEnded=true;const tier=a.target.slice(1);$('simTitle').textContent=c.rewards?.[tier]?.name||tier;$('simStory').textContent=c.outcomes?.[tier]?.description||'End of route test.';$('simChoices').replaceChildren();$('simImage').hidden=true;$('simStatus').textContent='Simulated ending: '+tier+' · '+simHistory.length+' decisions. No real reward or coin was changed.';return;}simKey=a.target;renderSim()};$('simChoices').append(b);}}
+async function load(){loaded=null;saved=false;$('workspace').hidden=true;if(!await authorize()){$('login').hidden=false;notice('Sign in using your existing administrator account.');return;}$('login').hidden=true;const live=await liveRead();check(live?.edition_id&&live.config?.title?.trim().toLowerCase()==='plum blossom prism','Plum Blossom Prism is not the active edition. No changes made.');const draft=await draftRead(live.edition_id);const result=buildHub(draft);loaded={edition:live.edition_id,live,draft,result};render();notice('Draft loaded and graph validated. Nothing saved or published. Review the changes and test both shadow rolls.');}
+$('load').onclick=guarded(load);$('loginForm').onsubmit=guarded(async e=>{e.preventDefault();check(db,'Supabase unavailable.');const r=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('password').value='';if(r.error)throw r.error;await load()});
+$('reset').onclick=resetSim;$('shadow').onchange=resetSim;$('confirmReview').onchange=sync;$('backup').onclick=()=>{if(loaded)backup()};$('export').onclick=()=>{if(loaded)download('quest-'+loaded.edition+'-entryway-proposed.json',{edition_id:loaded.edition,config:loaded.result.config,release_version:loaded.live.release_version,kind:'proposed-draft'});};
+$('save').onclick=guarded(async()=>{check(loaded&&!saved&&$('confirmReview').checked,'Review the draft first.');check(await authorize(),'Administrator session expired.');const fresh=await draftRead(loaded.edition),currentLive=await liveRead();check(canonical(fresh)===canonical(loaded.draft),'Saved draft changed since loading. Nothing saved. Reload and review again.');check(currentLive.edition_id===loaded.edition&&canonical(currentLive.config)===canonical(loaded.live.config)&&currentLive.release_version===loaded.live.release_version,'Live release changed. Reload before saving.');const result=buildHub(fresh);check(canonical(result.config)===canonical(loaded.result.config),'Proposed migration differs from reviewed version.');if(!confirm('Save the new entryway graph to the Plum Blossom draft? Backups will be downloaded. This does NOT publish the edition.'))return;backup();download('quest-'+loaded.edition+'-live-r'+loaded.live.release_version+'.json',loaded.live);const r=await db.rpc('quest_studio_save_draft',{p_edition_id:loaded.edition,p_draft_config:result.config,p_approve:false});if(r.error)throw r.error;const verified=await draftRead(loaded.edition);check(canonical(verified)===canonical(result.config),'Server draft differs from the submitted migration. Do not publish; inspect Studio and restore the backup if needed.');saved=true;$('after').hidden=false;$('fullPreview').href='../?preview_edition='+encodeURIComponent(loaded.edition)+'&preview_coins=2&preview_tier=RARE';notice('Saved and verified the entryway draft. No public release changed. Open the full game preview, then reload Studio V2 and approve / publish when satisfied.');});
+guarded(load)();
+</script></body></html>
