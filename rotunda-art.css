@@ -22,7 +22,7 @@
 @media(max-width:650px){.quest-map-art .map-region{width:46%}.quest-map-art .map-region button{min-height:32px;padding:5px 3px}.quest-map-locked{font-size:7px}.hub-forest.rotunda-active .panorama-track{align-items:flex-start;top:80px}.hub-forest.rotunda-active .panorama:after{background:linear-gradient(180deg,transparent 15%,#211a29 75%)}}
 /* The map is the room itself, not another card layered over room artwork. */
 .hub-forest.rotunda-active[data-room=map] .panorama{opacity:0;transition:opacity .35s}
-.hub-forest.rotunda-active[data-room=map]{background:#262036!important}
+.hub-forest.rotunda-active[data-room=map]{background:var(--night)!important}
 .hub-forest.rotunda-active .rotunda-controls>button,.hub-forest.rotunda-active .rotunda-dot{background:#30243c!important;border-color:#806b92!important;color:#f4edf8!important}
 .hub-forest.rotunda-active .rotunda-dot.active{background:#584469!important;border-color:#b79aca!important;box-shadow:none!important;outline-color:#b79aca!important}
 .quest-map-art .map-region{z-index:2}
@@ -62,3 +62,10 @@
  .hub-forest.rotunda-active .panorama{background-color:var(--night)!important}
  .hub-forest.rotunda-active .quest-map-art>img{object-fit:contain;width:100%;height:auto}
 }
+
+/* Match both the Rotunda and home map to the selected edition. Only the shared
+   map's water is transformed; region art and Studio custom maps stay intact. */
+.quest-map-art{color:var(--qt-night-ink);background:var(--night)}
+#home-world-map{background:var(--panel);color:var(--qt-panel-ink);border-color:var(--line)}
+.quest-map-extra .map-region{background:var(--panel)!important;color:var(--qt-panel-ink)!important;border-color:var(--line)!important}
+.quest-map-extra .map-region small{color:var(--qt-panel-muted)!important}
