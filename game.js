@@ -299,13 +299,14 @@ function renderStudioCharacters(scene){
 }
 async function startGame(){
   try{await window.adventureQuest.begin();}
-  catch(err){alert('Cannot start the adventure right now: '+err.message);return;}
+  catch(err){alert('Cannot start the adventure right now: '+err.message);return false;}
   choiceInProgress=false; finishInProgress=false;
   state.nodeId=ACTIVE_STUDIO_CONFIG?.start_node||'start'; state.decisions=0; state.startedAt=Date.now(); state.completedAt=0; state.outcome=null; state.history=[]; state.pendingDeathScene=null; state.restoredCompletion=false;
   state.shadowRouteAvailable = window.adventureQuest.shadowEnabled;
   window.QuestAnalytics?.start(ACTIVE_EDITION_ID,window.adventureQuest.currentRelease?.(),window.adventureQuest.isReplayAttempt());
   if(window.adventureQuest.currentRun?.()?.retryAfterNewsletter)window.QuestAnalytics?.action('newsletter_retry');
   showNode();
+  return true;
 }
 // Plum Blossom: colored doors are single-use within an attempt.
 // Derive visits from the existing server-submitted history; never add fake decisions.
@@ -456,7 +457,7 @@ function renderHiddenCoinChoice(){
       const result=await window.adventureQuest.collectPathCoin(state.history);
       if(result.awarded)window.QuestAnalytics?.action('coin_collected');
       collected=!!(result.awarded||result.already_collected);
-      note.textContent=result.awarded?`+1 Guild coin! Balance: ${result.balance}`:`You already collected this edition’s coin. Balance: ${result.balance}`;
+      note.textContent=result.awarded?`+1 ${result.guest?'guest':'Guild'} coin! Balance: ${result.balance}`:`You already collected this edition’s coin. Balance: ${result.balance}`;
       button.textContent='Coin collected';
     }catch(err){note.textContent='Could not collect coin: '+err.message;}
     finally{if(note.isConnected && state.nodeId===sceneId){choiceInProgress=false;buttons.forEach(b=>b.disabled=false);button.disabled=collected;}}
@@ -472,6 +473,7 @@ async function renderGuildSceneChoices(node){
   const removeOnLeave=()=>{if(note.isConnected && state.nodeId!==sceneId)note.remove();};
   const price=Math.max(1,Math.min(25,Number(cfg.price)||1));
   const intro=cfg.intro||'The Guild offers one clue toward the next rank.';
+  if(window.adventureQuest?.isGuestReplay()){note.textContent='Guild hints require a saved adventurer rank.';return;}
   note.textContent=intro+' Checking your coin pouch…';
   try{
     const wallet=await window.adventureQuest.coinBalance();
@@ -575,7 +577,7 @@ function showRewardPreview(){
 }
 function showAccount(){
   $('preview-card').classList.add('hidden');
-  if(window.adventureQuest?.previewMode){openHub();return;}
+  if(window.adventureQuest?.previewMode||window.adventureQuest?.isGuestReplay()){openHub();return;}
   state.user=window.adventureAuth?.profileUser || state.user;
   if(window.adventureAuth?.anonymous && window.adventureAuth?.openAccount){
     window.adventureAuth.openAccount('upgrade','hub');return;
@@ -603,7 +605,7 @@ function openHub(){
   $('hub-modal-body').innerHTML='';
   showScreen('hub');
   initializeRotunda();
-  showHubPanel(state.outcome==='perished'?'share':'guild');
+  showHubPanel(state.outcome==='perished'||window.adventureQuest?.isGuestReplay()?'share':'guild');
   
   // Show a retry hint only after a BAD ending.
   const shareButton = document.querySelector(
@@ -629,7 +631,7 @@ function questShareText(item, tier, tries){
 async function questShareFirstWinAttempts(){
   // Read the original win from the same Guild RPC used by the public leaderboard.
   // Never substitute decisions, replay-count or a made-up number for attempts.
-  if(window.adventureQuest?.previewMode)return null;
+  if(window.adventureQuest?.previewMode||window.adventureQuest?.isGuestReplay())return null;
   try{
     const client=window.getAdventureClient?.();if(!client)return null;
     // Private account-specific count, independent of leaderboard rank or moderation.
@@ -718,19 +720,20 @@ function showHubPanel(panel){
   const heading={reward:uiCopy('hub','result_heading','QUEST COMPLETE'),share:'SHARE / RETRY',inventory:uiCopy('inventory','heading','YOUR INVENTORY'),character:'CHARACTER & INVENTORY',guild:uiCopy('guild','heading','THE GUILD HALL'),map:uiCopy('map','heading','WORLD MAP')};
   $('hub-modal-heading').textContent=heading[panel]||'QUEST COMPLETE';
   if(panel==='reward'){
-    body.innerHTML=`<div class="hub-reward-display"><img src="${escapeHtml(rewardArt(state.outcome))}" alt="${escapeHtml(out.item)}"><p class="result-tier">${escapeHtml(out.tier)}</p><h3>${escapeHtml(out.title)}</h3><p>${escapeHtml(out.description)}</p><p class="mini-meta">${state.restoredCompletion?`${escapeHtml(EDITION.title)} completed · Your reward is saved.`:`${state.decisions} decisions · ${formatDuration(state.completedAt-state.startedAt)}`}</p>${window.adventureQuest?.currentReplayEdition() && state.outcome!=='perished'?'<p class="mini-meta">Replay reward saved to inventory if new. Your original Guild rank stays the same.</p>':''}<button class="secondary-button" id="replay-current-edition" type="button">REPLAY THIS EDITION</button><p id="replay-start-error" class="mini-meta" aria-live="polite"></p></div>`;
+    body.innerHTML=`<div class="hub-reward-display"><img src="${escapeHtml(rewardArt(state.outcome))}" alt="${escapeHtml(out.item)}"><p class="result-tier">${escapeHtml(out.tier)}</p><h3>${escapeHtml(out.title)}</h3><p>${escapeHtml(out.description)}</p><p class="mini-meta">${state.restoredCompletion?`${escapeHtml(EDITION.title)} completed · Your reward is saved.`:`${state.decisions} decisions · ${formatDuration(state.completedAt-state.startedAt)}`}</p>${window.adventureQuest?.isGuestReplay()?'<p class="mini-meta">Guest replay · Rewards are not saved.</p>':window.adventureQuest?.currentReplayEdition() && state.outcome!=='perished'?'<p class="mini-meta">Replay reward saved to inventory if new. Your original Guild rank stays the same.</p>':''}<button class="secondary-button" id="replay-current-edition" type="button">REPLAY THIS EDITION</button><p id="replay-start-error" class="mini-meta" aria-live="polite"></p></div>`;
     if(window.adventureQuest?.lastCoinEarned?.awarded){window.adventureQuest.lastCoinEarned=null;}
     $('replay-current-edition').addEventListener('click',()=>beginEditionReplay(ACTIVE_EDITION_ID));
   } else if(panel==='share'){
     const failed=state.outcome==='perished';
     const replayLoss=failed && !!window.adventureQuest?.isReplayAttempt();
+    const guestReplay=window.adventureQuest?.isGuestReplay();
     const firstLoss=failed && !replayLoss;
     // A replay loss is always immediately replayable. Only an original, pre-win loss requires newsletter cooldown.
     const art=failed?'':rewardArt(state.outcome);
     const item=failed?'No item':out.item;
     let officialTries=null;
     body.innerHTML=`
-      <p id="quest-retry-intro">${failed?'Checking your retry options…':escapeHtml(uiCopy('sharing','share_description','Share your adventure and invite a friend to explore the forest.'))}</p>
+      <p id="quest-retry-intro">${guestReplay?'Guest replay · Results are not saved to inventory or the Guild.':failed?'Checking your retry options…':escapeHtml(uiCopy('sharing','share_description','Share your adventure and invite a friend to explore the forest.'))}</p>
       <div id="quest-retry-actions" class="quest-retry-actions" aria-live="polite">
         ${failed?`<div id="retry-panel" class="retry-panel" style="display:none"><p>Visit the newsletter and come back after 2 minutes to try again.</p><strong id="retry-clock">02:00</strong><button id="retry-button" type="button" class="secondary-button" disabled>TRY AGAIN</button></div>`:''}
         <div id="quest-replay-actions" style="display:${failed?'none':'block'}"><button type="button" class="secondary-button" id="replay-after-loss">REPLAY THIS EDITION</button><p class="mini-meta" id="replay-start-error" aria-live="polite"></p></div>
@@ -740,7 +743,7 @@ function showHubPanel(panel){
         ${!failed?`<img class="quest-share-art" src="${escapeHtml(art)}" alt="${escapeHtml(item)}">`:'<div class="quest-share-no-item" aria-hidden="true">☠</div>'}
         <strong>${escapeHtml(out.tier)} TIER</strong>
         <span>${escapeHtml(item)}</span>
-        <p id="quest-share-tries" class="mini-meta">${window.adventureQuest?.previewMode?'Preview only — no saved attempts':'Checking saved attempt count…'}</p>
+        <p id="quest-share-tries" class="mini-meta">${guestReplay?'Guest replay — no saved attempts':window.adventureQuest?.previewMode?'Preview only — no saved attempts':'Checking saved attempt count…'}</p>
       </div>
       <p id="quest-share-copy" class="quest-share-copy"></p>
       <div class="quest-share-options">
@@ -761,8 +764,8 @@ function showHubPanel(panel){
       if($('hub-modal')?.dataset.panel!=='share' || !info.isConnected)return;
       officialTries=value;
       info.textContent=value?`Official first-win result: ${value} ${value===1?'try':'tries'}`:
-        (window.adventureQuest?.previewMode?'Preview: attempts are not saved':'');
-      info.hidden=!value&&!window.adventureQuest?.previewMode;
+        (guestReplay?'Guest replay — no saved attempts':window.adventureQuest?.previewMode?'Preview: attempts are not saved':'');
+      info.hidden=!value&&!window.adventureQuest?.previewMode&&!guestReplay;
       update();
     }).finally(()=>shareButtons.forEach(b=>b.disabled=false));
     body.querySelector('#quest-native-share').addEventListener('click',async()=>{
@@ -802,7 +805,7 @@ function showHubPanel(panel){
         replayActions.style.display=alreadyWon?'block':'none';
         // Newsletter isn't a prerequisite for a replay after the first win.
         intro.textContent=alreadyWon
-          ?'You already earned an item in this edition. Replay immediately—no cooldown.'
+          ?(guestReplay?'Guest replay · Try again immediately. No rewards are saved.':'You can replay immediately—no cooldown.')
           :'Visit the newsletter and come back after 2 minutes to try again.';
         if(!alreadyWon){window.adventureQuest?.refreshRetryUI();if(!window.adventureQuest?.hasReturnedToNewsletter())window.QuestAnalytics?.action('newsletter_offer');}
       };
@@ -835,7 +838,8 @@ function showHubPanel(panel){
       });
       // The server-owned list of replayable editions is derived from the original
       // win. In particular it remains correct across reloads and failed replays.
-      window.adventureQuest.listReplayEditions().then(editions=>{
+      if(replayLoss)chooseMode(true);
+      else window.adventureQuest.listReplayEditions().then(editions=>{
         const hasWin=editions.some(e=>e.edition_id===ACTIVE_EDITION_ID);
         chooseMode(hasWin);
       }).catch(err=>{
@@ -858,7 +862,7 @@ function showHubPanel(panel){
   }
 }
 // Edition navigation uses the same database catalog in the opening screen and Rotunda.
-// Do not route players to standalone simulations or bypass server replay eligibility.
+// Archived stories are open for non-saving guest play; official replays remain server-authorized.
 function returnToPublishedEdition(){
   // A clean reload discards the replay snapshot and requests the current public release.
   window.location.assign(new URL('./', window.location.href).href);
@@ -877,17 +881,18 @@ async function renderEditionMap(body, {isOpen=()=>true, fromHome=false}={}){
       const {data,error}=await client.auth.getUser();
       if(error && !/session missing|auth session missing/i.test(error.message||''))throw error;
       if(data?.user)replayList=await window.adventureQuest.listReplayEditions();
-    }catch(err){replayWarning='Replay eligibility could not be checked. Sign in or try again.';}
+    }catch(err){replayWarning='Saved replay eligibility could not be checked. Past editions are still available for guest play.';}
     if(!isOpen())return;
     const unlocked=new Set(replayList.map(e=>e.edition_id));
     const active=editions.find(e=>e.status==='active');
     const regions=editions.map(e=>{
       const discovered=['active','archived'].includes(e.status);
-      const canReplay=discovered && unlocked.has(e.id);
+      const archived=e.status==='archived';
+      const canReplay=archived || (discovered && unlocked.has(e.id));
       const current=e.status==='active';
-      const label=current?'CURRENT EDITION':canReplay?'COMPLETED · REPLAY AVAILABLE':discovered?'PREVIOUS EDITION · REPLAY REQUIRES ELIGIBILITY':'COMING SOON';
+      const label=current?'CURRENT EDITION':archived?(unlocked.has(e.id)?'PAST EDITION · SAVED REPLAY':'PAST EDITION · GUEST REPLAY'):'COMING SOON';
       const currentButton=current?'<button type="button" class="secondary-button current-edition-link">'+(fromHome?'BACK TO CURRENT ADVENTURE':'RETURN TO CURRENT ADVENTURE')+'</button>':'';
-      const replayButton=canReplay?`<button type="button" class="secondary-button replay-region" data-replay-id="${escapeHtml(e.id)}">REPLAY</button>`:'';
+      const replayButton=canReplay?`<button type="button" class="secondary-button replay-region" data-replay-id="${escapeHtml(e.id)}" data-archive="${archived}">REPLAY</button>`:'';
       return `<div class="map-region ${discovered?escapeHtml(e.season)+' discovered':'locked'}"><span>${discovered?'🗺️':'🔒'}</span><strong>${escapeHtml(e.title)}</strong><small>${label}</small>${currentButton}${replayButton}</div>`;
     }).join('');
     const plumPublished=editions.some(e=>/plum blossom prism/i.test(e.title)&&['active','archived'].includes(e.status));
@@ -898,7 +903,7 @@ async function renderEditionMap(body, {isOpen=()=>true, fromHome=false}={}){
     }));
     body.querySelectorAll('.replay-region').forEach(btn=>btn.addEventListener('click',()=>{
       if(fromHome)$('home-world-map').close();
-      beginEditionReplay(btn.dataset.replayId);
+      beginEditionReplay(btn.dataset.replayId,btn.dataset.archive==='true');
     }));
   }catch(err){if(isOpen())body.innerHTML=`<p>World map unavailable: ${escapeHtml(err.message)}</p>`;}
 }
@@ -912,19 +917,24 @@ if(homeMapDialog && homeMapButton){
   });
   $('home-map-close').addEventListener('click',()=>homeMapDialog.close());
 }
-async function beginEditionReplay(editionId){
-  const btns=document.querySelectorAll('#hub-modal-body button');
+let replayStarting=false;
+async function beginEditionReplay(editionId,archive=false){
+  if(replayStarting || !editionId)return;
+  const api=window.adventureQuest;
+  const previous=api.currentReplayEdition();
+  const guestRepeat=api.isGuestReplay() && previous===editionId;
+  const btns=document.querySelectorAll('#hub-modal-body button, #home-map-content button, #start-btn');
+  replayStarting=true;
+  const previousDisabled=[...btns].map(btn=>btn.disabled);
   btns.forEach(btn=>btn.disabled=true);
-  try{
-    if(!editionId)throw Error('Choose an edition to replay');
-    window.adventureQuest.selectReplayEdition(editionId);
-    $('hub-modal').classList.add('hidden');
-    showScreen('home');
-    transition(startGame);
-  }catch(err){
-    const spot=document.getElementById('replay-start-error')||document.querySelector('#hub-modal-body [data-map-error]');
-    if(spot)spot.textContent=err.message;else alert(err.message);
-  }finally{btns.forEach(btn=>btn.disabled=false);}
+  api.selectReplayEdition(editionId,archive||guestRepeat);
+  transition(async()=>{
+    try{
+      if(await startGame())$('hub-modal').classList.add('hidden');
+      else if(previous)api.selectReplayEdition(previous,api.isGuestReplay());
+      else api.clearReplayEdition();
+    }finally{replayStarting=false;btns.forEach((btn,i)=>{btn.disabled=previousDisabled[i];});}
+  });
 }
 
 // Guild data comes from an authenticated, read-only, moderated Supabase function.
@@ -1032,6 +1042,7 @@ $('start-btn').addEventListener('click', async () => {
       transition(startGame);
       return;
     }
+    if(window.adventureQuest.isReplayAttempt()){returnToPublishedEdition();return;}
     await window.adventureAuth.ensureAdventurer();
     window.adventureQuest.clearReplayEdition();
     const status=await window.adventureQuest.loadStatus();
@@ -1091,7 +1102,7 @@ function questSaveLoadoutLocally(){
  try{sessionStorage.setItem('quest_preview_loadout',JSON.stringify(questLoadout));}catch(_e){}
 }
 async function questAccount(){
- if(window.adventureQuest?.previewMode)return null;
+ if(window.adventureQuest?.previewMode||window.adventureQuest?.isGuestReplay())return null;
  const client=window.getAdventureClient?.();if(!client)return null;
  const {data:{user}}=await client.auth.getUser();return user?{client,user}:null;
 }
@@ -1153,6 +1164,7 @@ function renderEquippedCompanions(){
  }
 }
 async function renderQuestCharacter(body){
+ if(window.adventureQuest?.isGuestReplay()){body.innerHTML='<p>Guest replay rewards are not saved. Return to the current adventure to use your saved character and inventory.</p>';return;}
  body.innerHTML=`<p>Choose your Traveler’s cloak, then equip one saved collectible to accompany you through every scene.</p><div class="rotunda-character-stage"><div class="rotunda-character-avatar" role="img" aria-label="Your selected hooded Traveler"></div><div class="rotunda-character-item" aria-hidden="true"></div></div><h3>Cloak color</h3><div id="quest-cloak-options" class="rotunda-cloak-options"></div><h3>Equip an item</h3><div id="quest-equip-items" class="rotunda-equipment">Loading your inventory…</div><h3>Pets <span class="rotunda-lock-label">🔒</span></h3><div id="quest-equip-pets" class="rotunda-equipment"><p class="mini-meta">Pets are locked for now, but can be found within the forest… if you’re lucky.</p></div><p class="mini-meta" id="quest-loadout-status" role="status" aria-live="polite"></p><h3>All saved collectibles</h3><div id="quest-all-inventory"></div>`;
  const cloakBox=body.querySelector('#quest-cloak-options');
  const drawCloaks=()=>{

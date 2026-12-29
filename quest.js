@@ -5,7 +5,9 @@
   console.info('[The Quest] Replay verification repair build 2026-12-05-v2');
   const $ = id => document.getElementById(id);
   const pendingKey = 'thequest_pending_run_v14';
-  let client, run, retryDeadline = 0, copied = false, failedRun = null, live = null, replayEditionId = null;
+  let client, run, retryDeadline = 0, copied = false, failedRun = null, live = null, replayEditionId = null, allowArchiveGuest = false;
+  let guestCoins=0, guestPathCoin=false;
+  const archiveFiles={'autumn-01':'admin/autumn-template.json','plum-02':'admin/plum-template.json'};
   // Studio-only test wallet: never persisted, never sent to Supabase.
   const previewParams=new URLSearchParams(location.search);
   const previewStartingCoins=Math.max(0,Math.min(99,parseInt(previewParams.get('preview_coins')||'2',10)||0));
@@ -18,8 +20,9 @@
   const api = {
     shadowEnabled:false, previewMode:false, begin, finish, claimPending, renderInventory, loadActiveEdition,
     newsletterReturn, retryRemaining, refreshRetryUI, loadStatus, restoreFailedRun, restoreCompletedRun,
-    selectReplayEdition: id => { replayEditionId=id; }, clearReplayEdition: () => { replayEditionId=null; },
+    selectReplayEdition: (id, guestAllowed=false) => { replayEditionId=id; allowArchiveGuest=guestAllowed; }, clearReplayEdition: () => { replayEditionId=null; allowArchiveGuest=false; },
     currentReplayEdition: () => replayEditionId, listReplayEditions,
+    isGuestReplay:()=>!!run?.isGuestReplay,
     isBlocked: () => !!failedRun && (!copied || retryRemaining()>0),
     coinBalance, buyGuildHint, collectPathCoin, cachedGuildHint:()=>lastHint?.run===run&&lastHint?lastHint.result:null, currentRun: () => run, currentRelease: () => live?.release_version ?? null,
     isReplayAttempt: () => !!(run?.isReplay || (api.previewMode && replayEditionId)),
@@ -61,6 +64,7 @@
     return live;
   }
   async function coinBalance(){
+    if(run?.isGuestReplay)return {balance:guestCoins,guest:true};
     if(api.previewMode)return {balance:previewCoins,preview:true};
     const {data,error}=await getClient().rpc('quest_coin_balance');
     if(error)throw error;
@@ -68,6 +72,7 @@
     return data;
   }
   async function buyGuildHint(choices){
+    if(run?.isGuestReplay)throw new Error('Guild hints require a saved adventurer rank.');
     if(!run?.live)throw new Error('A published adventure is required.');
     if(api.previewMode){
       const conf=live?.config?.guild_coins||{};
@@ -89,6 +94,12 @@
     lastHint={run,result:data};return data;
   }
   async function collectPathCoin(choices){
+    if(run?.isGuestReplay){
+      const awarded=!guestPathCoin;
+      if(awarded){guestCoins++;guestPathCoin=true;}
+      window.refreshQuestCoinCounter?.({balance:guestCoins});
+      return {awarded,already_collected:!awarded,balance:guestCoins,guest:true};
+    }
     if(!run?.live)throw new Error('Start a published adventure first.');
     if(api.previewMode){
       const awarded=!previewPathCoin;
@@ -113,6 +124,8 @@
     refreshRetryUI();
   }
   async function loadStatus(){
+    // The live-edition status must not restore a different story into an archive run.
+    if(replayEditionId || run?.isReplay)return null;
     const {data:{user}}=await getClient().auth.getUser();
     if(!user)return null;
     await loadActiveEdition();
@@ -158,6 +171,27 @@
     if(error)throw error;
     return Array.isArray(data)?data:[];
   }
+  async function beginGuestReplay(editionId){
+    // The database catalog, not a URL or filename, decides which editions are archived.
+    const {data,error}=await getClient().from('editions').select('id,status').eq('id',editionId).maybeSingle();
+    if(error)throw error;
+    if(data?.status!=='archived')throw new Error('Guest replay is only available for past editions.');
+    if(!/^[a-z0-9-]+$/.test(editionId))throw new Error('Invalid edition.');
+    const path=archiveFiles[editionId]||'editions/'+editionId+'/archive.json';
+    const response=await fetch(path,{cache:'no-cache'});
+    if(!response.ok)throw new Error('This edition’s guest replay is not available yet.');
+    const config=await response.json();
+    if(!config?.start_node || !config.nodes?.[config.start_node])throw new Error('Archive story is incomplete.');
+    const snapshot={edition_id:editionId,release_version:'guest-archive',config};
+    const chance=Number(config.appearance?.shadow_fight_chance??0.1);
+    window.applyLiveEdition?.(snapshot);
+    live=snapshot;
+    guestCoins=0;guestPathCoin=false;lastHint=null;
+    run={id:null,secret:null,shadowEnabled:Math.random()<chance,live:true,isReplay:true,isGuestReplay:true};
+    api.shadowEnabled=run.shadowEnabled;
+    window.refreshQuestCoinCounter?.({balance:guestCoins});
+    return run;
+  }
   async function begin(){
     await window.questMaintenanceReady;
     // Preview is deliberately account-free on the player side.
@@ -171,9 +205,16 @@
       api.shadowEnabled=true;return run;
     }
     if(window.questMaintenanceOffline)throw new Error('The Quest is temporarily offline.');
-    const {data:{user}}=await getClient().auth.getUser();
-    if(!user)throw new Error('Choose your adventurer name first.');
+    const {data:{user},error:authError}=await getClient().auth.getUser();
+    if(authError && !/session missing/i.test(authError.message||'') && !(replayEditionId&&allowArchiveGuest))throw authError;
     if(replayEditionId){
+      // Preserve the official replay path for eligible players. All other archive
+      // visitors get an isolated, non-saving guest run (no anonymous signup).
+      if(allowArchiveGuest){
+        const eligible=user && !authError ? await listReplayEditions().then(editions=>editions.some(e=>e.edition_id===replayEditionId)).catch(err=>{console.warn('Saved replay eligibility unavailable; opening guest replay:',err.message);return false;}) : false;
+        if(!eligible)return beginGuestReplay(replayEditionId);
+      }
+      if(!user)throw new Error('Choose your adventurer name first.');
       // Replay uses an explicit server-authorized published snapshot of the chosen edition.
       const {data,error}=await getClient().rpc('quest_begin_replay',{p_edition_id:replayEditionId});
       if(error)throw error;
@@ -182,8 +223,10 @@
       window.applyLiveEdition?.(live);
       run={id:data.run_id,secret:data.run_secret,shadowEnabled:!!data.shadow_enabled,live:true,isReplay:true};
       api.shadowEnabled=run.shadowEnabled;
+      coinBalance().catch(()=>{});
       return run;
     }
+    if(!user)throw new Error('Choose your adventurer name first.');
     await loadActiveEdition();
     if(api.previewMode){run={id:'preview',secret:'preview',shadowEnabled:true,live:true,isReplay:false};api.shadowEnabled=true;return run;}
     const status=await loadStatus();
@@ -253,6 +296,15 @@
       if(ending==='perished' && !run?.isReplay){failedRun={id:'preview',secret:'preview',legacy:false};copied=false;retryDeadline=0;}
       return ending;
     }
+    if(run?.isGuestReplay){
+      const ending=validateLivePath(choices);
+      if(live.config.title==='Plum Blossom Prism' && ending==='legendary'){
+        if(guestCoins<1)throw new Error('PLUM_SLOT_NO_COIN: You need one Guild coin');
+        guestCoins--;window.refreshQuestCoinCounter?.({balance:guestCoins});
+      }
+      // Never create a server run, claim a collectible, or change a retry timer.
+      return ending;
+    }
     if(run.live){validateLivePath(choices);}
     const {data,error}=await getClient().rpc(run.live?'quest_finish_live':'finish_guest_quest',{
       p_run:run.id,p_secret:run.secret,p_choices:choices
@@ -267,7 +319,7 @@
     return data.outcome;
   }
   async function claimPending(){
-    if(api.previewMode)return {preview:true};
+    if(api.previewMode||run?.isGuestReplay)return null;
     const p=stored();if(!p)return null;
     const {data:{user}}=await getClient().auth.getUser();
     if(!user)return null;
@@ -308,6 +360,7 @@
   }
   async function renderInventory(body){
     const esc=s=>String(s||'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+    if(run?.isGuestReplay){body.innerHTML='<p>Guest replay results are not saved to inventory.</p>';return;}
     if(api.previewMode){body.innerHTML='<p>Studio preview only — no real inventory changes are made.</p>';return;}
     let items=[],notice='Saved permanently in your Supabase adventurer inventory.';
     try{
